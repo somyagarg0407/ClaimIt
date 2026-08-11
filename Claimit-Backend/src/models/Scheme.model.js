@@ -5,7 +5,7 @@ const schemeSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
-      trim: true, // Remove whitespace from both ends of the string
+      trim: true,
     },
 
     estimatedBenefit: {
@@ -21,14 +21,47 @@ const schemeSchema = new mongoose.Schema(
 
     eligibility: {
       type: {
-        minAge: Number,
-        maxAge: Number,
-        gender: [String],
-        states: [String],
-        occupations: [String],
-        maxAnnualIncome: Number,
-        casteCategories: [String],
+        minAge: {
+          type: Number,
+          min: 0,
+        },
+
+        maxAge: {
+          type: Number,
+          min: 0,
+        },
+
+        gender: {
+          type: [String],
+          default: [],
+        },
+
+        states: {
+          type: [String],
+          default: [],
+        },
+
+        occupations: {
+          type: [String],
+          default: [],
+        },
+
+        maxAnnualIncome: {
+          type: Number,
+          min: 0,
+        },
+
+        casteCategories: {
+          type: [String],
+          default: [],
+        },
+
+        education: {
+          type: [String],
+          default: [],
+        },
       },
+
       required: true,
     },
 
@@ -40,14 +73,18 @@ const schemeSchema = new mongoose.Schema(
     application: {
       type: {
         startDate: Date,
+
         endDate: Date,
+
         processingTime: String,
+
         status: {
           type: String,
           enum: ["Active", "Upcoming", "Closed"],
           required: true,
         },
       },
+
       required: true,
     },
 
@@ -58,12 +95,14 @@ const schemeSchema = new mongoose.Schema(
           required: true,
           trim: true,
         },
+
         fullDescription: {
           type: String,
           required: true,
           trim: true,
         },
       },
+
       required: true,
     },
 
@@ -87,6 +126,7 @@ const schemeSchema = new mongoose.Schema(
           trim: true,
         },
       },
+
       required: true,
     },
 
@@ -103,8 +143,9 @@ const schemeSchema = new mongoose.Schema(
 
   {
     timestamps: true,
-  },
+  }
 );
 
 const Scheme = mongoose.model("Scheme", schemeSchema);
+
 module.exports = Scheme;
