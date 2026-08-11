@@ -6,8 +6,6 @@ const registerUser = async (req, res) => {
   const { fullName, email, password } = req.body;
 
   try {
-    console.log({ fullName, email, password });
-
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -25,11 +23,18 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
     });
 
+    const userData = {
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+    };
+
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
-      user,
+      user: userData,
     });
+
   } catch (error) {
     return res.status(500).json({
       success: false,

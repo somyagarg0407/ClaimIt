@@ -11,6 +11,6 @@ app.get("/", (req, res) => {
     });
 });
 
-app.use("/api/v1", indexRoutes);
+app.use("/api", indexRoutes);
 
 module.exports = app;
