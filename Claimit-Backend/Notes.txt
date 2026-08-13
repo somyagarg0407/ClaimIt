@@ -176,7 +176,45 @@ req.params → Which resource?
 req.body → What data should I create/update?
 -------------
 trim: true generally use thuis when req
-------------
+=====================================================================
+GET /api/eligibility
+        │
+        ▼
+eligibility.routes.js
+        │
+        │ protect middleware
+        ▼
+eligibility.controller.js
+        │
+        │ user ID
+        ▼
+eligibility.service.js
+        │
+        ├── User.findById()
+        │
+        ├── Scheme.find()
+        │
+        └── checkSchemeEligibility()
+                    │
+                    ├── Age
+                    ├── Gender
+                    ├── State
+                    ├── Occupation
+                    ├── Income
+                    ├── Category
+                    └── Education
+                         │
+                         ▼
+                  Eligible Schemes
+                         │
+                         ▼
+                    Controller
+                         │
+                         ▼
+                      JSON
+
+======================================================================
+
 
 
 
