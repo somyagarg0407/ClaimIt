@@ -23,27 +23,17 @@ const checkSchemeEligibility = (user, scheme) => {
       };
     }
 
-    if (
-      eligibility.minAge !== undefined &&
-      user.age < eligibility.minAge
-    ) {
+    if (eligibility.minAge !== undefined && user.age < eligibility.minAge) {
       return {
         eligible: false,
-        reasons: [
-          `Your age must be at least ${eligibility.minAge} years.`,
-        ],
+        reasons: [`Your age must be at least ${eligibility.minAge} years.`],
       };
     }
 
-    if (
-      eligibility.maxAge !== undefined &&
-      user.age > eligibility.maxAge
-    ) {
+    if (eligibility.maxAge !== undefined && user.age > eligibility.maxAge) {
       return {
         eligible: false,
-        reasons: [
-          `Your age must not exceed ${eligibility.maxAge} years.`,
-        ],
+        reasons: [`Your age must not exceed ${eligibility.maxAge} years.`],
       };
     }
 
@@ -65,7 +55,9 @@ const checkSchemeEligibility = (user, scheme) => {
     if (!eligibility.gender.includes(user.gender)) {
       return {
         eligible: false,
-        reasons: ["Your gender does not match the scheme's eligibility criteria."],
+        reasons: [
+          "Your gender does not match the scheme's eligibility criteria.",
+        ],
       };
     }
 
@@ -111,7 +103,9 @@ const checkSchemeEligibility = (user, scheme) => {
     if (!eligibility.occupations.includes(user.occupation)) {
       return {
         eligible: false,
-        reasons: ["Your occupation does not match the scheme's eligibility criteria."],
+        reasons: [
+          "Your occupation does not match the scheme's eligibility criteria.",
+        ],
       };
     }
 
@@ -146,10 +140,7 @@ const checkSchemeEligibility = (user, scheme) => {
   // CATEGORY / CASTE CATEGORY
   // ---------------------------------------
 
-  if (
-    eligibility.casteCategories &&
-    eligibility.casteCategories.length > 0
-  ) {
+  if (eligibility.casteCategories && eligibility.casteCategories.length > 0) {
     if (!user.category) {
       return {
         eligible: false,
@@ -160,7 +151,9 @@ const checkSchemeEligibility = (user, scheme) => {
     if (!eligibility.casteCategories.includes(user.category)) {
       return {
         eligible: false,
-        reasons: ["Your category does not match the scheme's eligibility criteria."],
+        reasons: [
+          "Your category does not match the scheme's eligibility criteria.",
+        ],
       };
     }
 
@@ -197,7 +190,6 @@ const checkSchemeEligibility = (user, scheme) => {
   };
 };
 
-
 /*
   Find all schemes for which the current user is eligible.
 */
@@ -224,8 +216,17 @@ const getEligibleSchemes = async (userId) => {
     const result = checkSchemeEligibility(user, scheme);
 
     if (result.eligible) {
+      console.log("MISSION 15 SERVICE IS RUNNING");
+
       eligibleSchemes.push({
-        scheme,
+        schemeId: scheme._id,
+        name: scheme.name,
+        estimatedBenefit: scheme.estimatedBenefit,
+        category: scheme.category,
+        shortDescription: scheme.description?.shortDescription,
+        department: scheme.department,
+        requiredDocuments: scheme.requiredDocuments,
+        applicationPortal: scheme.officialLinks?.applicationPortal,
         reasons: result.reasons,
       });
     }
@@ -236,7 +237,6 @@ const getEligibleSchemes = async (userId) => {
     schemes: eligibleSchemes,
   };
 };
-
 
 module.exports = {
   checkSchemeEligibility,
