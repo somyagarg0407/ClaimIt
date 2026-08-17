@@ -1,4 +1,5 @@
 const Scheme = require("../models/Scheme.model");
+const User = require("../models/User.model");
 
 /*
   Check whether a user is eligible for a single scheme.
@@ -195,14 +196,57 @@ const checkSchemeEligibility = (user, scheme) => {
 */
 const getEligibleSchemes = async (userId) => {
   // Get the user's profile.
-  const User = require("../models/User.model");
-
   const user = await User.findById(userId).select("-password").lean();
 
   if (!user) {
     const error = new Error("User not found.");
     error.statusCode = 404;
     throw error;
+  }
+
+  /*
+    Check whether the user has completed the profile fields
+    required by the eligibility engine.
+
+    These fields are required because they can affect scheme
+    eligibility.
+  */
+  const requiredProfileFields = [
+    "age",
+    "gender",
+    "state",
+    "annualIncome",
+    "occupation",
+    "category",
+    "education",
+  ];
+
+  const missingProfileFields = requiredProfileFields.filter((field) => {
+    const value = user[field];
+
+    return (
+      value === undefined ||
+      value === null ||
+      (typeof value === "string" && value.trim() === "")
+    );
+  });
+
+  /*
+    If the profile is incomplete, do not run the eligibility
+    engine yet.
+
+    This allows the API to distinguish between:
+    - incomplete profile
+    - complete profile but not eligible
+    - complete profile with eligible schemes
+  */
+  if (missingProfileFields.length > 0) {
+    return {
+      schemes: [],
+      profileComplete: false,
+      missingProfileFields,
+      status: "incomplete_profile",
+    };
   }
 
   // Only currently active schemes should be returned.
@@ -216,8 +260,6 @@ const getEligibleSchemes = async (userId) => {
     const result = checkSchemeEligibility(user, scheme);
 
     if (result.eligible) {
-      console.log("MISSION 15 SERVICE IS RUNNING");
-
       eligibleSchemes.push({
         schemeId: scheme._id,
         name: scheme.name,
@@ -233,8 +275,11 @@ const getEligibleSchemes = async (userId) => {
   }
 
   return {
-    user,
     schemes: eligibleSchemes,
+    profileComplete: true,
+    missingProfileFields: [],
+    status:
+      eligibleSchemes.length > 0 ? "eligible" : "not_eligible",
   };
 };
 

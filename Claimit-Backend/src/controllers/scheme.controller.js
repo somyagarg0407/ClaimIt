@@ -29,9 +29,6 @@ const getAllSchemes = async (req, res) => {
     const query = {};
     let sortQuery = {};
 
-    // -----------------------------
-    // SORTING
-    // -----------------------------
 
     if (sort === "newest") {
       sortQuery = { createdAt: -1 };
@@ -45,9 +42,6 @@ const getAllSchemes = async (req, res) => {
       sortQuery = { createdAt: -1 };
     }
 
-    // -----------------------------
-    // SEARCH
-    // -----------------------------
 
     if (search) {
       query.$or = [
@@ -78,10 +72,6 @@ const getAllSchemes = async (req, res) => {
       ];
     }
 
-    // -----------------------------
-    // SCHEME CATEGORY
-    // -----------------------------
-
     if (category) {
       const categories = category
         .split(",")
@@ -95,9 +85,6 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // GENDER ELIGIBILITY
-    // -----------------------------
 
     if (gender) {
       query.$and = query.$and || [];
@@ -111,9 +98,6 @@ const getAllSchemes = async (req, res) => {
       });
     }
 
-    // -----------------------------
-    // STATE ELIGIBILITY
-    // -----------------------------
 
     if (state) {
       const states = state
@@ -134,10 +118,6 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // OCCUPATION ELIGIBILITY
-    // -----------------------------
-
     if (occupation) {
       const occupations = occupation
         .split(",")
@@ -157,9 +137,6 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // CASTE / CATEGORY ELIGIBILITY
-    // -----------------------------
 
     if (casteCategory) {
       const casteCategories = casteCategory
@@ -192,10 +169,6 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // EDUCATION ELIGIBILITY
-    // -----------------------------
-
     if (education) {
       const educationLevels = education
         .split(",")
@@ -226,10 +199,6 @@ const getAllSchemes = async (req, res) => {
         });
       }
     }
-
-    // -----------------------------
-    // AGE ELIGIBILITY
-    // -----------------------------
 
     if (age !== undefined) {
       const ageNumber = Number(age);
@@ -270,9 +239,6 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // INCOME ELIGIBILITY
-    // -----------------------------
 
     if (income !== undefined) {
       const incomeNumber = Number(income);
@@ -297,17 +263,9 @@ const getAllSchemes = async (req, res) => {
       }
     }
 
-    // -----------------------------
-    // FEATURED
-    // -----------------------------
-
     if (featured !== undefined) {
       query.featured = featured === "true";
     }
-
-    // -----------------------------
-    // DATABASE QUERY
-    // -----------------------------
 
     const [totalSchemes, schemes] = await Promise.all([
       Scheme.countDocuments(query),
