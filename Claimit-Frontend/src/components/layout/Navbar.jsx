@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Bell, Menu, Search } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bell, LogOut, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NavigationDrawer } from "@/components/layout/NavigationDrawer";
 import { ClaimItLogo } from "@/components/shared/ClaimItLogo";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -20,6 +21,9 @@ function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const { user, isAuthenticated, logout } = useAuth();
 
   // Stable reference — an inline arrow here would be recreated on every
   // Navbar render (e.g. the scroll listener below toggling `scrolled`),
@@ -32,6 +36,7 @@ function Navbar() {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -44,7 +49,13 @@ function Navbar() {
     if (href === "/#how-it-works") {
       return location.pathname === "/" && location.hash === "#how-it-works";
     }
+
     return location.pathname === href;
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/");
   }
 
   return (
@@ -67,7 +78,11 @@ function Navbar() {
             <Menu className="h-5 w-5" strokeWidth={2} />
           </button>
 
-          <Link to="/" className="flex items-center" aria-label="ClaimIt home">
+          <Link
+            to="/"
+            className="flex items-center"
+            aria-label="ClaimIt home"
+          >
             <ClaimItLogo variant="wordmark" h={28} />
           </Link>
         </div>
@@ -98,6 +113,7 @@ function Navbar() {
           >
             <Search className="h-[18px] w-[18px]" strokeWidth={2} />
           </Link>
+
           <Link
             to="/notifications"
             aria-label="Notifications"
@@ -109,13 +125,41 @@ function Navbar() {
           <ThemeToggle className="mx-1" />
 
           <div className="mx-1 h-5 w-px bg-gray-200 dark:bg-white/10" />
-          <Button as={Link} to="/login" variant="ghost" size="sm">
-            Login
-          </Button>
-          <Button as={Link} to="/register" variant="outline" size="sm">
-            Register
-          </Button>
-          <Button as={Link} to="/eligibility" size="sm" className="ml-1">
+
+          {isAuthenticated ? (
+            <>
+              <span className="max-w-[120px] truncate px-2 text-sm font-medium text-gray-700 dark:text-[#B5B5B5]">
+                {user?.fullName || "User"}
+              </span>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button as={Link} to="/login" variant="ghost" size="sm">
+                Login
+              </Button>
+
+              <Button as={Link} to="/register" variant="outline" size="sm">
+                Register
+              </Button>
+            </>
+          )}
+
+          <Button
+            as={Link}
+            to="/eligibility"
+            size="sm"
+            className="ml-1"
+          >
             Check Eligibility
           </Button>
         </div>
