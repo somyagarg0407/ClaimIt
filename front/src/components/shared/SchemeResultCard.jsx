@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bookmark, ArrowRight, Clock, FileText } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
+import { apiRequest } from "@/lib/api";
 
 /**
  * The Discover results card. This is intentionally a separate component
@@ -16,17 +18,61 @@ import { cn } from "@/lib/utils";
  * tabular-mono numerics, hover lift).
  */
 function SchemeResultCard({
-  slug,
-  icon: Icon,
+  schemeId,   // MongoDB _id for API calls
+  slug,       // kept for backwards-compat / static data paths
+  icon: Icon = FileText,
   title,
   category,
   description,
   benefit,
-  matchPercent,
+  matchPercent,       // optional — not returned by backend listing
   processingTime,
-  documentsCount,
+  documentsCount,     // optional — not returned by backend listing
+  initialSaved = false,
 }) {
-  const [bookmarked, setBookmarked] = useState(false);
+  const { token } = useAuth();
+  const navigate = useNavigate();
+  const [bookmarked, setBookmarked] = useState(initialSaved);
+  const [saving, setSaving] = useState(false);
+
+  // Prefer the MongoDB _id for both the detail link and the API.
+  const id = schemeId || slug;
+  const detailPath = `/schemes/${id}`;
+
+  async function handleBookmark() {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (bookmarked) {
+        await apiRequest(`/saved-schemes/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setBookmarked(false);
+      } else {
+        await apiRequest("/saved-schemes", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ schemeId: id }),
+        });
+        setBookmarked(true);
+      }
+    } catch (err) {
+      // 409 = already saved — treat as already-saved rather than erroring.
+      if (err.status === 409) {
+        setBookmarked(true);
+      }
+      // Other errors: silently restore previous state (no toast system yet).
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const displayCategory = Array.isArray(category) ? category[0] : category;
 
   return (
     <Card hover className="flex flex-col gap-5 p-6">
@@ -37,7 +83,7 @@ function SchemeResultCard({
           </div>
           <div className="flex flex-col gap-1.5 pt-0.5">
             <Badge variant="outline" size="sm" className="w-fit">
-              {category}
+              {displayCategory}
             </Badge>
             <h3 className="font-display text-base font-semibold leading-snug text-ink dark:text-white">{title}</h3>
           </div>
@@ -45,7 +91,8 @@ function SchemeResultCard({
 
         <button
           type="button"
-          onClick={() => setBookmarked((v) => !v)}
+          onClick={handleBookmark}
+          disabled={saving}
           aria-label={bookmarked ? "Remove bookmark" : "Bookmark this scheme"}
           aria-pressed={bookmarked}
           className={cn(
@@ -59,16 +106,22 @@ function SchemeResultCard({
         </button>
       </div>
 
-      <p className="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{description}</p>
+      {description && (
+        <p className="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{description}</p>
+      )}
 
       <div className="grid grid-cols-2 gap-3 rounded-xl bg-gray-50/70 p-3.5 sm:grid-cols-4 dark:bg-white/[0.04]">
-        <Stat label="Match" value={`${matchPercent}%`} highlight />
+        {matchPercent !== undefined && (
+          <Stat label="Match" value={`${matchPercent}%`} highlight />
+        )}
         <Stat label="Benefit" value={benefit} />
-        <Stat label="Processing" value={processingTime} icon={Clock} />
-        <Stat label="Documents" value={`${documentsCount} docs`} icon={FileText} />
+        {processingTime && <Stat label="Processing" value={processingTime} icon={Clock} />}
+        {documentsCount !== undefined && (
+          <Stat label="Documents" value={`${documentsCount} docs`} icon={FileText} />
+        )}
       </div>
 
-      <Button as={Link} to={`/schemes/${slug}`} variant="secondary" className="w-full">
+      <Button as={Link} to={detailPath} variant="secondary" className="w-full">
         View Details
         <ArrowRight className="h-4 w-4" />
       </Button>
@@ -91,3 +144,4 @@ function Stat({ label, value, icon: Icon, highlight = false }) {
 }
 
 export { SchemeResultCard };
+

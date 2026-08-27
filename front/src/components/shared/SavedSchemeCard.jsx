@@ -1,4 +1,4 @@
-import { Sparkles, X, ArrowRight } from "lucide-react";
+import { Sparkles, X, ArrowRight, FileText } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -21,7 +21,7 @@ function matchTier(matchPercent) {
 
 function SavedSchemeCard({
   slug,
-  icon: Icon,
+  icon: Icon = FileText,
   title,
   category,
   level,
@@ -32,6 +32,8 @@ function SavedSchemeCard({
   whyRecommended,
   onRemove,
 }) {
+  const displayCategory = Array.isArray(category) ? category[0] : category;
+
   return (
     <Card hover className="flex flex-col gap-5 p-6">
       <div className="flex items-start justify-between gap-3">
@@ -41,12 +43,16 @@ function SavedSchemeCard({
           </div>
           <div className="flex flex-col gap-1.5 pt-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline" size="sm">
-                {category}
-              </Badge>
-              <Badge variant="outline" size="sm">
-                {level}
-              </Badge>
+              {displayCategory && (
+                <Badge variant="outline" size="sm">
+                  {displayCategory}
+                </Badge>
+              )}
+              {level && (
+                <Badge variant="outline" size="sm">
+                  {level}
+                </Badge>
+              )}
             </div>
             <h3 className="font-display text-base font-semibold leading-snug text-ink dark:text-white">{title}</h3>
           </div>
@@ -62,7 +68,9 @@ function SavedSchemeCard({
         </button>
       </div>
 
-      <p className="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{description}</p>
+      {description && (
+        <p className="line-clamp-2 text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{description}</p>
+      )}
 
       {whyRecommended && (
         <div className="flex items-start gap-2 rounded-xl bg-brand-25/60 p-3 dark:bg-brand-600/10">
@@ -71,10 +79,14 @@ function SavedSchemeCard({
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-3 rounded-xl bg-gray-50/70 p-3.5 dark:bg-white/[0.04]">
-        <Stat label="AI Match" value={`${matchPercent}%`} highlight />
+      <div className={`grid gap-3 rounded-xl bg-gray-50/70 p-3.5 dark:bg-white/[0.04] ${matchPercent !== undefined ? "grid-cols-3" : "grid-cols-1"}`}>
+        {matchPercent !== undefined && (
+          <Stat label="AI Match" value={`${matchPercent}%`} highlight />
+        )}
         <Stat label="Benefit" value={benefit} />
-        <Stat label="Status" value={matchTier(matchPercent)} />
+        {matchPercent !== undefined && (
+          <Stat label="Status" value={matchTier(matchPercent)} />
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-white/[0.06]">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowRight, ClipboardList, Compass } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -9,72 +9,25 @@ import { Card } from "@/components/ui/Card";
 import { ClaimCard } from "@/components/shared/ClaimCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Pagination } from "@/components/shared/Pagination";
-import { getSchemeBySlug } from "@/lib/schemes";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { useAuth } from "@/context/AuthContext";
+import { apiRequest } from "@/lib/api";
 
 const PAGE_SIZE = 6;
 
-// Mock claim history — replace with a real GET /api/claims call (auth'd via
-// JWT) once the backend exists. fetchClaims() below is already shaped like
-// that request/response cycle, including the error path.
-const MOCK_CLAIMS = [
-  {
-    slug: "pm-kisan-samman-nidhi",
-    status: "Approved",
-    appliedAt: "2026-05-10",
-    updatedAt: "2026-06-20",
-    processingTime: "7–10 days",
-    nextAction: "Your benefit is being processed for disbursal — no action needed.",
-  },
-  {
-    slug: "ayushman-bharat-pm-jay",
-    status: "Under Review",
-    appliedAt: "2026-06-01",
-    updatedAt: "2026-06-25",
-    processingTime: "3–5 days",
-    nextAction: "Sit tight — the department is verifying your submitted details.",
-  },
-  {
-    slug: "national-scholarship-portal",
-    status: "Documents Required",
-    appliedAt: "2026-06-15",
-    updatedAt: "2026-06-30",
-    processingTime: "15–20 days",
-    nextAction: "Upload your latest mark sheet to continue processing this claim.",
-  },
-  {
-    slug: "sukanya-samriddhi-yojana",
-    status: "Submitted",
-    appliedAt: "2026-07-01",
-    updatedAt: "2026-07-01",
-    processingTime: "2–3 days",
-    nextAction: "No action needed — we'll notify you once review begins.",
-  },
-  {
-    slug: "pm-awas-yojana",
-    status: "Completed",
-    appliedAt: "2026-02-10",
-    updatedAt: "2026-04-15",
-    processingTime: "20–30 days",
-    nextAction: "This claim is complete — your benefit has been released.",
-  },
-  {
-    slug: "pm-mudra-yojana",
-    status: "Rejected",
-    appliedAt: "2026-03-01",
-    updatedAt: "2026-03-20",
-    processingTime: "10–15 days",
-    nextAction: "Rejected: annual turnover exceeded the eligible threshold. You may reapply if your circumstances change.",
-  },
-  {
-    slug: "disability-pension-scheme",
-    status: "Draft",
-    appliedAt: "2026-07-05",
-    updatedAt: "2026-07-05",
-    processingTime: "10–12 days",
-    nextAction: "Finish filling out your application to submit it for review.",
-  },
-];
+/*
+  Backend claim statuses: Submitted, Under Review, Action Required, Approved, Rejected, Disbursed
+  ClaimCard STATUS_META covers: Draft, Submitted, Documents Required, Under Review, Approved, Rejected, Completed
+  Map backend-only statuses to the closest ClaimCard status for display.
+*/
+const STATUS_NEXT_ACTION = {
+  Submitted: "Your application has been submitted — we'll notify you once review begins.",
+  "Under Review": "Sit tight — the department is verifying your submitted details.",
+  "Action Required": "Action needed — check the scheme portal for next steps.",
+  Approved: "Your application was approved — benefit processing is underway.",
+  Rejected: "Your application was rejected. You may reapply if your circumstances change.",
+  Disbursed: "Your benefit has been released — this claim is complete.",
+};
 
 function relativeDateLabel(isoDate) {
   const diffDays = Math.floor((Date.now() - new Date(isoDate).getTime()) / 86400000);
@@ -87,7 +40,7 @@ function relativeDateLabel(isoDate) {
   return `${months} month${months > 1 ? "s" : ""} ago`;
 }
 
-const ACTIONABLE_STATUSES = new Set(["Documents Required", "Draft"]);
+const ACTIONABLE_STATUSES = new Set(["Action Required", "Documents Required", "Draft"]);
 
 function SummaryStat({ label, value, highlight = false }) {
   return (
@@ -103,37 +56,45 @@ function SummaryStat({ label, value, highlight = false }) {
 function MyClaims() {
   usePageTitle("My Claims");
   const navigate = useNavigate();
-  const [status, setStatus] = useState("loading"); // "loading" | "error" | "ready"
+  const { token } = useAuth();
+  const [status, setStatus] = useState("loading");
   const [claims, setClaims] = useState([]);
   const [page, setPage] = useState(1);
 
-  // Simulates GET /api/claims. Always resolves successfully in this demo —
-  // swap the body for a real fetch() call; the error branch below already
-  // renders correctly if that call rejects, no other change needed.
-  const fetchClaims = useCallback(() => {
+  const fetchClaims = useCallback(async () => {
+    if (!token) { setStatus("ready"); return; }
     setStatus("loading");
-    window.setTimeout(() => {
-      const records = MOCK_CLAIMS.map((c) => {
-        const scheme = getSchemeBySlug(c.slug);
-        if (!scheme) return null;
-        return {
-          ...scheme,
-          ...c,
-          appliedLabel: relativeDateLabel(c.appliedAt),
-          updatedLabel: relativeDateLabel(c.updatedAt),
-        };
-      }).filter(Boolean);
+    try {
+      const data = await apiRequest("/claims", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      /*
+        Backend returns: claims: [{ _id, scheme: { _id, name, estimatedBenefit, category, application.processingTime },
+        status, applicationId, createdAt, updatedAt }]
+        Map to ClaimCard props.
+      */
+      const records = (data.claims || []).map((c) => ({
+        slug: c.scheme?._id || c._id,
+        title: c.scheme?.name || "Unknown Scheme",
+        status: c.status,
+        processingTime: c.scheme?.application?.processingTime || "--",
+        nextAction: STATUS_NEXT_ACTION[c.status] || "Check the scheme portal for current status.",
+        appliedLabel: relativeDateLabel(c.createdAt),
+        updatedLabel: relativeDateLabel(c.updatedAt),
+      }));
+
       setClaims(records);
       setStatus("ready");
-    }, 800);
-  }, []);
+    } catch {
+      setStatus("error");
+    }
+  }, [token]);
 
-  useEffect(() => {
-    fetchClaims();
-  }, [fetchClaims]);
+  useEffect(() => { fetchClaims(); }, [fetchClaims]);
 
   const summary = useMemo(() => {
-    const approved = claims.filter((c) => c.status === "Approved" || c.status === "Completed").length;
+    const approved = claims.filter((c) => c.status === "Approved" || c.status === "Disbursed").length;
     const inProgress = claims.filter((c) => c.status === "Submitted" || c.status === "Under Review").length;
     const needsAction = claims.filter((c) => ACTIONABLE_STATUSES.has(c.status)).length;
     return { total: claims.length, approved, inProgress, needsAction };
@@ -153,31 +114,22 @@ function MyClaims() {
           </Badge>
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">My Claims</h1>
           <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-            Every application you&apos;ve started or submitted — where it stands, and what happens
-            next.
+            Every application you&apos;ve started or submitted — where it stands, and what happens next.
           </p>
         </div>
 
         {status === "loading" && <ClaimsSkeleton />}
 
         {status === "error" && (
-          <EmptyState
-            icon={AlertTriangle}
-            title="We couldn't load your claims"
+          <EmptyState icon={AlertTriangle} title="We couldn't load your claims"
             description="Something went wrong on our end. Please check your connection and try again."
-            actionLabel="Retry"
-            onAction={fetchClaims}
-          />
+            actionLabel="Retry" onAction={fetchClaims} />
         )}
 
         {status === "ready" && claims.length === 0 && (
-          <EmptyState
-            icon={ClipboardList}
-            title="You haven't submitted any applications yet"
+          <EmptyState icon={ClipboardList} title="You haven't submitted any applications yet"
             description="Discover schemes you're eligible for and start your first claim."
-            actionLabel="Explore Schemes"
-            onAction={() => navigate("/discover")}
-          />
+            actionLabel="Explore Schemes" onAction={() => navigate("/discover")} />
         )}
 
         {status === "ready" && claims.length > 0 && (
@@ -198,7 +150,6 @@ function MyClaims() {
                   <ClaimCard key={claim.slug} {...claim} />
                 ))}
               </div>
-
               <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
             </div>
 
@@ -209,13 +160,11 @@ function MyClaims() {
                   Keep exploring
                 </span>
                 <p className="text-sm text-gray-500 dark:text-[#B5B5B5]">
-                  Found something new? Start another claim any time — there's no limit to how many
-                  schemes you can apply for.
+                  Found something new? Start another claim any time — there is no limit to how many schemes you can apply for.
                 </p>
               </div>
               <Button as={Link} to="/discover" variant="secondary" className="w-full shrink-0 sm:w-auto">
-                Explore Schemes
-                <ArrowRight className="h-4 w-4" />
+                Explore Schemes <ArrowRight className="h-4 w-4" />
               </Button>
             </Card>
           </>

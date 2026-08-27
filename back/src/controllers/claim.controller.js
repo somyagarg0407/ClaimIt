@@ -1,6 +1,32 @@
 const Claim = require("../models/Claim.model");
 const Scheme = require("../models/Scheme.model");
 
+const getMyClaims = async (req, res) => {
+  const userId = req.user._id;
+
+  try {
+    const claims = await Claim.find({ user: userId })
+      .populate(
+        "scheme",
+        "name estimatedBenefit category application.processingTime requiredDocuments"
+      )
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      message: "Claims fetched successfully.",
+      claims,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+};
+
 const createClaim = async (req, res) => {
   const { schemeId, applicationId } = req.body;
   const userId = req.user._id;
@@ -65,5 +91,6 @@ const createClaim = async (req, res) => {
 };
 
 module.exports = {
+  getMyClaims,
   createClaim,
 };

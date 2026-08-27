@@ -123,4 +123,9 @@ function FilterPanel({ values = DEFAULT_FILTERS, onChange, onReset }) {
   );
 }
 
-export { FilterPanel, DEFAULT_FILTERS, FILTER_FIELDS };
+const FIELD_BY_KEY = FILTER_FIELDS.reduce(
+  (acc, field) => ({ ...acc, [field.key]: field }),
+  {}
+);
+
+export { FilterPanel, DEFAULT_FILTERS, FILTER_FIELDS, FIELD_BY_KEY };

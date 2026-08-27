@@ -36,6 +36,8 @@ const updateMyProfile = async (req, res) => {
     }
 
     const {
+      fullName,
+      email,
       age,
       gender,
       state,
@@ -43,8 +45,13 @@ const updateMyProfile = async (req, res) => {
       occupation,
       category,
       education,
+      mobile,
+      language,
+      interestedCategories,
     } = req.body;
 
+    if (fullName !== undefined) user.fullName = fullName;
+    if (email !== undefined) user.email = email;
     if (age !== undefined) user.age = age;
     if (gender !== undefined) user.gender = gender;
     if (state !== undefined) user.state = state;
@@ -52,6 +59,12 @@ const updateMyProfile = async (req, res) => {
     if (occupation !== undefined) user.occupation = occupation;
     if (category !== undefined) user.category = category;
     if (education !== undefined) user.education = education;
+    if (mobile !== undefined) user.mobile = mobile;
+    if (language !== undefined) user.language = language;
+
+    if (interestedCategories !== undefined) {
+      user.interestedCategories = interestedCategories;
+    }
 
     await user.save();
 

@@ -55,6 +55,21 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+
+    mobile: {
+      type: String,
+      trim: true,
+    },
+
+    language: {
+      type: String,
+      trim: true,
+    },
+
+    interestedCategories: {
+      type: [String],
+      default: [],
+    },
   },
   {
     timestamps: true,
