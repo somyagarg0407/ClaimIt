@@ -100,10 +100,10 @@ function ClaimCard({
   );
 }
 
-function Stat({ label, value, highlight = false }) {
+function Stat({ label, value, highlight = false, mono = false }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <span className={cn("tabular-mono text-[0.8125rem] font-semibold", highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white")}>
+      <span title={typeof value === "string" ? value : undefined} className={cn("text-[0.8125rem] font-semibold line-clamp-2", mono && "tabular-mono", highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white")}>
         {value}
       </span>
       <span className="text-[11px] font-medium text-gray-400 dark:text-[#8A8A8A]">{label}</span>

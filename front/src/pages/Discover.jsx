@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Compass } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -26,10 +26,20 @@ function filterToParam(defaults, key, value) {
   return value || undefined;
 }
 
-const FILTER_DEFAULTS = {
-  state: "All States",
-  gender: "Any Gender",
-  occupation: "Any Occupation",
+const AGE_MAPPING = {
+  "0–18": "0-18",
+  "18–25": "18-25",
+  "26–40": "26-40",
+  "41–60": "41-60",
+  "60+": "60+",
+};
+
+const INCOME_MAPPING = {
+  "Below ₹1L": "0-100000",
+  "₹1L – ₹3L": "100000-300000",
+  "₹3L – ₹6L": "300000-600000",
+  "₹6L – ₹10L": "600000-1000000",
+  "Above ₹10L": "1000000+",
 };
 
 function Discover() {
@@ -50,12 +60,32 @@ function Discover() {
       const params = new URLSearchParams();
       if (searchVal.trim()) params.set("search", searchVal.trim());
       if (category !== "All Schemes") params.set("category", category);
-      const state = filterToParam(FILTER_DEFAULTS, "state", filtersVal.state);
+      
+      const state = filterToParam(DEFAULT_FILTERS, "state", filtersVal.state);
       if (state) params.set("state", state);
-      const gender = filterToParam(FILTER_DEFAULTS, "gender", filtersVal.gender);
+      
+      const gender = filterToParam(DEFAULT_FILTERS, "gender", filtersVal.gender);
       if (gender) params.set("gender", gender);
-      const occupation = filterToParam(FILTER_DEFAULTS, "occupation", filtersVal.occupation);
+      
+      const occupation = filterToParam(DEFAULT_FILTERS, "occupation", filtersVal.occupation);
       if (occupation) params.set("occupation", occupation);
+
+      const ageLabel = filterToParam(DEFAULT_FILTERS, "age", filtersVal.age);
+      if (ageLabel && AGE_MAPPING[ageLabel]) {
+        params.set("age", AGE_MAPPING[ageLabel]);
+      }
+
+      const incomeLabel = filterToParam(DEFAULT_FILTERS, "income", filtersVal.income);
+      if (incomeLabel && INCOME_MAPPING[incomeLabel]) {
+        params.set("income", INCOME_MAPPING[incomeLabel]);
+      }
+
+      const casteCategory = filterToParam(DEFAULT_FILTERS, "category", filtersVal.category);
+      if (casteCategory) params.set("casteCategory", casteCategory);
+
+      const benefitType = filterToParam(DEFAULT_FILTERS, "benefitType", filtersVal.benefitType);
+      if (benefitType) params.set("benefitType", benefitType);
+
       params.set("page", String(pageNum));
       params.set("limit", String(PAGE_SIZE));
       params.set("sort", "newest");
@@ -108,7 +138,7 @@ function Discover() {
           </div>
         </div>
 
-        <RecommendationBanner matchCount={pagination.totalSchemes} profileScore={82}
+        <RecommendationBanner matchCount={pagination.totalSchemes} 
           onImprove={() => filterPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} />
 
         {status === "loading" && <DiscoverSkeleton />}

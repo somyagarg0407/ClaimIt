@@ -112,12 +112,12 @@ function SchemeResultCard({
 
       <div className="grid grid-cols-2 gap-3 rounded-xl bg-gray-50/70 p-3.5 sm:grid-cols-4 dark:bg-white/[0.04]">
         {matchPercent !== undefined && (
-          <Stat label="Match" value={`${matchPercent}%`} highlight />
+          <Stat label="Match" value={`\${matchPercent}%`} highlight mono />
         )}
         <Stat label="Benefit" value={benefit} />
-        {processingTime && <Stat label="Processing" value={processingTime} icon={Clock} />}
+        {processingTime && <Stat label="Processing" mono value={processingTime} icon={Clock} />}
         {documentsCount !== undefined && (
-          <Stat label="Documents" value={`${documentsCount} docs`} icon={FileText} />
+          <Stat label="Documents" mono value={`${documentsCount} docs`} icon={FileText} />
         )}
       </div>
 
@@ -129,10 +129,10 @@ function SchemeResultCard({
   );
 }
 
-function Stat({ label, value, icon: Icon, highlight = false }) {
+function Stat({ label, value, icon: Icon, highlight = false, mono = false }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <span className={cn("tabular-mono text-sm font-semibold", highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white")}>
+      <span title={typeof value === "string" ? value : undefined} className={cn("text-sm font-semibold line-clamp-2", mono && "tabular-mono", highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white")}>
         {value}
       </span>
       <span className="flex items-center gap-1 text-[11px] font-medium text-gray-400 dark:text-[#8A8A8A]">

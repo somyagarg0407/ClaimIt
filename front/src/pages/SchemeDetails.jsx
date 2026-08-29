@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -77,7 +77,7 @@ function SchemeDetails() {
       <Section className="pt-16 pb-28">
         <Container>
           <div className="flex min-h-[400px] items-center justify-center">
-            <p className="text-sm text-gray-500 dark:text-[#B5B5B5]">Loading scheme details…</p>
+            <p className="text-sm text-gray-500 dark:text-[#B5B5B5]">Loading scheme details...</p>
           </div>
         </Container>
       </Section>
@@ -157,7 +157,7 @@ function SchemeDetails() {
                   {scheme.eligibility.minAge && (
                     <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Minimum age: {scheme.eligibility.minAge}{scheme.eligibility.maxAge ? ` – ${scheme.eligibility.maxAge}` : "+"}
+                      Minimum age: {scheme.eligibility.minAge}{scheme.eligibility.maxAge ? ` - ${scheme.eligibility.maxAge}` : "+"}
                     </li>
                   )}
                   {scheme.eligibility.gender?.length > 0 && (
@@ -181,7 +181,7 @@ function SchemeDetails() {
                   {scheme.eligibility.maxAnnualIncome && (
                     <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Max annual income: ₹{scheme.eligibility.maxAnnualIncome.toLocaleString("en-IN")}
+                      Max annual income: ?{scheme.eligibility.maxAnnualIncome.toLocaleString("en-IN")}
                     </li>
                   )}
                   {scheme.eligibility.education?.length > 0 && (
@@ -225,7 +225,7 @@ function SchemeDetails() {
             <Card className="flex flex-col gap-5 p-6">
               <div className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">Estimated Benefit</span>
-                <span className="tabular-mono text-2xl font-semibold text-ink dark:text-white">{scheme.estimatedBenefit}</span>
+                <span className="font-display text-xl leading-snug font-semibold text-ink dark:text-white">{scheme.estimatedBenefit}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 dark:border-white/[0.06]">

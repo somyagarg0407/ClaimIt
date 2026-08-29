@@ -81,7 +81,7 @@ function SavedSchemeCard({
 
       <div className={`grid gap-3 rounded-xl bg-gray-50/70 p-3.5 dark:bg-white/[0.04] ${matchPercent !== undefined ? "grid-cols-3" : "grid-cols-1"}`}>
         {matchPercent !== undefined && (
-          <Stat label="AI Match" value={`${matchPercent}%`} highlight />
+          <Stat label="AI Match" value={`\${matchPercent}%`} highlight mono />
         )}
         <Stat label="Benefit" value={benefit} />
         {matchPercent !== undefined && (
@@ -100,12 +100,12 @@ function SavedSchemeCard({
   );
 }
 
-function Stat({ label, value, highlight = false }) {
+function Stat({ label, value, highlight = false, mono = false }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <span
         className={cn(
-          "tabular-mono text-[0.8125rem] font-semibold leading-tight",
+          "text-[0.8125rem] font-semibold leading-tight line-clamp-2", mono && "tabular-mono",
           highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white"
         )}
       >

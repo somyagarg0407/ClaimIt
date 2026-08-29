@@ -1,4 +1,7 @@
 const Scheme = require("../models/Scheme.model");
+const {
+  _internal: { EDUCATION_HIERARCHY, educationRank, normalizeOccupation, OCCUPATION_ALIASES },
+} = require("../services/eligibility.service");
 
 const getAllSchemes = async (req, res) => {
   try {
@@ -13,6 +16,7 @@ const getAllSchemes = async (req, res) => {
       income,
       featured,
       age,
+      benefitType,
       page = 1,
       limit = 10,
       sort = "newest",
@@ -125,11 +129,41 @@ const getAllSchemes = async (req, res) => {
         .filter(Boolean);
 
       if (occupations.length > 0) {
+        /*
+          Build an expanded set of occupation strings to search for.
+
+          The eligibility service normalizes occupations via OCCUPATION_ALIASES so
+          that e.g. "Self Employed" (seed data) matches "Self-employed" (profile).
+          Discover must apply the same expansion so both systems agree on which
+          schemes are relevant.
+
+          We expand the user's query values to include all seeds-side aliases that
+          map to the same canonical form, then pass all of them to $in.
+        */
+        const expandedOccupations = new Set(occupations);
+
+        // For each incoming occupation, add any alias keys that normalize to the
+        // same canonical value.
+        for (const userOcc of occupations) {
+          const normalizedUser = normalizeOccupation(userOcc);
+          // Find all alias keys that point to the same canonical value and add
+          // them to the expanded set.
+          for (const [aliasKey, canonical] of Object.entries(OCCUPATION_ALIASES)) {
+            if (canonical === normalizedUser) {
+              expandedOccupations.add(aliasKey);
+            }
+          }
+        }
+
+        // Map the expanded string set to case-insensitive regexes so that
+        // lowercase alias keys like "self employed" match seed data like "Self Employed".
+        const occupationRegexes = [...expandedOccupations].map(occ => new RegExp(`^${occ}$`, 'i'));
+
         query.$and = query.$and || [];
 
         query.$and.push({
           $or: [
-            { "eligibility.occupations": { $in: occupations } },
+            { "eligibility.occupations": { $in: occupationRegexes } },
             { "eligibility.occupations": { $size: 0 } },
             { "eligibility.occupations": { $exists: false } },
           ],
@@ -176,13 +210,48 @@ const getAllSchemes = async (req, res) => {
         .filter(Boolean);
 
       if (educationLevels.length > 0) {
+        /*
+          Education hierarchy consistency with eligibility.service.js:
+
+          The eligibility engine treats education as a MINIMUM QUALIFICATION level.
+          A user with "Postgraduate" satisfies a scheme that requires "10th Pass".
+
+          To make Discover consistent, we expand the user's education to include
+          ALL levels that the user qualifies for (i.e. their level and everything
+          below it in the hierarchy).  This is used in the $in match for the scheme's
+          required education array.
+
+          Example: user has "Postgraduate" (rank 4)
+            → expand to all levels with rank <= 4:
+              ["Below 10th", "10th Pass", "12th Pass", "Undergraduate", "Postgraduate"]
+            → a scheme listing ANY of those as its education requirement will be returned.
+
+          Schemes with education = [] (unrestricted) are always included via $size: 0.
+        */
+        const qualifyingLevels = new Set();
+
+        for (const level of educationLevels) {
+          const userRank = educationRank(level);
+
+          if (userRank === -1) {
+            // Value not in hierarchy — add it directly for exact matching.
+            qualifyingLevels.add(level);
+          } else {
+            // Add every education level at or below the user's rank.
+            // These are all the minimum-requirement values the user satisfies.
+            for (let r = 0; r <= userRank; r++) {
+              qualifyingLevels.add(EDUCATION_HIERARCHY[r]);
+            }
+          }
+        }
+
         query.$and = query.$and || [];
 
         query.$and.push({
           $or: [
             {
               "eligibility.education": {
-                $in: educationLevels,
+                $in: [...qualifyingLevels],
               },
             },
             {
@@ -201,38 +270,33 @@ const getAllSchemes = async (req, res) => {
     }
 
     if (age !== undefined) {
-      const ageNumber = Number(age);
+      let minUserAge, maxUserAge;
 
-      if (!Number.isNaN(ageNumber)) {
+      if (typeof age === "string" && age.includes("-")) {
+        [minUserAge, maxUserAge] = age.split("-").map(Number);
+      } else if (typeof age === "string" && age.includes("+")) {
+        minUserAge = Number(age.replace("+", ""));
+        maxUserAge = 999;
+      } else {
+        minUserAge = Number(age);
+        maxUserAge = Number(age);
+      }
+
+      if (!Number.isNaN(minUserAge) && !Number.isNaN(maxUserAge)) {
         query.$and = query.$and || [];
 
+        // For overlap: scheme.minAge <= maxUserAge AND scheme.maxAge >= minUserAge
         query.$and.push(
           {
             $or: [
-              {
-                "eligibility.minAge": {
-                  $exists: false,
-                },
-              },
-              {
-                "eligibility.minAge": {
-                  $lte: ageNumber,
-                },
-              },
+              { "eligibility.minAge": { $exists: false } },
+              { "eligibility.minAge": { $lte: maxUserAge } },
             ],
           },
           {
             $or: [
-              {
-                "eligibility.maxAge": {
-                  $exists: false,
-                },
-              },
-              {
-                "eligibility.maxAge": {
-                  $gte: ageNumber,
-                },
-              },
+              { "eligibility.maxAge": { $exists: false } },
+              { "eligibility.maxAge": { $gte: minUserAge } },
             ],
           }
         );
@@ -241,25 +305,43 @@ const getAllSchemes = async (req, res) => {
 
 
     if (income !== undefined) {
-      const incomeNumber = Number(income);
+      let minUserIncome;
 
-      if (!Number.isNaN(incomeNumber)) {
+      if (typeof income === "string" && income.includes("-")) {
+        minUserIncome = Number(income.split("-")[0]);
+      } else if (typeof income === "string" && income.includes("+")) {
+        minUserIncome = Number(income.replace("+", ""));
+      } else {
+        minUserIncome = Number(income);
+      }
+
+      if (!Number.isNaN(minUserIncome)) {
         query.$and = query.$and || [];
 
+        // For overlap: scheme.maxAnnualIncome >= minUserIncome
         query.$and.push({
           $or: [
-            {
-              "eligibility.maxAnnualIncome": {
-                $exists: false,
-              },
-            },
-            {
-              "eligibility.maxAnnualIncome": {
-                $gte: incomeNumber,
-              },
-            },
+            { "eligibility.maxAnnualIncome": { $exists: false } },
+            { "eligibility.maxAnnualIncome": { $gte: minUserIncome } },
           ],
         });
+      }
+    }
+
+    if (benefitType) {
+      const bType = benefitType.toLowerCase();
+      let mappedTags = [];
+      if (bType.includes("cash")) mappedTags = ["cash assistance", "direct benefit transfer"];
+      else if (bType.includes("subsidy")) mappedTags = ["subsidy", "home loan subsidy"];
+      else if (bType.includes("insurance") || bType.includes("healthcare")) mappedTags = ["insurance", "health insurance", "healthcare", "medical coverage", "accidental insurance"];
+      else if (bType.includes("pension")) mappedTags = ["pension", "retirement savings"];
+      else if (bType.includes("scholarship")) mappedTags = ["scholarship", "financial aid"];
+      else if (bType.includes("loan") || bType.includes("credit")) mappedTags = ["business loan", "mudra loan", "working capital loan", "home loan subsidy", "micro credit", "collateral free"];
+      else if (bType.includes("housing")) mappedTags = ["housing", "rural housing", "affordable housing"];
+      
+      if (mappedTags.length > 0) {
+        query.$and = query.$and || [];
+        query.$and.push({ tags: { $in: mappedTags } });
       }
     }
 

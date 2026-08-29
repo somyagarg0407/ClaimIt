@@ -59,17 +59,12 @@ const FILTER_FIELDS = [
     label: "Category",
     options: [
       "All Categories",
-      "Education",
-      "Farmers",
-      "Women",
-      "Senior Citizens",
-      "Healthcare",
-      "Housing",
-      "Business",
-      "Employment",
-      "Disability",
-      "Minorities",
-      "Students",
+      "General",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS",
+      "Other"
     ],
   },
   {
