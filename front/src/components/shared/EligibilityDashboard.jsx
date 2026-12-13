@@ -42,7 +42,7 @@ function EligibilityDashboard() {
               <FolderOpen className="h-4 w-4" />
               <span className="text-xs font-medium">Scheme Database</span>
             </div>
-            <span className="text-lg font-semibold leading-tight text-ink dark:text-white">Thousands of government schemes</span>
+            <span className="text-lg font-semibold leading-tight text-ink dark:text-white">Curated government schemes</span>
           </div>
         </div>
 

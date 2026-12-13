@@ -9,6 +9,11 @@ const validateUserProfile = (req, res, next) => {
     "occupation",
     "category",
     "education",
+    "residenceType",
+    "isBpl",
+    "isMinority",
+    "hasDisability",
+    "disabilityPercentage",
     "mobile",
     "language",
     "interestedCategories",
@@ -38,6 +43,11 @@ const validateUserProfile = (req, res, next) => {
     occupation,
     category,
     education,
+    residenceType,
+    isBpl,
+    isMinority,
+    hasDisability,
+    disabilityPercentage,
     mobile,
     language,
     interestedCategories,
@@ -86,6 +96,7 @@ const validateUserProfile = (req, res, next) => {
     occupation,
     category,
     education,
+    residenceType,
     mobile,
     language,
   };
@@ -97,6 +108,39 @@ const validateUserProfile = (req, res, next) => {
         message: `${field} must be a string`,
       });
     }
+  }
+
+  if (
+    residenceType !== undefined &&
+    residenceType !== "" &&
+    !["Rural", "Urban"].includes(residenceType)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "residenceType must be Rural or Urban",
+    });
+  }
+
+  for (const [flagName, flagVal] of Object.entries({ isBpl, isMinority, hasDisability })) {
+    if (flagVal !== undefined && typeof flagVal !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: `${flagName} must be a boolean`,
+      });
+    }
+  }
+
+  if (
+    disabilityPercentage !== undefined &&
+    (typeof disabilityPercentage !== "number" ||
+      Number.isNaN(disabilityPercentage) ||
+      disabilityPercentage < 0 ||
+      disabilityPercentage > 100)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "disabilityPercentage must be a number between 0 and 100",
+    });
   }
 
   if (

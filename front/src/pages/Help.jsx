@@ -26,7 +26,7 @@ const GETTING_STARTED = [
   {
     icon: Compass,
     title: "Discover schemes",
-    description: "Search and filter 20,000+ government schemes matched to your profile.",
+    description: "Search and filter verified government schemes matched to your profile.",
     to: "/discover",
   },
   {

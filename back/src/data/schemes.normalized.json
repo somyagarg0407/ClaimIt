@@ -1,0 +1,321 @@
+[
+  {
+    "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "estimatedBenefit": "₹6,000/annum per farmer family in 3 equal installments of ₹2,000 every 4 months via DBT",
+    "category": [
+      "Farmers"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [],
+      "occupations": [
+        "Farmer"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Aadhaar Card",
+      "Landholding papers",
+      "Savings bank account / Bank passbook"
+    ],
+    "application": {
+      "status": "Active"
+    },
+    "description": {
+      "shortDescription": "Direct income support of ₹6,000 per year transferred in three ₹2,000 installments to all eligible landholding farmer families.",
+      "fullDescription": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) is a Central Sector scheme releasing ₹6,000 per annum directly into the bank accounts of eligible landholding farmers' families across India in three equal four-monthly installments via DBT, subject to higher-economic-status exclusions. Key conditions: All landholding farmers' families having cultivable landholding in their names, irrespective of landholding size (extended beyond Small & Marginal Farmers); Beneficiary identification and shortlisting is carried out by State/UT Governments; Incorrect declaration attracts recovery of benefits and penal action. Exclusions: All institutional landholders; Farmer families in which any member paid Income Tax in the last assessment year; Registered practicing professionals including Doctors, Engineers, Lawyers, Chartered Accountants, and Architects; Present/former MPs, MLAs, MLCs, Mayors of Municipal Corporations, and Chairpersons of District Panchayats (and other higher-economic-status categories). How to apply (online): Enroll online via https://pmkisan.gov.in/ or through Common Service Centres (CSCs) by uploading Aadhaar, land records, and bank passbook, accepting self-declaration, and tracking status via Aadhaar number."
+    },
+    "department": "Ministry of Agriculture and Farmers Welfare",
+    "officialLinks": {
+      "officialWebsite": "https://pmkisan.gov.in/",
+      "applicationPortal": "https://pmkisan.gov.in/"
+    },
+    "tags": [
+      "agriculture",
+      "farmers",
+      "income support",
+      "dbt",
+      "pm-kisan",
+      "direct benefit transfer",
+      "cash assistance"
+    ],
+    "featured": true
+  },
+  {
+    "name": "Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop (PMKSY-PDMC)",
+    "estimatedBenefit": "DBT subsidy for BIS-marked micro-irrigation systems, water harvesting structures, lifting devices, and farm ponds (ceiling of 5 hectares per beneficiary; exact subsidy rate varies)",
+    "category": [
+      "Farmers"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [],
+      "occupations": [
+        "Farmer"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Aadhaar Card",
+      "Bank Account Details",
+      "Address proof",
+      "Passport-size photograph (signed across)",
+      "Caste Certificate (if applicable)",
+      "Proof of Agricultural land documents",
+      "Domicile Certificate of State/UT"
+    ],
+    "application": {
+      "status": "Active"
+    },
+    "description": {
+      "shortDescription": "Micro-irrigation and precision water-management DBT subsidy for farmers up to a 5-hectare ceiling.",
+      "fullDescription": "Launched on 1 July 2015 by the Department of Agriculture & Farmers Welfare, PMKSY-PDMC promotes precision micro-irrigation technology, micro-level water storage, farm ponds, and water lifting devices through DBT up to 5 hectares per beneficiary. Key conditions: Applicant must be a citizen of India and a farmer in any State or Union Territory; Subsidy capped at an overall ceiling of 5 hectares per beneficiary; Aadhaar details mandatory for Direct Benefit Transfer (DBT). Exclusions: Non-BIS-marked micro-irrigation systems/components are excluded; Subsidy area above 5 hectares per beneficiary is excluded. How to apply (offline): Contact the Block/District Agriculture Office via Gram Panchayat or Agriculture Officer (or Kisan Call Centre 1800-180-1551), collect and fill the application form, attach self-attested documents, submit, and obtain receipt."
+    },
+    "department": "Ministry of Agriculture and Farmers Welfare",
+    "officialLinks": {
+      "officialWebsite": "https://www.myscheme.gov.in/schemes/pmksypdmc",
+      "applicationPortal": "https://www.myscheme.gov.in/schemes/pmksypdmc"
+    },
+    "tags": [
+      "agriculture",
+      "irrigation",
+      "water management",
+      "micro irrigation",
+      "dbt",
+      "farmers",
+      "subsidy"
+    ],
+    "featured": false
+  },
+  {
+    "name": "Kisan Credit Card (KCC)",
+    "estimatedBenefit": "Revolving short-term & long-term institutional agricultural credit up to bank-assessed Maximum Permissible Limit (MPL); collateral security applies above ₹1.60 lakh / ₹3.00 lakh",
+    "category": [
+      "Farmers"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [],
+      "occupations": [
+        "Farmer"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Completed Application Form",
+      "Two Passport-Size Photographs",
+      "ID Proof (Aadhaar Card / Driving License / Voter ID / Passport)",
+      "Address Proof (Aadhaar Card / Driving License)",
+      "Revenue-certified proof of landholding",
+      "Cropping pattern with acreage",
+      "Security documents (for loan limit above ₹1.60 lakh / ₹3.00 lakh as applicable)"
+    ],
+    "application": {
+      "status": "Active",
+      "processingTime": "Bank responds for further process within 3–4 working days of online submission"
+    },
+    "description": {
+      "shortDescription": "Timely, flexible institutional credit facility for owner-cultivators, tenant farmers, sharecroppers, and farmer SHGs/JLGs.",
+      "fullDescription": "The Kisan Credit Card (KCC) scheme provides adequate and timely short-term and long-term banking credit to farmers for cultivation, post-harvest needs, marketing, allied farm asset maintenance, and investment requirements through biometric smart cards and banking channels. Key conditions: Eligible borrowers include owner cultivators (individual or joint), tenant farmers, oral lessees, and sharecroppers; Self Help Groups (SHGs) and Joint Liability Groups (JLGs) of farmers including tenant farmers and sharecroppers are eligible; Covers crop cultivation, post-harvest expenses, produce marketing loans, household consumption, working capital for farm assets/allied activities, and investment credit. How to apply (online or offline): Visit the chosen bank's website or branch, select Kisan Credit Card, fill and submit the application to receive a reference number; bank contacts eligible applicants within 3–4 working days."
+    },
+    "department": "Participating Commercial, Cooperative & Rural Banks",
+    "officialLinks": {
+      "officialWebsite": "https://www.myscheme.gov.in/schemes/kcc",
+      "applicationPortal": "https://www.myscheme.gov.in/schemes/kcc"
+    },
+    "tags": [
+      "agriculture",
+      "credit",
+      "farmers",
+      "kcc",
+      "banking",
+      "agricultural credit",
+      "working capital loan"
+    ],
+    "featured": false
+  },
+  {
+    "name": "Cluster Mei Bagwani Ki Yojana",
+    "estimatedBenefit": "₹1,00,000/acre for standard horticulture crops (₹65,000 + ₹35,000) or ₹2,00,000/acre for dragon fruit & strawberry (₹1,30,000 + ₹70,000) in 2 installments",
+    "category": [
+      "Farmers"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [
+        "Bihar"
+      ],
+      "occupations": [
+        "Farmer"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Aadhaar details (linked with mobile number)",
+      "Passport-size photograph",
+      "Farmer personal details",
+      "Agricultural land records/information",
+      "Bank account details"
+    ],
+    "application": {
+      "status": "Active"
+    },
+    "description": {
+      "shortDescription": "Bihar horticulture cluster subsidy offering ₹1 lakh to ₹2 lakh per acre for high-value fruit and flower cultivation.",
+      "fullDescription": "Launched by the Department of Agriculture, Bihar, Cluster Mei Bagwani Ki Yojana promotes cluster-based cultivation of guava, amla, lemon, bael, lemongrass, papaya, marigold, dragon fruit, and strawberry by disbursing subsidies up to ₹2,00,000 per acre in two installments (65% initial, 35% at 75% plant survival). Key conditions: Applicant may be an individual farmer, farmer group, FPO, cooperative society, or registered institution in Bihar; Agricultural land must be minimum 0.25 acres (0.1 hectare) and maximum 10 acres (4 hectares) per applicant (25 acres for cluster area); Must be registered on the Bihar Agriculture DBT portal; Beneficiary allocation quota: General 78.56%, SC 20%, ST 1.44%, Women participation 30%; Eligible standard crops: guava, amla, lemon, bael, lemongrass, papaya, marigold; premium crops: dragon fruit, strawberry. Exclusions: Second installment (35%) requires at least 75% plant survival rate. How to apply (online): Complete Aadhaar OTP/Biometric Farmer Registration on the Bihar DBT portal to obtain a Kisan DBT Registration Number, then apply on the official Bihar Horticulture portal using that ID and upload land/bank documents."
+    },
+    "department": "Department of Agriculture, Bihar",
+    "officialLinks": {
+      "officialWebsite": "https://www.myscheme.gov.in/schemes/cmbky",
+      "applicationPortal": "https://www.myscheme.gov.in/schemes/cmbky"
+    },
+    "tags": [
+      "agriculture",
+      "horticulture",
+      "subsidy",
+      "bihar",
+      "farmers"
+    ],
+    "featured": false
+  },
+  {
+    "name": "Kisan Parivahan Yojana (Gujarat)",
+    "estimatedBenefit": "35% of vehicle cost or ₹75,000 (whichever is lower) for Small, Marginal, Women & SC/ST farmers; 25% or ₹50,000 for General/Other farmers",
+    "category": [
+      "Farmers"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [
+        "Gujarat"
+      ],
+      "occupations": [
+        "Farmer"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Aadhaar Card",
+      "Land ownership documents",
+      "Caste Certificate (if applicable)",
+      "Bank passbook",
+      "Quotation / proforma invoice from an authorized dealer",
+      "Domicile Certificate",
+      "Recent passport-size photograph"
+    ],
+    "application": {
+      "status": "Active"
+    },
+    "description": {
+      "shortDescription": "Gujarat agricultural subsidy up to ₹75,000 for farmers purchasing medium-sized goods transport vehicles (600–1,500 kg).",
+      "fullDescription": "Introduced by the Agriculture, Farmers Welfare and Cooperation Department, Gujarat, Kisan Parivahan Yojana provides 25%–35% financial assistance (up to ₹50,000–₹75,000) to landholding farmers for purchasing 600–1,500 kg goods vehicles to lower crop transport costs. Key conditions: Applicant must be a farmer residing in Gujarat owning agricultural land; Must purchase a medium-sized goods vehicle with 600 kg to 1,500 kg carrying capacity from an authorized dealer; Higher subsidy tier (35% up to ₹75,000) applies to Small, Marginal, Women, and SC/ST farmers; standard tier (25% up to ₹50,000) applies to General/Other farmers. Exclusions: Minimum 5-year cooling period before reclaiming benefits. How to apply (online): Visit the i-Khedut Portal (https://ikhedut.gujarat.gov.in/), navigate to Schemes > Agricultural Schemes > Kisan Parivahan Yojana, submit 'Apply New', confirm application, print confirmation, and track status via Applicant Corner."
+    },
+    "department": "Agriculture, Farmers Welfare and Cooperation Department, Gujarat",
+    "officialLinks": {
+      "officialWebsite": "https://ikhedut.gujarat.gov.in/",
+      "applicationPortal": "https://ikhedut.gujarat.gov.in/"
+    },
+    "tags": [
+      "agriculture",
+      "gujarat",
+      "goods vehicle",
+      "farm transport",
+      "subsidy",
+      "farmers"
+    ],
+    "featured": false
+  },
+  {
+    "name": "Pradhan Mantri Awas Yojana - Urban 2.0 (PMAY-U 2.0)",
+    "estimatedBenefit": "Up to ₹2,50,000 financial assistance under Beneficiary-Led Construction (BLC) for EWS (max 45 sqm); plus Affordable Housing in Partnership (AHP), Affordable Rental Housing (ARH), and Interest Subsidy Scheme (ISS)",
+    "category": [
+      "Housing"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [],
+      "occupations": [],
+      "maxAnnualIncome": 900000,
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [],
+    "application": {
+      "status": "Active"
+    },
+    "description": {
+      "shortDescription": "Revamped urban 'Housing for All' mission offering up to ₹2.5 lakh EWS construction aid and affordable housing/interest subsidies for EWS, LIG, and MIG families.",
+      "fullDescription": "Launched in September 2024 by the Ministry of Housing and Urban Affairs (MoHUA), PMAY-U 2.0 provides all-weather urban pucca houses across four verticals—BLC (up to ₹2.5 lakh for EWS), AHP, ARH, and ISS—to eligible urban EWS (≤₹3L), LIG (₹3–6L), and MIG (₹6–9L) households with mandatory female ownership/co-ownership. Key conditions: TIERED INCOME LIMITS: EWS households ≤ ₹3,00,000/year (eligible for ₹2.5L BLC grant up to 45 sqm on own land); LIG ₹3,00,000–₹6,00,000/year; MIG ₹6,00,000–₹9,00,000/year; Adult earning member treated as a separate household irrespective of marital status subject to scheme rules; Mandatory ownership or co-ownership of the house in the name of a female family beneficiary; Priority given to widows, single women, senior citizens, transgenders, SC/ST/OBC, minorities, safai karamcharis, street vendors (PM SVANidhi), artisans (PM Vishwakarma), Anganwadi workers, construction workers, and slum dwellers. Exclusions: No member of the beneficiary family (husband, wife, unmarried sons/daughters) may own a pucca house anywhere in India. Applies to urban households only. How to apply (online or offline): Check eligibility via https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/EligiblityCheck.aspx and apply online through the PMAY-U 2.0 Unified Web Portal (https://pmay-urban.gov.in/) or via local Urban Local Bodies (ULBs), followed by field verification and geo-tagging."
+    },
+    "department": "Ministry of Housing and Urban Affairs",
+    "officialLinks": {
+      "officialWebsite": "https://pmay-urban.gov.in/",
+      "applicationPortal": "https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/EligiblityCheck.aspx"
+    },
+    "tags": [
+      "housing",
+      "urban",
+      "ews",
+      "lig",
+      "mig",
+      "pmay-u 2.0",
+      "affordable housing",
+      "subsidy",
+      "urban housing"
+    ],
+    "featured": false
+  },
+  {
+    "name": "Mukhyamantri Jankalyan (Sambal 2.0) Yojana (Madhya Pradesh)",
+    "estimatedBenefit": "Funeral aid: ₹5,000 (immediate); Ex-gratia via DBT: ₹4,00,000 (accidental death), ₹2,00,000 (normal death), ₹2,00,000 (permanent disability), ₹1,00,000 (partial permanent disability)",
+    "category": [
+      "Employment"
+    ],
+    "eligibility": {
+      "gender": [],
+      "states": [
+        "Madhya Pradesh"
+      ],
+      "occupations": [
+        "Unorganized Sector Worker",
+        "Self Employed"
+      ],
+      "casteCategories": [],
+      "education": []
+    },
+    "requiredDocuments": [
+      "Valid Unorganized Workers Board (Sambal 2.0) registration"
+    ],
+    "application": {
+      "status": "Active",
+      "startDate": "2018-04-01T00:00:00.000Z",
+      "processingTime": "Funeral assistance disbursed immediately (portal entry within 7 working days); Ex-gratia claim window 180 days from incident"
+    },
+    "description": {
+      "shortDescription": "Madhya Pradesh Labour Department social security shield for registered unorganized workers offering ₹5,000 funeral aid and ₹1–4 lakh death/disability ex-gratia.",
+      "fullDescription": "Implemented since 1 April 2018 by the Labour Department, Government of Madhya Pradesh, Mukhyamantri Jankalyan (Sambal 2.0) provides financial security via DBT to registered unorganized sector workers lacking PF/ESIC/gratuity coverage, including ₹5,000 funeral aid, ₹4 lakh for accidental death, ₹2 lakh for normal death or permanent disability, and ₹1 lakh for partial permanent disability. Key conditions: Registered unorganized sector workers holding a valid Madhya Pradesh Unorganized Workers Board (Sambal) card across Urban and Rural areas; Application fee: Nil; Ex-gratia claim window: within 180 days of incident (relaxable by designated officer). Exclusions: Persons receiving social security benefits such as PF, ESIC, or gratuity; Applicant or spouse owning more than 1 hectare of agricultural land; Applicant or spouse in government service; Applicant or spouse who is an income tax payer. How to apply (online or offline): Register/apply online via https://sambal.mp.gov.in/ or through MP Online, Lok Seva Kendra, or Common Service Centres (CSCs). Registration approved by CEO Janpad (Rural) or Municipal Commissioner / CMO (Urban); appeals to SDO (Revenue) or Collector-nominated officer."
+    },
+    "department": "Labour Department (Shram Vibhag), Madhya Pradesh",
+    "officialLinks": {
+      "officialWebsite": "https://sambal.mp.gov.in/",
+      "applicationPortal": "https://sambal.mp.gov.in/"
+    },
+    "tags": [
+      "social security",
+      "madhya pradesh",
+      "unorganized workers",
+      "labour",
+      "sambal",
+      "dbt",
+      "death benefit",
+      "disability benefit",
+      "funeral assistance"
+    ],
+    "featured": false
+  }
+]

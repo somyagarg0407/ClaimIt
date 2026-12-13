@@ -37,8 +37,8 @@ function PopularSchemes() {
               A glimpse of what people are claiming
             </h2>
             <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-              A sample of the 20,000+ schemes in our database, with real match
-              rates from citizen profiles like yours.
+              A curated sample of verified government schemes in our database
+              with transparent eligibility rules.
             </p>
           </div>
           <Button as={Link} to="/discover" variant="secondary" className="shrink-0">

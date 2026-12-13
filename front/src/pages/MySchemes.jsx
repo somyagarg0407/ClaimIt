@@ -249,7 +249,7 @@ function MySchemes() {
                   Keep exploring
                 </span>
                 <p className="text-sm text-gray-500 dark:text-[#B5B5B5]">
-                  There are 20,000+ schemes waiting to be discovered — new matches show up as your profile improves.
+                  More schemes are waiting to be discovered — new matches show up as your profile improves.
                 </p>
               </div>
               <Button as={Link} to="/discover" variant="secondary" className="w-full shrink-0 sm:w-auto">

@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Discover", href: "/discover" },
   { label: "Eligibility", href: "/eligibility" },
+  { label: "Ask ClaimIt AI", href: "/ask-claimit" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "Help", href: "/help" },
 ];
@@ -95,7 +96,7 @@ function Navbar() {
               to={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-200 xl:px-3.5",
+                "whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 xl:px-3 xl:text-sm",
                 isActive(link.href)
                   ? "bg-brand-50 text-brand-800 dark:bg-brand-600/10 dark:text-brand-400"
                   : "text-gray-600 hover:bg-gray-50 hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"

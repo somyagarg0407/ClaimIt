@@ -11,6 +11,7 @@ import {
   LogOut,
   Search,
   Settings,
+  Sparkles,
   User,
   X,
 } from "lucide-react";
@@ -22,9 +23,10 @@ import { ClaimItLogo } from "@/components/shared/ClaimItLogo";
 import { useNotifications } from "@/context/NotificationContext";
 
 const PRIMARY_ITEMS = [
-  { icon: Home,         label: "Home",        to: "/" },
-  { icon: Search,       label: "Discover",    to: "/discover" },
-  { icon: CheckCircle2, label: "Eligibility", to: "/eligibility" },
+  { icon: Home,         label: "Home",           to: "/" },
+  { icon: Search,       label: "Discover",       to: "/discover" },
+  { icon: CheckCircle2, label: "Eligibility",    to: "/eligibility" },
+  { icon: Sparkles,     label: "Ask ClaimIt AI", to: "/ask-claimit" },
 ];
 
 const ACTIVITY_ITEMS = [

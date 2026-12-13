@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { EligibilityDashboard } from "@/components/shared/EligibilityDashboard";
 
 const TRUST_INDICATORS = [
-  { icon: Layers, label: "20,000+ Government Schemes" },
+  { icon: Layers, label: "Central & State Schemes" },
   { icon: Sparkles, label: "AI Powered Matching" },
   { icon: BadgeCheck, label: "100% Free" },
 ];
@@ -27,7 +27,7 @@ function Hero() {
       {/* Faint structural grid — subtle, not decorative noise */}
       <div className="pointer-events-none absolute inset-0 bg-grid-faint bg-[length:56px_56px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)]" />
 
-      <Container className="relative grid grid-cols-1 items-center gap-16 py-20 lg:grid-cols-2 lg:gap-12 lg:py-28">
+      <Container className="relative grid grid-cols-1 items-center gap-12 pt-8 pb-16 lg:grid-cols-2 lg:gap-12 lg:pt-10 lg:pb-24">
         <div className="flex flex-col items-start gap-7">
           <motion.div initial="hidden" animate="show" variants={fadeUp} custom={0}>
             <Badge variant="soft">
@@ -55,9 +55,9 @@ function Hero() {
             custom={0.2}
             className="max-w-md text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]"
           >
-            ClaimIt uses AI to match you against 20,000+ government schemes,
-            scholarships and subsidies — then shows you exactly what
-            you&apos;re eligible for and how to claim it.
+            ClaimIt helps match you against verified government schemes,
+            scholarships and subsidies — then shows you what
+            you&apos;re eligible for and how to track your application.
           </motion.p>
 
           <motion.div

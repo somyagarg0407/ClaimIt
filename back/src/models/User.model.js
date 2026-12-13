@@ -56,6 +56,30 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    residenceType: {
+      type: String,
+      enum: ["Rural", "Urban"],
+      trim: true,
+    },
+
+    isBpl: {
+      type: Boolean,
+    },
+
+    isMinority: {
+      type: Boolean,
+    },
+
+    hasDisability: {
+      type: Boolean,
+    },
+
+    disabilityPercentage: {
+      type: Number,
+      min: 0,
+      max: 100,
+    },
+
     mobile: {
       type: String,
       trim: true,

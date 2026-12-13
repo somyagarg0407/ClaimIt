@@ -16,9 +16,12 @@ const http = require("http");
 const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 
+const { resolveSafeTestMongoUri } = require("./testDbGuard");
+
 process.env.JWT_SECRET = process.env.JWT_SECRET || "claimit_test_jwt_secret";
-const TEST_MONGO_URI =
-  process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017/claimit_test_claims";
+const TEST_MONGO_URI = resolveSafeTestMongoUri(
+  "mongodb://127.0.0.1:27017/claimit_test_claims"
+);
 
 const app = require("../app");
 const Claim = require("../models/Claim.model");

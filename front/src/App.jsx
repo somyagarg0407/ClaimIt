@@ -17,6 +17,7 @@ import Profile from "@/pages/Profile";
 import Notifications from "@/pages/Notifications";
 import Settings from "@/pages/Settings";
 import VerifyEmail from "@/pages/VerifyEmail";
+import AskClaimIt from "@/pages/AskClaimIt";
 import Help from "@/pages/Help";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
@@ -119,6 +120,11 @@ function App() {
             <Route
               path="/settings"
               element={<Settings />}
+            />
+
+            <Route
+              path="/ask-claimit"
+              element={<AskClaimIt />}
             />
           </Route>
 

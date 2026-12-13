@@ -21,6 +21,7 @@ const savedSchemeSchema = new mongoose.Schema(
 
 savedSchemeSchema.index({ user: 1, scheme: 1 }, { unique: true });
 
-const SavedScheme = mongoose.model("SavedScheme", savedSchemeSchema);
+const SavedScheme =
+  mongoose.models.SavedScheme || mongoose.model("SavedScheme", savedSchemeSchema);
 
 module.exports = SavedScheme;

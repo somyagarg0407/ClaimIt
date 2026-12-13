@@ -21,7 +21,7 @@ const MILESTONES = [
   {
     icon: Zap,
     title: "The problem",
-    body: "India has 20,000+ government welfare schemes. Most citizens never access them — not because they don't qualify, but because the information is buried, jargon-heavy, and impossible to navigate without a middleman.",
+    body: "India offers hundreds of central and state government welfare schemes. Most citizens never access them — not because they don't qualify, but because the rules are buried, jargon-heavy, and difficult to navigate without assistance.",
   },
   {
     icon: Sparkles,
@@ -36,7 +36,7 @@ const MILESTONES = [
 ];
 
 const STATS = [
-  { value: "20,000+", label: "Schemes catalogued" },
+  { value: "Central & State", label: "Verified schemes" },
   { value: "1", label: "Developer" },
   { value: "0", label: "Middlemen" },
   { value: "Free", label: "Forever" },

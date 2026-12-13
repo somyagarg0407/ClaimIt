@@ -60,6 +60,102 @@ const schemeSchema = new mongoose.Schema(
           type: [String],
           default: [],
         },
+
+        excludedStates: {
+          type: [String],
+          default: undefined,
+        },
+
+        minAnnualIncome: {
+          type: Number,
+          min: 0,
+        },
+
+        additionalConditions: {
+          type: [String],
+          default: undefined,
+        },
+
+        ruralUrban: {
+          type: String,
+          enum: ["Rural", "Urban", "Both"],
+        },
+
+        bplRequired: {
+          type: Boolean,
+        },
+
+        disabilityCriteria: {
+          type: {
+            required: { type: Boolean },
+            minPercentage: { type: Number, min: 0, max: 100 },
+            description: { type: String, trim: true },
+          },
+          _id: false,
+          default: undefined,
+        },
+
+        minorityCriteria: {
+          type: {
+            required: { type: Boolean },
+            communities: { type: [String], default: undefined },
+            description: { type: String, trim: true },
+          },
+          _id: false,
+          default: undefined,
+        },
+
+        landOwnership: {
+          type: {
+            required: { type: Boolean },
+            minAcres: { type: Number, min: 0 },
+            maxAcres: { type: Number, min: 0 },
+            maxHectares: { type: Number, min: 0 },
+            description: { type: String, trim: true },
+          },
+          _id: false,
+          default: undefined,
+        },
+
+        incomeBasis: {
+          type: String,
+          enum: ["individual", "household"],
+        },
+
+        incomeTiers: {
+          type: [
+            {
+              _id: false,
+              label: { type: String, trim: true },
+              minAnnualIncome: { type: Number, min: 0 },
+              maxAnnualIncome: { type: Number, min: 0 },
+              benefit: { type: String, trim: true },
+              description: { type: String, trim: true },
+            },
+          ],
+          default: undefined,
+        },
+
+        exclusions: {
+          type: [String],
+          default: undefined,
+        },
+
+        orBranches: {
+          type: [
+            {
+              _id: false,
+              label: { type: String, trim: true },
+              conditions: { type: mongoose.Schema.Types.Mixed },
+            },
+          ],
+          default: undefined,
+        },
+
+        unverifiedConditions: {
+          type: [String],
+          default: undefined,
+        },
       },
 
       required: true,
@@ -138,6 +234,35 @@ const schemeSchema = new mongoose.Schema(
     featured: {
       type: Boolean,
       default: false,
+    },
+
+    sourceVerification: {
+      verificationStatus: {
+        type: String,
+        enum: ["verified", "needs_review", "incomplete", "unverified"],
+      },
+      sourceUrl: {
+        type: String,
+        trim: true,
+      },
+      verifiedAt: {
+        type: Date,
+      },
+      lastVerifiedDate: {
+        type: Date,
+      },
+      mySchemeUrl: {
+        type: String,
+        trim: true,
+      },
+      additionalVerificationUrl: {
+        type: String,
+        trim: true,
+      },
+      auditNotes: {
+        type: String,
+        trim: true,
+      },
     },
   },
 

@@ -115,7 +115,7 @@ function Discover() {
         <div className="flex flex-col gap-4">
           <Badge variant="soft">
             <Compass className="h-3.5 w-3.5" />
-            20,000+ Schemes, One Search
+            Verified Schemes, One Search
           </Badge>
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">
             Discover Schemes
@@ -160,7 +160,13 @@ function Discover() {
                   title={scheme.name} category={scheme.category}
                   description={scheme.description?.shortDescription}
                   benefit={scheme.estimatedBenefit}
-                  processingTime={scheme.application?.processingTime} />
+                  processingTime={scheme.application?.processingTime}
+                  documentsCount={
+                    Array.isArray(scheme.requiredDocuments)
+                      ? scheme.requiredDocuments.length
+                      : undefined
+                  }
+                  applicationStatus={scheme.application?.status} />
               ))}
             </div>
             <Pagination page={pagination.currentPage} totalPages={pagination.totalPages}

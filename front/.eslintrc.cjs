@@ -1,5 +1,6 @@
 module.exports = {
   root: true,
+  ignorePatterns: ["dist", ".eslintrc.cjs"],
   env: { browser: true, es2021: true, node: true },
   extends: [
     "eslint:recommended",

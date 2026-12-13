@@ -17,7 +17,7 @@ const STEPS = [
     icon: Sparkles,
     title: "AI matches your schemes",
     description:
-      "ClaimIt cross-checks your profile against 20,000+ verified government schemes and ranks them by real match confidence.",
+      "ClaimIt cross-checks your profile against verified Central and State government schemes and clearly explains your eligibility.",
   },
   {
     number: "03",

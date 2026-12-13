@@ -379,42 +379,653 @@ const checkEducationRule = (user, eligibility) => {
 };
 
 // =============================================================================
+// STRUCTURED ADVANCED ELIGIBILITY RULES
+//
+// Evaluates typed scheme eligibility fields introduced from scheme research:
+// excludedStates, minAnnualIncome, ruralUrban, bplRequired, disabilityCriteria,
+// minorityCriteria, landOwnership, incomeBasis / incomeTiers, exclusions,
+// orBranches, and additionalConditions / unverifiedConditions.
+// =============================================================================
+
+const checkExcludedStatesRule = (user, eligibility) => {
+  if (!Array.isArray(eligibility.excludedStates) || eligibility.excludedStates.length === 0) {
+    return { pass: true, reason: null, missing: false };
+  }
+  if (!user.state || String(user.state).trim() === "") {
+    return { pass: true, reason: null, missing: true, missingField: "State of residence" };
+  }
+  if (normalizedIncludes(eligibility.excludedStates, user.state)) {
+    return {
+      pass: false,
+      reason: `This scheme is not available in ${user.state} (excluded state).`,
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: "Your state is not in the excluded states list.",
+    missing: false,
+  };
+};
+
+const checkMinIncomeRule = (user, eligibility) => {
+  if (eligibility.minAnnualIncome === undefined || eligibility.minAnnualIncome === null) {
+    return { pass: true, reason: null, missing: false };
+  }
+  if (user.annualIncome === undefined || user.annualIncome === null) {
+    return { pass: true, reason: null, missing: true, missingField: "Annual income" };
+  }
+  if (user.annualIncome < eligibility.minAnnualIncome) {
+    return {
+      pass: false,
+      reason: `Your annual income is below the scheme's minimum requirement of ₹${Number(
+        eligibility.minAnnualIncome
+      ).toLocaleString("en-IN")}.`,
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: "Your annual income meets the minimum threshold.",
+    missing: false,
+  };
+};
+
+const checkRuralUrbanRule = (user, eligibility) => {
+  const reqArea = eligibility.ruralUrban;
+  if (!reqArea || normalize(reqArea) === "both") {
+    return { pass: true, reason: null, missing: false };
+  }
+  if (!user.residenceType || String(user.residenceType).trim() === "") {
+    return {
+      pass: true,
+      reason: null,
+      missing: true,
+      missingField: "Residence area (Rural/Urban)",
+      verificationNote: `Applies only to ${reqArea} households — confirm your residence area.`,
+    };
+  }
+  if (normalize(user.residenceType) !== normalize(reqArea)) {
+    return {
+      pass: false,
+      reason: `This scheme applies only to ${reqArea} households, whereas your profile lists ${user.residenceType}.`,
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: `Your ${user.residenceType} residence matches the scheme's area requirement.`,
+    missing: false,
+  };
+};
+
+const checkBplRule = (user, eligibility) => {
+  if (eligibility.bplRequired !== true) {
+    return { pass: true, reason: null, missing: false };
+  }
+  if (user.isBpl === undefined || user.isBpl === null) {
+    return {
+      pass: true,
+      reason: null,
+      missing: true,
+      missingField: "BPL cardholder status",
+      verificationNote:
+        "Requires valid BPL (Below Poverty Line) Ration Card or household poverty verification.",
+    };
+  }
+  if (user.isBpl === false) {
+    return {
+      pass: false,
+      reason: "This scheme requires Below Poverty Line (BPL) household status.",
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: "Profile indicates BPL household status (verify BPL card at application).",
+    missing: false,
+  };
+};
+
+const checkDisabilityRule = (user, eligibility) => {
+  const dc = eligibility.disabilityCriteria;
+  if (!dc || dc.required !== true) {
+    return { pass: true, reason: null, missing: false };
+  }
+  if (user.hasDisability === undefined || user.hasDisability === null) {
+    return {
+      pass: true,
+      reason: null,
+      missing: true,
+      missingField: "Disability status",
+      verificationNote:
+        dc.description || "Requires valid UDID or certified disability documentation.",
+    };
+  }
+  if (user.hasDisability === false) {
+    return {
+      pass: false,
+      reason: "This scheme requires certified disability eligibility.",
+      missing: false,
+    };
+  }
+  if (dc.minPercentage !== undefined && dc.minPercentage !== null) {
+    if (user.disabilityPercentage === undefined || user.disabilityPercentage === null) {
+      return {
+        pass: true,
+        reason: null,
+        missing: true,
+        missingField: `Disability percentage (minimum ${dc.minPercentage}% required)`,
+        verificationNote: `Requires at least ${dc.minPercentage}% certified disability.`,
+      };
+    }
+    if (user.disabilityPercentage < dc.minPercentage) {
+      return {
+        pass: false,
+        reason: `Scheme requires at least ${dc.minPercentage}% disability (profile lists ${user.disabilityPercentage}%).`,
+        missing: false,
+      };
+    }
+    return {
+      pass: true,
+      reason: `Meets disability threshold (${user.disabilityPercentage}% >= ${dc.minPercentage}%).`,
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: "Matches disability requirement (valid UDID/medical certificate still required).",
+    missing: false,
+  };
+};
+
+const checkMinorityRule = (user, eligibility) => {
+  const mc = eligibility.minorityCriteria;
+  if (!mc || mc.required !== true) {
+    return { pass: true, reason: null, missing: false };
+  }
+  const userIsMinorityByCategory = normalize(user.category) === "minority";
+  if (user.isMinority === undefined && !userIsMinorityByCategory && !user.category) {
+    return {
+      pass: true,
+      reason: null,
+      missing: true,
+      missingField: "Minority community status",
+      verificationNote:
+        mc.description || "Requires notified minority community status verification.",
+    };
+  }
+  if (user.isMinority === false && !userIsMinorityByCategory) {
+    return {
+      pass: false,
+      reason: "This scheme is restricted to notified minority community applicants.",
+      missing: false,
+    };
+  }
+  if (user.isMinority === true || userIsMinorityByCategory) {
+    return {
+      pass: true,
+      reason: "Matches notified minority community criterion.",
+      missing: false,
+    };
+  }
+  return {
+    pass: true,
+    reason: null,
+    missing: true,
+    missingField: "Minority community status",
+    verificationNote:
+      mc.description || "Requires notified minority community status verification.",
+  };
+};
+
+const checkIncomeTiersRule = (user, eligibility) => {
+  if (!Array.isArray(eligibility.incomeTiers) || eligibility.incomeTiers.length === 0) {
+    return { pass: true, tierLabel: null, reason: null };
+  }
+  if (user.annualIncome === undefined || user.annualIncome === null) {
+    return { pass: true, tierLabel: null, reason: null };
+  }
+
+  const matchedTier = eligibility.incomeTiers.find((t) => {
+    const aboveMin =
+      t.minAnnualIncome === undefined ||
+      t.minAnnualIncome === null ||
+      user.annualIncome >= t.minAnnualIncome;
+    const belowMax =
+      t.maxAnnualIncome === undefined ||
+      t.maxAnnualIncome === null ||
+      user.annualIncome <= t.maxAnnualIncome;
+    return aboveMin && belowMax;
+  });
+
+  if (matchedTier) {
+    return {
+      pass: true,
+      tierLabel: matchedTier.label || null,
+      reason: `Income fits the ${matchedTier.label || "eligible"} tier${
+        matchedTier.description ? ` (${matchedTier.description})` : ""
+      }.`,
+    };
+  }
+
+  const maxAcrossTiers = Math.max(
+    ...eligibility.incomeTiers
+      .map((t) => t.maxAnnualIncome)
+      .filter((v) => typeof v === "number")
+  );
+  if (Number.isFinite(maxAcrossTiers) && user.annualIncome > maxAcrossTiers) {
+    return {
+      pass: false,
+      tierLabel: null,
+      reason: `Annual income exceeds all scheme income tiers (max ₹${maxAcrossTiers.toLocaleString(
+        "en-IN"
+      )}).`,
+    };
+  }
+
+  return { pass: true, tierLabel: null, reason: null };
+};
+
+const evaluateSingleBranchConditions = (user, cond = {}) => {
+  const checks = [
+    checkAgeRule(user, cond),
+    checkIncomeRule(user, cond),
+    checkMinIncomeRule(user, cond),
+    checkGenderRule(user, cond),
+    checkStateRule(user, cond),
+    checkExcludedStatesRule(user, cond),
+    checkOccupationRule(user, cond),
+    checkCategoryRule(user, cond),
+    checkEducationRule(user, cond),
+  ];
+
+  const missingCheck = checks.find(
+    (c) => !c.pass && typeof c.reason === "string" && /is required/i.test(c.reason)
+  );
+  const definiteFail = checks.find(
+    (c) => !c.pass && !(typeof c.reason === "string" && /is required/i.test(c.reason))
+  );
+
+  if (definiteFail) {
+    return { status: "fail", reason: definiteFail.reason };
+  }
+  if (missingCheck) {
+    return { status: "missing", reason: missingCheck.reason };
+  }
+  return {
+    status: "pass",
+    reasons: checks.map((c) => c.reason).filter(Boolean),
+  };
+};
+
+const checkOrBranchesRule = (user, eligibility) => {
+  if (!Array.isArray(eligibility.orBranches) || eligibility.orBranches.length === 0) {
+    return { status: "none" };
+  }
+
+  const branchResults = eligibility.orBranches.map((branch) => ({
+    label: branch.label || "Alternative eligibility path",
+    ...evaluateSingleBranchConditions(user, branch.conditions || {}),
+  }));
+
+  const passing = branchResults.find((b) => b.status === "pass");
+  if (passing) {
+    return {
+      status: "pass",
+      reason: `Satisfies alternative eligibility branch: ${passing.label}.`,
+    };
+  }
+
+  const allFailed = branchResults.every((b) => b.status === "fail");
+  if (allFailed) {
+    const labels = branchResults.map((b) => b.label).join(" OR ");
+    return {
+      status: "fail",
+      reason: `Does not satisfy any alternative eligibility branch (${labels}).`,
+    };
+  }
+
+  return {
+    status: "unverified",
+    reason: `Has multiple OR-based qualifying criteria (${branchResults
+      .map((b) => b.label)
+      .join(" / ")}) requiring official verification.`,
+  };
+};
+
+// =============================================================================
 // MAIN ELIGIBILITY CHECKER
 //
-// Runs all rules in sequence.  Returns the first failure — this preserves the
-// original early-exit behaviour and keeps reasons easy to understand.
-//
-// Note: if you want ALL failure reasons at once (not just the first), you would
-// collect them instead of returning early.  For now, one clear reason per check
-// is the design goal.
+// Runs canonical + definite structured rules in sequence. Preserves existing
+// { eligible: boolean, reasons: string[] } return shape.
 // =============================================================================
 
 const checkSchemeEligibility = (user, scheme) => {
-  const e = scheme.eligibility;
+  const e = scheme.eligibility || {};
   const reasons = [];
 
   const rules = [
     checkAgeRule(user, e),
     checkIncomeRule(user, e),
+    checkMinIncomeRule(user, e),
     checkGenderRule(user, e),
     checkStateRule(user, e),
+    checkExcludedStatesRule(user, e),
     checkOccupationRule(user, e),
     checkCategoryRule(user, e),
     checkEducationRule(user, e),
   ];
 
-  for (const result of rules) {
+  // Enforce optional structured restrictions only when the user actually supplied the attribute
+  const optionalGuards = [
+    checkRuralUrbanRule(user, e),
+    checkBplRule(user, e),
+    checkDisabilityRule(user, e),
+    checkMinorityRule(user, e),
+  ];
+
+  for (const result of [...rules, ...optionalGuards]) {
     if (!result.pass) {
-      // Return immediately on first failure with a clear human-readable reason.
       return { eligible: false, reasons: [result.reason] };
     }
-    // Only include reasons that are meaningful (skip null for unrestricted rules).
     if (result.reason !== null) {
       reasons.push(result.reason);
     }
   }
 
+  const orOutcome = checkOrBranchesRule(user, e);
+  if (orOutcome.status === "fail") {
+    return { eligible: false, reasons: [orOutcome.reason] };
+  }
+  if (orOutcome.status === "pass" && orOutcome.reason) {
+    reasons.push(orOutcome.reason);
+  }
+
   return { eligible: true, reasons };
+};
+
+// =============================================================================
+// DETAILED ELIGIBILITY EVALUATOR (Used by AI Discovery, Explainer, & Insights)
+//
+// Returns full structured diagnosis using exact categories:
+//   Eligible | Potentially Eligible | Not Eligible | Insufficient Information
+// =============================================================================
+
+const evaluateDetailedEligibility = (
+  profile = {},
+  scheme = {},
+  { manualVerificationConditions = [] } = {}
+) => {
+  const e = scheme?.eligibility || {};
+  const matchedCriteria = [];
+  const failedCriteria = [];
+  const missingInformation = [];
+  const importantConditions = [];
+  const unverifiedConditions = [];
+  const officialVerificationRequirements = [];
+
+  const pushMissing = (label) => {
+    if (label && !missingInformation.includes(label)) {
+      missingInformation.push(label);
+    }
+  };
+  const pushUnverified = (msg) => {
+    if (msg && !unverifiedConditions.includes(msg)) {
+      unverifiedConditions.push(msg);
+    }
+    if (msg && !officialVerificationRequirements.includes(msg)) {
+      officialVerificationRequirements.push(msg);
+    }
+  };
+
+  const hasValue = (v) =>
+    v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "");
+
+  const hasAgeLimit =
+    (e.minAge !== undefined && e.minAge !== null) ||
+    (e.maxAge !== undefined && e.maxAge !== null);
+  if (hasAgeLimit) {
+    const minTxt = e.minAge !== undefined && e.minAge !== null ? e.minAge : "Any";
+    const maxTxt = e.maxAge !== undefined && e.maxAge !== null ? e.maxAge : "Any";
+    importantConditions.push(`Age range: ${minTxt} – ${maxTxt} years`);
+    if (!hasValue(profile.age)) pushMissing("Age");
+    else {
+      const res = checkAgeRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (e.maxAnnualIncome !== undefined && e.maxAnnualIncome !== null) {
+    importantConditions.push(
+      `Maximum annual${e.incomeBasis === "household" ? " household" : ""} income: ₹${Number(
+        e.maxAnnualIncome
+      ).toLocaleString("en-IN")}`
+    );
+    if (!hasValue(profile.annualIncome)) pushMissing("Annual income");
+    else {
+      const res = checkIncomeRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (e.minAnnualIncome !== undefined && e.minAnnualIncome !== null) {
+    importantConditions.push(
+      `Minimum annual income: ₹${Number(e.minAnnualIncome).toLocaleString("en-IN")}`
+    );
+    if (!hasValue(profile.annualIncome)) pushMissing("Annual income");
+    else {
+      const res = checkMinIncomeRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (e.incomeBasis === "household") {
+    pushUnverified(
+      "Assessed against total household annual income rather than individual income alone."
+    );
+  }
+
+  const tierEval = checkIncomeTiersRule(profile, e);
+  let matchedIncomeTier = null;
+  if (Array.isArray(e.incomeTiers) && e.incomeTiers.length > 0) {
+    importantConditions.push(
+      `Income tiers: ${e.incomeTiers.map((t) => t.label || t.description).filter(Boolean).join(", ")}`
+    );
+    if (!tierEval.pass) {
+      failedCriteria.push(tierEval.reason);
+    } else if (tierEval.reason) {
+      matchedCriteria.push(tierEval.reason);
+      matchedIncomeTier = tierEval.tierLabel;
+    }
+  }
+
+  if (Array.isArray(e.gender) && e.gender.length > 0) {
+    importantConditions.push(`Eligible gender: ${e.gender.join(", ")}`);
+    if (!hasValue(profile.gender)) pushMissing("Gender");
+    else {
+      const res = checkGenderRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (Array.isArray(e.states) && e.states.length > 0) {
+    importantConditions.push(`Applicable states: ${e.states.join(", ")}`);
+    if (!hasValue(profile.state)) pushMissing("State of residence");
+    else {
+      const res = checkStateRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  } else {
+    matchedCriteria.push("Available across all Indian states.");
+  }
+
+  if (Array.isArray(e.excludedStates) && e.excludedStates.length > 0) {
+    importantConditions.push(`Excluded states: ${e.excludedStates.join(", ")}`);
+    if (!hasValue(profile.state)) pushMissing("State of residence");
+    else {
+      const res = checkExcludedStatesRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (Array.isArray(e.occupations) && e.occupations.length > 0) {
+    importantConditions.push(`Eligible occupations: ${e.occupations.join(", ")}`);
+    if (!hasValue(profile.occupation)) pushMissing("Occupation");
+    else {
+      const res = checkOccupationRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (Array.isArray(e.casteCategories) && e.casteCategories.length > 0) {
+    importantConditions.push(`Eligible categories: ${e.casteCategories.join(", ")}`);
+    if (!hasValue(profile.category)) pushMissing("Social category");
+    else {
+      const res = checkCategoryRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (Array.isArray(e.education) && e.education.length > 0) {
+    importantConditions.push(`Minimum education: ${e.education.join(", ")}`);
+    if (!hasValue(profile.education)) pushMissing("Education level");
+    else {
+      const res = checkEducationRule(profile, e);
+      if (res.pass && res.reason) matchedCriteria.push(res.reason);
+      else if (!res.pass) failedCriteria.push(res.reason);
+    }
+  }
+
+  if (e.ruralUrban && normalize(e.ruralUrban) !== "both") {
+    importantConditions.push(`Residence area: ${e.ruralUrban}`);
+    const ruRes = checkRuralUrbanRule(profile, e);
+    if (!ruRes.pass) failedCriteria.push(ruRes.reason);
+    else if (ruRes.missing) {
+      pushMissing(ruRes.missingField);
+      if (ruRes.verificationNote) pushUnverified(ruRes.verificationNote);
+    } else if (ruRes.reason) matchedCriteria.push(ruRes.reason);
+  }
+
+  if (e.bplRequired === true) {
+    importantConditions.push("Requires Below Poverty Line (BPL) household status");
+    const bplRes = checkBplRule(profile, e);
+    if (!bplRes.pass) failedCriteria.push(bplRes.reason);
+    else if (bplRes.missing) {
+      pushMissing(bplRes.missingField);
+      if (bplRes.verificationNote) pushUnverified(bplRes.verificationNote);
+    } else if (bplRes.reason) {
+      matchedCriteria.push(bplRes.reason);
+      pushUnverified("Official BPL ration card verification is required at application time.");
+    }
+  }
+
+  if (e.disabilityCriteria?.required === true) {
+    importantConditions.push(
+      e.disabilityCriteria.description || "Requires certified disability status"
+    );
+    const disRes = checkDisabilityRule(profile, e);
+    if (!disRes.pass) failedCriteria.push(disRes.reason);
+    else if (disRes.missing) {
+      pushMissing(disRes.missingField);
+      if (disRes.verificationNote) pushUnverified(disRes.verificationNote);
+    } else if (disRes.reason) {
+      matchedCriteria.push(disRes.reason);
+      pushUnverified("Valid UDID or government disability certificate is required.");
+    }
+  }
+
+  if (e.minorityCriteria?.required === true) {
+    importantConditions.push(
+      e.minorityCriteria.description || "Requires notified minority community status"
+    );
+    const minRes = checkMinorityRule(profile, e);
+    if (!minRes.pass) failedCriteria.push(minRes.reason);
+    else if (minRes.missing) {
+      pushMissing(minRes.missingField);
+      if (minRes.verificationNote) pushUnverified(minRes.verificationNote);
+    } else if (minRes.reason) {
+      matchedCriteria.push(minRes.reason);
+      pushUnverified("Community certificate verification required on official portal.");
+    }
+  }
+
+  if (e.landOwnership?.required || e.landOwnership?.maxHectares || e.landOwnership?.minAcres || e.landOwnership?.maxAcres) {
+    const landDesc =
+      e.landOwnership.description || "Requires landholding / cultivation record verification.";
+    importantConditions.push(landDesc);
+    pushUnverified(landDesc);
+  }
+
+  if (Array.isArray(e.exclusions)) {
+    for (const ex of e.exclusions) {
+      if (typeof ex === "string" && ex.trim()) {
+        pushUnverified(`Exclusion check: ${ex.trim()}`);
+      }
+    }
+  }
+
+  if (Array.isArray(e.additionalConditions)) {
+    for (const cond of e.additionalConditions) {
+      if (typeof cond === "string" && cond.trim()) {
+        pushUnverified(cond.trim());
+      }
+    }
+  }
+
+  if (Array.isArray(e.unverifiedConditions)) {
+    for (const cond of e.unverifiedConditions) {
+      if (typeof cond === "string" && cond.trim()) {
+        pushUnverified(cond.trim());
+      }
+    }
+  }
+
+  const orRes = checkOrBranchesRule(profile, e);
+  if (orRes.status === "pass" && orRes.reason) {
+    matchedCriteria.push(orRes.reason);
+  } else if (orRes.status === "fail") {
+    failedCriteria.push(orRes.reason);
+  } else if (orRes.status === "unverified" && orRes.reason) {
+    pushUnverified(orRes.reason);
+  }
+
+  for (const note of manualVerificationConditions || []) {
+    pushUnverified(note);
+  }
+
+  let eligibilityCompatibility = "Eligible";
+  if (failedCriteria.length > 0) {
+    eligibilityCompatibility = "Not Eligible";
+  } else if (missingInformation.length > 0) {
+    eligibilityCompatibility = "Insufficient Information";
+  } else if (unverifiedConditions.length > 0 || officialVerificationRequirements.length > 0) {
+    eligibilityCompatibility = "Potentially Eligible";
+  }
+
+  return {
+    eligibilityCompatibility,
+    eligible:
+      eligibilityCompatibility === "Eligible" ||
+      eligibilityCompatibility === "Potentially Eligible",
+    matchedCriteria,
+    failedCriteria,
+    unmatchedCriteria: failedCriteria,
+    missingInformation,
+    importantConditions,
+    unverifiedConditions,
+    officialVerificationRequirements,
+    manualVerificationConditions: unverifiedConditions,
+    matchedIncomeTier,
+  };
 };
 
 // =============================================================================
@@ -508,6 +1119,7 @@ const getEligibleSchemes = async (userId) => {
 module.exports = {
   // Exported so the test script can import and unit-test them directly.
   checkSchemeEligibility,
+  evaluateDetailedEligibility,
   getEligibleSchemes,
   // Internals exported for tests only — not used by controllers.
   _internal: {
@@ -519,10 +1131,18 @@ module.exports = {
     normalizedIncludes,
     checkAgeRule,
     checkIncomeRule,
+    checkMinIncomeRule,
     checkGenderRule,
     checkStateRule,
+    checkExcludedStatesRule,
     checkOccupationRule,
     checkCategoryRule,
     checkEducationRule,
+    checkRuralUrbanRule,
+    checkBplRule,
+    checkDisabilityRule,
+    checkMinorityRule,
+    checkIncomeTiersRule,
+    checkOrBranchesRule,
   },
 };

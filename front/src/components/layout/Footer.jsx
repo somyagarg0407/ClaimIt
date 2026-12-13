@@ -7,6 +7,7 @@ const FOOTER_LINKS = {
   Product: [
     { label: "Discover Schemes", href: "/discover" },
     { label: "Check Eligibility", href: "/eligibility" },
+    { label: "Ask ClaimIt AI", href: "/ask-claimit" },
     { label: "My Schemes", href: "/my-schemes" },
     { label: "My Claims", href: "/my-claims" },
     { label: "How It Works", href: "/#how-it-works" },

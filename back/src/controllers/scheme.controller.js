@@ -1,4 +1,5 @@
 const Scheme = require("../models/Scheme.model");
+const { computeSchemeQualitySummary } = require("../services/schemeQuality.service");
 const {
   _internal: { EDUCATION_HIERARCHY, educationRank, normalizeOccupation, OCCUPATION_ALIASES },
 } = require("../services/eligibility.service");
@@ -416,7 +417,25 @@ const getSchemeById = async (req, res) => {
   }
 };
 
+const getSchemeQualitySummary = async (req, res) => {
+  try {
+    const summary = await computeSchemeQualitySummary();
+    return res.status(200).json({
+      success: true,
+      message: "Scheme data quality summary fetched successfully",
+      data: summary,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to compute scheme quality summary",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllSchemes,
   getSchemeById,
+  getSchemeQualitySummary,
 };

@@ -8,5 +8,6 @@ router.use("/saved-schemes", require("./savedScheme.routes"));
 router.use("/claims", require("./claim.routes"));
 router.use("/notifications", require("./notification.routes"));
 router.use("/eligibility", require("./eligibility.routes"));
+router.use("/ai", require("./ai.routes"));
 
 module.exports = router;

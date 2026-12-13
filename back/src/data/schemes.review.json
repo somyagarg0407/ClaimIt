@@ -1,0 +1,3425 @@
+{
+  "_meta": {
+    "purpose": "Researched schemes that are NOT in the production seed. Never loaded by seedSchemes.js.",
+    "generatedBy": "src/scripts/buildSchemeDataset.js",
+    "count": 21,
+    "note": "modelDraft is a best-effort mapping for reviewers; it is NOT guaranteed valid or accurate. `researched` is the verbatim research record."
+  },
+  "schemes": [
+    {
+      "reviewId": "pmss",
+      "name": "Prime Minister's Scholarship Scheme (PMSS)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": Benefits, KSB portal, and strict renewal rules verified on myScheme; parent ministry string, exact ESM priority eligibility table, min/max age, and complete document list were not present in extract."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Managed by Kendriya Sainik Board (KSB) for Ex-Servicemen (ESM) dependents/students (verify exact ESM priority categories and parent ministry tag on live KSB/myScheme page)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Pursuing approved technical/professional courses (medical, dental, veterinary, engineering, MBA, MCA, or equivalent) at AICTE/UGC-approved institutions"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Minimum Educational Qualification (MEQ) for dual-degree integrated courses is 10+2"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Renewal requires minimum 50% marks in each semester/academic year and passing all subjects in first attempt"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Internship period for integrated courses is excluded from scholarship payment"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Failure or Re-Appear (RA) in any subject closes the scholarship permanently"
+        }
+      ],
+      "modelDraft": {
+        "name": "Prime Minister's Scholarship Scheme (PMSS)",
+        "estimatedBenefit": "₹2,500/month (₹30,000/year) for Boys; ₹3,000/month (₹36,000/year) for Girls, paid annually via ECS for 2 to 5 years",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "gender": [
+            "Male",
+            "Female"
+          ],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "casteCategories": [],
+          "education": [
+            "12th Pass",
+            "Undergraduate",
+            "Postgraduate"
+          ]
+        },
+        "requiredDocuments": [
+          "KSB PMSS Annexures 1, 2, and 3 (full document checklist requires live KSB/myScheme verification)"
+        ],
+        "application": {
+          "status": "Active",
+          "processingTime": "New 1st-year applications processed and merit-listed between January and May; renewals processed year-round"
+        },
+        "description": {
+          "shortDescription": "Annual scholarship managed by the Kendriya Sainik Board supporting technical and professional higher education.",
+          "fullDescription": "Scholarships are available for education at AICTE/UGC-approved technical institutions covering medical, dental, veterinary, engineering, MBA, MCA, and equivalent technical courses for 2 to 5 years. Managed by the Kendriya Sainik Board (KSB), the scheme disburses ₹2,500/month for boys and ₹3,000/month for girls annually via ECS into the student's bank account. Key conditions: Managed by Kendriya Sainik Board (KSB) for Ex-Servicemen (ESM) dependents/students (verify exact ESM priority categories and parent ministry tag on live KSB/myScheme page); Pursuing approved technical/professional courses (medical, dental, veterinary, engineering, MBA, MCA, or equivalent) at AICTE/UGC-approved institutions; Minimum Educational Qualification (MEQ) for dual-degree integrated courses is 10+2; Renewal requires minimum 50% marks in each semester/academic year and passing all subjects in first attempt. Exclusions: Internship period for integrated courses is excluded from scholarship payment; Failure or Re-Appear (RA) in any subject closes the scholarship permanently. How to apply (online): Visit www.online.ksb.gov.in, download Annexures 1-3 under PMSS, click 'Apply Online', submit form and click 'save and forward' from ESM/Student dashboard. Renewals must be filed online within 1 year of result declaration."
+        },
+        "department": "Kendriya Sainik Board (KSB)",
+        "officialLinks": {
+          "officialWebsite": "https://www.online.ksb.gov.in",
+          "applicationPortal": "https://www.online.ksb.gov.in"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "technical education",
+          "ex-servicemen",
+          "ksb"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Prime Minister's Scholarship Scheme (PMSS)",
+        "estimatedBenefit": "₹2,500/month (₹30,000/year) for Boys; ₹3,000/month (₹36,000/year) for Girls, paid annually via ECS for 2 to 5 years",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "Kendriya Sainik Board (KSB)",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [
+            "Male",
+            "Female"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [
+            "Higher Secondary",
+            "Undergraduate",
+            "Postgraduate"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "Internship period for integrated courses is excluded from scholarship payment",
+            "Failure or Re-Appear (RA) in any subject closes the scholarship permanently"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Managed by Kendriya Sainik Board (KSB) for Ex-Servicemen (ESM) dependents/students (verify exact ESM priority categories and parent ministry tag on live KSB/myScheme page)",
+          "Pursuing approved technical/professional courses (medical, dental, veterinary, engineering, MBA, MCA, or equivalent) at AICTE/UGC-approved institutions",
+          "Minimum Educational Qualification (MEQ) for dual-degree integrated courses is 10+2",
+          "Renewal requires minimum 50% marks in each semester/academic year and passing all subjects in first attempt"
+        ],
+        "requiredDocuments": [
+          "KSB PMSS Annexures 1, 2, and 3 (full document checklist requires live KSB/myScheme verification)"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "New 1st-year applications processed and merit-listed between January and May; renewals processed year-round",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Visit www.online.ksb.gov.in, download Annexures 1-3 under PMSS, click 'Apply Online', submit form and click 'save and forward' from ESM/Student dashboard. Renewals must be filed online within 1 year of result declaration."
+        },
+        "description": {
+          "shortDescription": "Annual scholarship managed by the Kendriya Sainik Board supporting technical and professional higher education.",
+          "fullDescription": "Scholarships are available for education at AICTE/UGC-approved technical institutions covering medical, dental, veterinary, engineering, MBA, MCA, and equivalent technical courses for 2 to 5 years. Managed by the Kendriya Sainik Board (KSB), the scheme disburses ₹2,500/month for boys and ₹3,000/month for girls annually via ECS into the student's bank account."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.online.ksb.gov.in",
+          "applicationPortal": "https://www.online.ksb.gov.in"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/pmss",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "Benefits, KSB portal, and strict renewal rules verified on myScheme; parent ministry string, exact ESM priority eligibility table, min/max age, and complete document list were not present in extract."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "Technical Education",
+          "Ex-Servicemen",
+          "KSB"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "csss-cus",
+      "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University Students",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": Rates, exclusions, documents, and OTR process verified on myScheme; exact numerical annual family income cap and Class 12 percentile threshold were omitted in the extract and must be verified live."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "disability criterion",
+          "detail": "Disability Certificate required if applicable"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Awarded on the basis of Higher Secondary / Class 12th Board Examination results (maximum 82,000 fresh scholarships per annum)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must pursue regular Graduate, Postgraduate, or professional courses (e.g., Medical, Engineering) in recognized colleges/universities"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must hold an Aadhaar-seeded bank account in student's own name"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Renewal requires minimum 50% marks in annual examination and at least 75% attendance"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Verify exact Class 12 percentile cutoff and annual family income ceiling on live myScheme/NSP portal"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Students pursuing correspondence or distance mode courses are not eligible"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Students pursuing Diploma courses are not eligible"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Students already availing any other Central or State scholarship, fee waiver, or fee reimbursement scheme are not eligible"
+        }
+      ],
+      "modelDraft": {
+        "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University Students",
+        "estimatedBenefit": "₹12,000/annum for first 3 years of Graduation; ₹20,000/annum at Post-Graduation level (B.Tech/B.Engg.: ₹12,000/year for Years 1–3, ₹20,000 in Year 4) via DBT",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "casteCategories": [],
+          "education": [
+            "12th Pass",
+            "Undergraduate",
+            "Postgraduate"
+          ]
+        },
+        "requiredDocuments": [
+          "Class 12th Mark Sheet (Fresh)",
+          "Family Income Certificate (Fresh)",
+          "Caste/Category Certificate for reserved categories (Fresh)",
+          "Disability Certificate (if applicable)",
+          "Previous Year Mark Sheet (Renewal)"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Merit-based Central Sector scholarship awarding up to 82,000 fresh scholarships annually to Class 12 board qualifiers pursuing college and university degrees.",
+          "fullDescription": "Administered by the Department of Higher Education, Ministry of Education, PM-USP CSSS provides ₹12,000 per annum during the first three years of graduation and ₹20,000 per annum at postgraduate level (and 4th year of B.Tech/B.Engg.) via DBT to Aadhaar-seeded bank accounts. Key conditions: Awarded on the basis of Higher Secondary / Class 12th Board Examination results (maximum 82,000 fresh scholarships per annum); Must pursue regular Graduate, Postgraduate, or professional courses (e.g., Medical, Engineering) in recognized colleges/universities; Must hold an Aadhaar-seeded bank account in student's own name; Renewal requires minimum 50% marks in annual examination and at least 75% attendance; Verify exact Class 12 percentile cutoff and annual family income ceiling on live myScheme/NSP portal. Exclusions: Students pursuing correspondence or distance mode courses are not eligible; Students pursuing Diploma courses are not eligible; Students already availing any other Central or State scholarship, fee waiver, or fee reimbursement scheme are not eligible. Disability: Disability Certificate required if applicable. How to apply (online): Complete One Time Registration (OTR) on the National Scholarships Portal (NSP) with Aadhaar e-KYC and face authentication via NSP OTR & Aadhaar FaceRD apps to generate a 14-digit OTR ID, then log in to submit the Fresh/Renewal application verified by Institute and State Nodal Agency."
+        },
+        "department": "Ministry of Education",
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "college",
+          "university",
+          "nsp",
+          "pm-usp"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Pradhan Mantri Uchchatar Shiksha Protsahan (PM-USP) Central Sector Scheme of Scholarship for College and University Students",
+        "estimatedBenefit": "₹12,000/annum for first 3 years of Graduation; ₹20,000/annum at Post-Graduation level (B.Tech/B.Engg.: ₹12,000/year for Years 1–3, ₹20,000 in Year 4) via DBT",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Education",
+        "department": "Department of Higher Education",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [
+            "Higher Secondary",
+            "Undergraduate",
+            "Postgraduate"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": "Disability Certificate required if applicable",
+          "minorityCriteria": null,
+          "exclusions": [
+            "Students pursuing correspondence or distance mode courses are not eligible",
+            "Students pursuing Diploma courses are not eligible",
+            "Students already availing any other Central or State scholarship, fee waiver, or fee reimbursement scheme are not eligible"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Awarded on the basis of Higher Secondary / Class 12th Board Examination results (maximum 82,000 fresh scholarships per annum)",
+          "Must pursue regular Graduate, Postgraduate, or professional courses (e.g., Medical, Engineering) in recognized colleges/universities",
+          "Must hold an Aadhaar-seeded bank account in student's own name",
+          "Renewal requires minimum 50% marks in annual examination and at least 75% attendance",
+          "Verify exact Class 12 percentile cutoff and annual family income ceiling on live myScheme/NSP portal"
+        ],
+        "requiredDocuments": [
+          "Class 12th Mark Sheet (Fresh)",
+          "Family Income Certificate (Fresh)",
+          "Caste/Category Certificate for reserved categories (Fresh)",
+          "Disability Certificate (if applicable)",
+          "Previous Year Mark Sheet (Renewal)"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Complete One Time Registration (OTR) on the National Scholarships Portal (NSP) with Aadhaar e-KYC and face authentication via NSP OTR & Aadhaar FaceRD apps to generate a 14-digit OTR ID, then log in to submit the Fresh/Renewal application verified by Institute and State Nodal Agency."
+        },
+        "description": {
+          "shortDescription": "Merit-based Central Sector scholarship awarding up to 82,000 fresh scholarships annually to Class 12 board qualifiers pursuing college and university degrees.",
+          "fullDescription": "Administered by the Department of Higher Education, Ministry of Education, PM-USP CSSS provides ₹12,000 per annum during the first three years of graduation and ₹20,000 per annum at postgraduate level (and 4th year of B.Tech/B.Engg.) via DBT to Aadhaar-seeded bank accounts."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/csss-cus",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "Rates, exclusions, documents, and OTR process verified on myScheme; exact numerical annual family income cap and Class 12 percentile threshold were omitted in the extract and must be verified live."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "College",
+          "University",
+          "NSP",
+          "PM-USP"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "nsfpgs",
+      "name": "National Scholarship for Post-Graduate Studies (NSPG)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": Benefit, age limit (<30), full-time first-PG rule, and documents verified on myScheme; numerical income threshold for 'economically weaker sections' not stated in extract."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Original age wording: Applicant must be under 30 years old (strictly < 30; mapped as maxAge 29 for inclusive engines)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must be pursuing first postgraduate degree and enrolled in the first year of a recognized full-time PG program in India"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Targeted at meritorious students from economically weaker sections (exact numerical income ceiling not quantified in source extract)"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Applicants who have already completed a postgraduate degree are not eligible"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Part-time postgraduate programs are not eligible"
+        }
+      ],
+      "modelDraft": {
+        "name": "National Scholarship for Post-Graduate Studies (NSPG)",
+        "estimatedBenefit": "₹15,000/month for 10 months per year (₹1,50,000/year)",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "maxAge": 29,
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "casteCategories": [
+            "EWS"
+          ],
+          "education": [
+            "Postgraduate"
+          ]
+        },
+        "requiredDocuments": [
+          "Attested copies of mark sheets and certificates from Class IX onwards",
+          "Attested copy of provisional or final admission letter to PG course",
+          "Proof of identity (Aadhaar card, Voter ID, Passport, PAN Card, or Driving License)",
+          "Bank account details",
+          "Two recent passport-size photographs"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Central postgraduate scholarship providing ₹15,000/month for 10 months annually to meritorious first-time full-time PG students under age 30.",
+          "fullDescription": "Established by the Ministry of Education, Government of India, the National Scholarship for Post-Graduate Studies (NSPG) provides financial assistance of ₹15,000 per month for 10 months in a year to meritorious students from economically weaker sections pursuing their first full-time recognized postgraduate degree in India. Key conditions: Original age wording: Applicant must be under 30 years old (strictly < 30; mapped as maxAge 29 for inclusive engines); Must be pursuing first postgraduate degree and enrolled in the first year of a recognized full-time PG program in India; Targeted at meritorious students from economically weaker sections (exact numerical income ceiling not quantified in source extract). Exclusions: Applicants who have already completed a postgraduate degree are not eligible; Part-time postgraduate programs are not eligible. How to apply (online): Register on the National Scholarships Portal (NSP) to generate an OTR ID, log in with OTR credentials and OTP, complete the Fresh Application form, and upload required documents before the portal cutoff date."
+        },
+        "department": "Ministry of Education",
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "postgraduate",
+          "nsp",
+          "student finance"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "National Scholarship for Post-Graduate Studies (NSPG)",
+        "estimatedBenefit": "₹15,000/month for 10 months per year (₹1,50,000/year)",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Education",
+        "department": "Ministry of Education",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": 29,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [
+            "EWS"
+          ],
+          "education": [
+            "Postgraduate"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "Applicants who have already completed a postgraduate degree are not eligible",
+            "Part-time postgraduate programs are not eligible"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Original age wording: Applicant must be under 30 years old (strictly < 30; mapped as maxAge 29 for inclusive engines)",
+          "Must be pursuing first postgraduate degree and enrolled in the first year of a recognized full-time PG program in India",
+          "Targeted at meritorious students from economically weaker sections (exact numerical income ceiling not quantified in source extract)"
+        ],
+        "requiredDocuments": [
+          "Attested copies of mark sheets and certificates from Class IX onwards",
+          "Attested copy of provisional or final admission letter to PG course",
+          "Proof of identity (Aadhaar card, Voter ID, Passport, PAN Card, or Driving License)",
+          "Bank account details",
+          "Two recent passport-size photographs"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Register on the National Scholarships Portal (NSP) to generate an OTR ID, log in with OTR credentials and OTP, complete the Fresh Application form, and upload required documents before the portal cutoff date."
+        },
+        "description": {
+          "shortDescription": "Central postgraduate scholarship providing ₹15,000/month for 10 months annually to meritorious first-time full-time PG students under age 30.",
+          "fullDescription": "Established by the Ministry of Education, Government of India, the National Scholarship for Post-Graduate Studies (NSPG) provides financial assistance of ₹15,000 per month for 10 months in a year to meritorious students from economically weaker sections pursuing their first full-time recognized postgraduate degree in India."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/nsfpgs",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "Benefit, age limit (<30), full-time first-PG rule, and documents verified on myScheme; numerical income threshold for 'economically weaker sections' not stated in extract."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "Postgraduate",
+          "NSP",
+          "Student Finance"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "pm-yasasvitcceobcebcdnts",
+      "name": "PM-YASASVI: Top Class College Education for OBC, EBC and DNT Students",
+      "researchVerificationStatus": "verified",
+      "blockers": [
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "casteCategories",
+          "detail": "Source: OBC, EBC or DNT (an OR). The existing category vocabulary has OBC but no EBC/DNT. ['OBC'] would wrongly reject EBC/DNT students; [] would wrongly admit General/SC/ST students."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "education",
+          "detail": "Research maps education to ['Undergraduate','Postgraduate'], but the engine reads it as minimum COMPLETED qualification, so a first-year UG student (12th Pass) would be rejected. The source says 'studies beyond Class XII'."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Decide an approximation for OBC/EBC/DNT (e.g. casteCategories ['OBC'] with education ['12th Pass']) and accept the EBC/DNT false negatives, then copy modelDraft into schemes.normalized.json.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "disability criterion",
+          "detail": "Disability certificate required if applicable"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Original social category wording: Students belonging to OBC, EBC (Economically Backward Class), and DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Pursuing studies beyond Class XII in institutions notified by MoSJE (NAAC A++/A+, NIRF ranked, or Institutions of National Importance from FY 2021-22 onwards)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Total annual family income from all sources must not exceed ₹2,50,000"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Continues till completion of course subject to satisfactory academic performance"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Benefit is restricted to a maximum of 2 siblings in a single family"
+        },
+        {
+          "type": "income basis",
+          "detail": "Source income limit is household/family income; the profile stores the user's own annual income."
+        }
+      ],
+      "modelDraft": {
+        "name": "PM-YASASVI: Top Class College Education for OBC, EBC and DNT Students",
+        "estimatedBenefit": "Living expenses @ ₹3,000/month (₹36,000/year) + Books & stationery @ ₹5,000/annum + notified college financial support",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "maxAnnualIncome": 250000,
+          "casteCategories": [
+            "OBC"
+          ],
+          "education": [
+            "Undergraduate",
+            "Postgraduate"
+          ]
+        },
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Passport-size photograph",
+          "Educational qualification marksheets/certificates",
+          "Valid Income Certificate issued by competent authority",
+          "Domicile Certificate",
+          "Caste/Community Certificate issued by competent authority",
+          "Disability Certificate (if applicable)",
+          "Bank Account details",
+          "Admission Rank Proof",
+          "Proof of fee details"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Full financial support under PM-YASASVI for OBC, EBC, and DNT students pursuing higher education beyond Class XII in notified top-ranked institutions.",
+          "fullDescription": "A sub-scheme under PM-YASASVI implemented by the Ministry of Social Justice and Empowerment providing full financial support—including ₹3,000/month living expenses, ₹5,000/annum for books and stationery, and notified institutional fee support—to OBC, EBC, and DNT students with family income up to ₹2.50 lakh studying in notified top-class colleges. Key conditions: Original social category wording: Students belonging to OBC, EBC (Economically Backward Class), and DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories; Pursuing studies beyond Class XII in institutions notified by MoSJE (NAAC A++/A+, NIRF ranked, or Institutions of National Importance from FY 2021-22 onwards); Total annual family income from all sources must not exceed ₹2,50,000; Continues till completion of course subject to satisfactory academic performance. Exclusions: Benefit is restricted to a maximum of 2 siblings in a single family. Disability: Disability certificate required if applicable. How to apply (online): Register under Applicant Corner ('New Registration') on the National Scholarships Portal (https://scholarships.gov.in/), log in under 'Fresh Application', select the PM-YASASVI Top Class College scholarship, upload documents, and submit."
+        },
+        "department": "Ministry of Social Justice and Empowerment",
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "obc",
+          "ebc",
+          "dnt",
+          "pm-yasasvi",
+          "top class college"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "PM-YASASVI: Top Class College Education for OBC, EBC and DNT Students",
+        "estimatedBenefit": "Living expenses @ ₹3,000/month (₹36,000/year) + Books & stationery @ ₹5,000/annum + notified college financial support",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Social Justice and Empowerment",
+        "department": "Ministry of Social Justice and Empowerment",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": 250000,
+          "casteCategories": [
+            "OBC"
+          ],
+          "education": [
+            "Undergraduate",
+            "Postgraduate"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": "Disability certificate required if applicable",
+          "minorityCriteria": null,
+          "exclusions": [
+            "Benefit is restricted to a maximum of 2 siblings in a single family"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Original social category wording: Students belonging to OBC, EBC (Economically Backward Class), and DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories",
+          "Pursuing studies beyond Class XII in institutions notified by MoSJE (NAAC A++/A+, NIRF ranked, or Institutions of National Importance from FY 2021-22 onwards)",
+          "Total annual family income from all sources must not exceed ₹2,50,000",
+          "Continues till completion of course subject to satisfactory academic performance"
+        ],
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Passport-size photograph",
+          "Educational qualification marksheets/certificates",
+          "Valid Income Certificate issued by competent authority",
+          "Domicile Certificate",
+          "Caste/Community Certificate issued by competent authority",
+          "Disability Certificate (if applicable)",
+          "Bank Account details",
+          "Admission Rank Proof",
+          "Proof of fee details"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Register under Applicant Corner ('New Registration') on the National Scholarships Portal (https://scholarships.gov.in/), log in under 'Fresh Application', select the PM-YASASVI Top Class College scholarship, upload documents, and submit."
+        },
+        "description": {
+          "shortDescription": "Full financial support under PM-YASASVI for OBC, EBC, and DNT students pursuing higher education beyond Class XII in notified top-ranked institutions.",
+          "fullDescription": "A sub-scheme under PM-YASASVI implemented by the Ministry of Social Justice and Empowerment providing full financial support—including ₹3,000/month living expenses, ₹5,000/annum for books and stationery, and notified institutional fee support—to OBC, EBC, and DNT students with family income up to ₹2.50 lakh studying in notified top-class colleges."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/pm-yasasvitcceobcebcdnts",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "verified",
+          "auditNotes": "Verified directly from myScheme. Exact ceiling for tuition reimbursement and computer/laptop grant referenced in FAQ should be checked for exact cap values."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "OBC",
+          "EBC",
+          "DNT",
+          "PM-YASASVI",
+          "Top Class College"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "nmmss",
+      "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": SUNSET FLAG: Source states approval for 15th Finance Commission cycle 2021-22 to 2025-26; continuation into FY 2026-27 (as of Dec 2026) and exact annual Rupee amount must be verified on live NSP/MoE page."
+        },
+        {
+          "code": "STATUS_UNSUPPORTED",
+          "criterion": "application.status",
+          "detail": "Research status is \"Unknown\"; the model only allows Active/Upcoming/Closed and nothing in the research supports one."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "disability criterion",
+          "detail": "Disability Certificate required if applicable"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Parental income from all sources must not exceed ₹3,50,000 per annum"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Minimum 55% marks in Class VII to appear for State/UT Class VIII selection exam (5% relaxation for SC/ST)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must pass MAT and SAT under NMMSS exam with ≥40% aggregate (32% for SC/ST) and ≥55% in Class VIII (5% relaxation for SC/ST)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Renewal requires clear first-attempt promotion from Class IX to X and XI to XII, plus ≥60% in Class X (5% relaxation for SC/ST)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Bank account required preferably in SBI, public sector bank, or scheduled core-banking bank"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Students not studying as regular students in Government, Government-aided, or local body schools are ineligible"
+        },
+        {
+          "type": "income basis",
+          "detail": "Source income limit is household/family income; the profile stores the user's own annual income."
+        }
+      ],
+      "modelDraft": {
+        "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+        "estimatedBenefit": "4-year school scholarship (Classes IX–XII) disbursed via DBT (exact annual Rupee rate unavailable in verified extract)",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "maxAnnualIncome": 350000,
+          "casteCategories": [],
+          "education": [
+            "10th Pass",
+            "12th Pass"
+          ]
+        },
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Educational Certificates / Marksheet",
+          "Caste Certificate",
+          "Income Certificate of Parents",
+          "Disability Certificate (if applicable)",
+          "Domicile Certificate"
+        ],
+        "application": {
+          "status": "Unknown"
+        },
+        "description": {
+          "shortDescription": "Central Sector merit-cum-means scholarship supporting regular Government/aided school students from Classes IX to XII.",
+          "fullDescription": "Launched in 2008 by the Department of School Education & Literacy, Ministry of Education, NMMSS awards scholarships for up to four years via DBT to meritorious students from economically weaker families (parental income ≤ ₹3.50 lakh) studying in Government, Government-aided, and local body schools. Key conditions: Parental income from all sources must not exceed ₹3,50,000 per annum; Minimum 55% marks in Class VII to appear for State/UT Class VIII selection exam (5% relaxation for SC/ST); Must pass MAT and SAT under NMMSS exam with ≥40% aggregate (32% for SC/ST) and ≥55% in Class VIII (5% relaxation for SC/ST); Renewal requires clear first-attempt promotion from Class IX to X and XI to XII, plus ≥60% in Class X (5% relaxation for SC/ST); Bank account required preferably in SBI, public sector bank, or scheduled core-banking bank. Exclusions: Students not studying as regular students in Government, Government-aided, or local body schools are ineligible. Disability: Disability Certificate required if applicable. How to apply (online): Qualify State/UT Class VIII MAT & SAT exam, register on the National Scholarships Portal (NSP), verify credentials via DigiLocker, and submit application online."
+        },
+        "department": "Ministry of Education",
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "school",
+          "nmmss",
+          "merit"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+        "estimatedBenefit": "4-year school scholarship (Classes IX–XII) disbursed via DBT (exact annual Rupee rate unavailable in verified extract)",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Education",
+        "department": "Department of School Education & Literacy",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": 350000,
+          "casteCategories": [
+            "All"
+          ],
+          "education": [
+            "Secondary",
+            "Higher Secondary"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": "Disability Certificate required if applicable",
+          "minorityCriteria": null,
+          "exclusions": [
+            "Students not studying as regular students in Government, Government-aided, or local body schools are ineligible"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Parental income from all sources must not exceed ₹3,50,000 per annum",
+          "Minimum 55% marks in Class VII to appear for State/UT Class VIII selection exam (5% relaxation for SC/ST)",
+          "Must pass MAT and SAT under NMMSS exam with ≥40% aggregate (32% for SC/ST) and ≥55% in Class VIII (5% relaxation for SC/ST)",
+          "Renewal requires clear first-attempt promotion from Class IX to X and XI to XII, plus ≥60% in Class X (5% relaxation for SC/ST)",
+          "Bank account required preferably in SBI, public sector bank, or scheduled core-banking bank"
+        ],
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Educational Certificates / Marksheet",
+          "Caste Certificate",
+          "Income Certificate of Parents",
+          "Disability Certificate (if applicable)",
+          "Domicile Certificate"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Unknown",
+          "applicationMode": "Online",
+          "applicationProcess": "Qualify State/UT Class VIII MAT & SAT exam, register on the National Scholarships Portal (NSP), verify credentials via DigiLocker, and submit application online."
+        },
+        "description": {
+          "shortDescription": "Central Sector merit-cum-means scholarship supporting regular Government/aided school students from Classes IX to XII.",
+          "fullDescription": "Launched in 2008 by the Department of School Education & Literacy, Ministry of Education, NMMSS awards scholarships for up to four years via DBT to meritorious students from economically weaker families (parental income ≤ ₹3.50 lakh) studying in Government, Government-aided, and local body schools."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/nmmss",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "SUNSET FLAG: Source states approval for 15th Finance Commission cycle 2021-22 to 2025-26; continuation into FY 2026-27 (as of Dec 2026) and exact annual Rupee amount must be verified on live NSP/MoE page."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "School",
+          "NMMSS",
+          "Merit"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "psgs-dip",
+      "name": "AICTE Pragati Scholarship Scheme for Girl Students (Technical Diploma)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": Female diploma eligibility, 2-girl family cap, 5,000 slots, and 13 UT/NE special rule verified on myScheme; exact annual scholarship Rupee rate and family income ceiling were absent in extract."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "education",
+          "detail": "Research value \"Other\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Girl students admitted in 1st year or 2nd year (lateral entry) of a technical diploma course in an AICTE-approved institution"
+        },
+        {
+          "type": "additional condition",
+          "detail": "5,000 scholarships earmarked per annum nationally; all eligible online applicants from 13 specified UTs and North Eastern States (Andaman & Nicobar Islands, Jammu & Kashmir, Ladakh, Dadra & Nagar Haveli and Daman & Diu, Lakshadweep, Arunachal Pradesh, Assam, Manipur, Meghalaya, Mizoram, and remaining NE states) are awarded scholarships"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Tie-breaker uses qualifying exam percentile, then elder age, then lower annual family income (verify exact annual income cap on live AICTE/myScheme page)"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Maximum of two girl children per family are eligible"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Scholarship terminates if student fails to get promoted to the next semester"
+        },
+        {
+          "type": "exclusion",
+          "detail": "No additional grant payable for hostel or medical charges"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "education: \"Other\" has no existing value"
+        }
+      ],
+      "modelDraft": {
+        "name": "AICTE Pragati Scholarship Scheme for Girl Students (Technical Diploma)",
+        "estimatedBenefit": "Scholarship via DBT for up to 3 years (1st-year entry) or 2 years (lateral 2nd-year entry); exact Rupee amount unavailable in verified extract",
+        "category": [
+          "Education",
+          "Students",
+          "Women"
+        ],
+        "eligibility": {
+          "gender": [
+            "Female"
+          ],
+          "states": [],
+          "occupations": [
+            "Student"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Copy of SSC/10th certificate",
+          "Copy of HSC/12th certificate (in case of degree level)",
+          "Copy of ITI certificate (for lateral entry diploma level)",
+          "Copy of Diploma certificate (for lateral entry degree level)",
+          "Bank Passbook"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "AICTE scholarship empowering girl students admitted to technical diploma programs in AICTE-approved institutions.",
+          "fullDescription": "Administered by AICTE under the Ministry of Education, Pragati Scholarship for Girl Students (Technical Diploma) provides DBT scholarship support for up to 3 years (1st-year entrants) or 2 years (lateral entrants) across 5,000 earmarked annual slots, plus full coverage for eligible girls from 13 UTs and North Eastern States. Key conditions: Girl students admitted in 1st year or 2nd year (lateral entry) of a technical diploma course in an AICTE-approved institution; 5,000 scholarships earmarked per annum nationally; all eligible online applicants from 13 specified UTs and North Eastern States (Andaman & Nicobar Islands, Jammu & Kashmir, Ladakh, Dadra & Nagar Haveli and Daman & Diu, Lakshadweep, Arunachal Pradesh, Assam, Manipur, Meghalaya, Mizoram, and remaining NE states) are awarded scholarships; Tie-breaker uses qualifying exam percentile, then elder age, then lower annual family income (verify exact annual income cap on live AICTE/myScheme page). Exclusions: Maximum of two girl children per family are eligible; Scholarship terminates if student fails to get promoted to the next semester; No additional grant payable for hostel or medical charges. How to apply (online): Register on the National Scholarships Portal (NSP), log in with Application ID/OTP, complete form with DigiLocker credential verification, upload required certificates, and click Final Submit."
+        },
+        "department": "Ministry of Education",
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "girls",
+          "aicte",
+          "technical diploma"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "AICTE Pragati Scholarship Scheme for Girl Students (Technical Diploma)",
+        "estimatedBenefit": "Scholarship via DBT for up to 3 years (1st-year entry) or 2 years (lateral 2nd-year entry); exact Rupee amount unavailable in verified extract",
+        "category": [
+          "Education & Scholarships",
+          "Women & Child Welfare"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Education",
+        "department": "All India Council for Technical Education (AICTE)",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [
+            "Female"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [
+            "Other"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "Maximum of two girl children per family are eligible",
+            "Scholarship terminates if student fails to get promoted to the next semester",
+            "No additional grant payable for hostel or medical charges"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Girl students admitted in 1st year or 2nd year (lateral entry) of a technical diploma course in an AICTE-approved institution",
+          "5,000 scholarships earmarked per annum nationally; all eligible online applicants from 13 specified UTs and North Eastern States (Andaman & Nicobar Islands, Jammu & Kashmir, Ladakh, Dadra & Nagar Haveli and Daman & Diu, Lakshadweep, Arunachal Pradesh, Assam, Manipur, Meghalaya, Mizoram, and remaining NE states) are awarded scholarships",
+          "Tie-breaker uses qualifying exam percentile, then elder age, then lower annual family income (verify exact annual income cap on live AICTE/myScheme page)"
+        ],
+        "requiredDocuments": [
+          "Copy of SSC/10th certificate",
+          "Copy of HSC/12th certificate (in case of degree level)",
+          "Copy of ITI certificate (for lateral entry diploma level)",
+          "Copy of Diploma certificate (for lateral entry degree level)",
+          "Bank Passbook"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Register on the National Scholarships Portal (NSP), log in with Application ID/OTP, complete form with DigiLocker credential verification, upload required certificates, and click Final Submit."
+        },
+        "description": {
+          "shortDescription": "AICTE scholarship empowering girl students admitted to technical diploma programs in AICTE-approved institutions.",
+          "fullDescription": "Administered by AICTE under the Ministry of Education, Pragati Scholarship for Girl Students (Technical Diploma) provides DBT scholarship support for up to 3 years (1st-year entrants) or 2 years (lateral entrants) across 5,000 earmarked annual slots, plus full coverage for eligible girls from 13 UTs and North Eastern States."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/psgs-dip",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "Female diploma eligibility, 2-girl family cap, 5,000 slots, and 13 UT/NE special rule verified on myScheme; exact annual scholarship Rupee rate and family income ceiling were absent in extract."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "Girls",
+          "AICTE",
+          "Technical Diploma"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "postmsobcandebc",
+      "name": "Post-Matric Scholarship for OBC, EBC and DNT Students",
+      "researchVerificationStatus": "verified",
+      "blockers": [
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "education",
+          "detail": "Research value \"Other\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "casteCategories",
+          "detail": "Source: OBC, EBC or DNT (an OR); EBC/DNT have no existing category value (same issue as PM-YASASVI)."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Source says 'UNEMPLOYED STUDENTS'; research maps occupations ['Student','Unemployed'] as an OR, which would admit unemployed non-students."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "education",
+          "detail": "Covers Class XI onward (post-matric) incl. ITI/diploma; research's ['Higher Secondary',…,'Other'] would reject Class XI students and 'Other' has no engine value."
+        }
+      ],
+      "missingRequiredFields": [
+        "department"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "As for PM-YASASVI; also set occupations ['Student'] and education ['10th Pass'] after confirming.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "disability criterion",
+          "detail": "Disability certificate required if applicable"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Original social category wording: Indian nationals permanently settled in a State/UT belonging to OBC, EBC (Economically Backward Class), or DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Unemployed students whose parents'/guardians' annual income from all sources does not exceed ₹2,50,000"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Covers Class XI–XII, ITI, Polytechnic, UG, PG, diploma, vocational, and professional courses (correspondence/online courses from Central or State Universities are eligible)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Freeship Card allows admission without pre-payment of tuition and hostel fees"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Students receiving another scholarship or stipend cannot simultaneously avail this scheme"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Discontinuing studies mid-year may trigger recovery/refund at State Government discretion"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "education: \"Other\" has no existing value"
+        },
+        {
+          "type": "income basis",
+          "detail": "Source income limit is household/family income; the profile stores the user's own annual income."
+        }
+      ],
+      "modelDraft": {
+        "name": "Post-Matric Scholarship for OBC, EBC and DNT Students",
+        "estimatedBenefit": "₹5,000 to ₹20,000/year (academic allowance + tuition fee assistance depending on course category) plus Freeship Card",
+        "category": [
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student",
+            "Unemployed"
+          ],
+          "maxAnnualIncome": 250000,
+          "casteCategories": [
+            "OBC"
+          ],
+          "education": [
+            "12th Pass",
+            "Undergraduate",
+            "Postgraduate"
+          ]
+        },
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Passport-size photograph",
+          "Educational qualification marksheets/certificates",
+          "Valid Income Certificate issued by competent authority",
+          "Domicile Certificate",
+          "Caste/Community Certificate issued by competent authority",
+          "Disability Certificate (if applicable)"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Post-matric scholarship offering ₹5,000–₹20,000/year and Freeship Card support to OBC, EBC, and DNT students with family income up to ₹2.50 lakh.",
+          "fullDescription": "Provides financial assistance of ₹5,000 to ₹20,000 per year (covering academic allowance and tuition assistance) along with a State/UT-issued Freeship Card to unemployed OBC, EBC, and DNT students pursuing recognized post-matriculation and post-secondary courses across India. Key conditions: Original social category wording: Indian nationals permanently settled in a State/UT belonging to OBC, EBC (Economically Backward Class), or DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories; Unemployed students whose parents'/guardians' annual income from all sources does not exceed ₹2,50,000; Covers Class XI–XII, ITI, Polytechnic, UG, PG, diploma, vocational, and professional courses (correspondence/online courses from Central or State Universities are eligible); Freeship Card allows admission without pre-payment of tuition and hostel fees. Exclusions: Students receiving another scholarship or stipend cannot simultaneously avail this scheme; Discontinuing studies mid-year may trigger recovery/refund at State Government discretion. Disability: Disability certificate required if applicable. How to apply (online): Submit completed online application with mandatory documents via the National Scholarships Portal (https://scholarships.gov.in/) or the designated State/UT scholarship portal before the deadline."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "tags": [
+          "education",
+          "scholarship",
+          "post-matric",
+          "obc",
+          "ebc",
+          "dnt",
+          "freeship card"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Post-Matric Scholarship for OBC, EBC and DNT Students",
+        "estimatedBenefit": "₹5,000 to ₹20,000/year (academic allowance + tuition fee assistance depending on course category) plus Freeship Card",
+        "category": [
+          "Education & Scholarships"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "Implemented via State Governments / UT Administrations & NSP",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student",
+            "Unemployed"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": 250000,
+          "casteCategories": [
+            "OBC"
+          ],
+          "education": [
+            "Higher Secondary",
+            "Undergraduate",
+            "Postgraduate",
+            "Other"
+          ],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": "Disability certificate required if applicable",
+          "minorityCriteria": null,
+          "exclusions": [
+            "Students receiving another scholarship or stipend cannot simultaneously avail this scheme",
+            "Discontinuing studies mid-year may trigger recovery/refund at State Government discretion"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Original social category wording: Indian nationals permanently settled in a State/UT belonging to OBC, EBC (Economically Backward Class), or DNT (Denotified, Nomadic and Semi-Nomadic Tribes) categories",
+          "Unemployed students whose parents'/guardians' annual income from all sources does not exceed ₹2,50,000",
+          "Covers Class XI–XII, ITI, Polytechnic, UG, PG, diploma, vocational, and professional courses (correspondence/online courses from Central or State Universities are eligible)",
+          "Freeship Card allows admission without pre-payment of tuition and hostel fees"
+        ],
+        "requiredDocuments": [
+          "Aadhaar Card",
+          "Passport-size photograph",
+          "Educational qualification marksheets/certificates",
+          "Valid Income Certificate issued by competent authority",
+          "Domicile Certificate",
+          "Caste/Community Certificate issued by competent authority",
+          "Disability Certificate (if applicable)"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Submit completed online application with mandatory documents via the National Scholarships Portal (https://scholarships.gov.in/) or the designated State/UT scholarship portal before the deadline."
+        },
+        "description": {
+          "shortDescription": "Post-matric scholarship offering ₹5,000–₹20,000/year and Freeship Card support to OBC, EBC, and DNT students with family income up to ₹2.50 lakh.",
+          "fullDescription": "Provides financial assistance of ₹5,000 to ₹20,000 per year (covering academic allowance and tuition assistance) along with a State/UT-issued Freeship Card to unemployed OBC, EBC, and DNT students pursuing recognized post-matriculation and post-secondary courses across India."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://scholarships.gov.in/",
+          "applicationPortal": "https://scholarships.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/postmsobcandebc",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "verified",
+          "auditNotes": "Core benefits (₹5k–₹20k), ₹2.50L income ceiling, OBC/EBC/DNT scope, correspondence eligibility, Freeship Card, documents, and NSP portal verified directly from myScheme; confirm parent ministry string on live portal."
+        },
+        "tags": [
+          "Education",
+          "Scholarship",
+          "Post-Matric",
+          "OBC",
+          "EBC",
+          "DNT",
+          "Freeship Card"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "nai",
+      "name": "National Agriculture Insurance Scheme (NAIS)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": DISCONTINUED/LEGACY RISK: Listed on myScheme, yet official helpline/website references point directly to PMFBY (pmfby.gov.in). Do not mark Active without confirming active policy status."
+        },
+        {
+          "code": "STATUS_UNSUPPORTED",
+          "criterion": "application.status",
+          "detail": "Research status is \"Unknown\"; the model only allows Active/Upcoming/Closed and nothing in the research supports one."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "department"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Compulsory for loanee farmers availing Seasonal Agricultural Operations (SAO) loans from banks or PACS"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Voluntary for non-loanee farmers applying before seasonal crop deadlines in notified areas"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Covers food crops, oilseeds, and selected commercial/horticultural crops against natural calamities, pests, and diseases"
+        },
+        {
+          "type": "additional condition",
+          "detail": "LEGACY ALERT: Page support email (pmfby-support@gov.in) and website (pmfby.gov.in) point to PMFBY; verify whether NAIS is superseded/discontinued before exposing in ClaimIt"
+        }
+      ],
+      "modelDraft": {
+        "name": "National Agriculture Insurance Scheme (NAIS)",
+        "estimatedBenefit": "Comprehensive crop loss insurance (Kharif food/oilseeds premium 3.5%, Rabi 1.5%, commercial/horticultural actuarial; 10% premium subsidy for Small & Marginal farmers)",
+        "category": [
+          "Farmers"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Farmer"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Aadhaar card or valid government-issued ID proof",
+          "Proof of land ownership or tenancy agreement",
+          "Crop-sowing certificate (if required)",
+          "Bank account details for claim disbursement"
+        ],
+        "application": {
+          "status": "Unknown"
+        },
+        "description": {
+          "shortDescription": "Legacy crop insurance scheme covering sowing, standing, and post-harvest crop losses (requires review against PMFBY supersession).",
+          "fullDescription": "The National Agriculture Insurance Scheme (NAIS) provides insurance coverage to loanee and non-loanee farmers against crop losses from drought, flood, hailstorm, cyclone, pests, and diseases across notified areas and seasons, with 10% premium subsidy for Small & Marginal farmers. Key conditions: Compulsory for loanee farmers availing Seasonal Agricultural Operations (SAO) loans from banks or PACS; Voluntary for non-loanee farmers applying before seasonal crop deadlines in notified areas; Covers food crops, oilseeds, and selected commercial/horticultural crops against natural calamities, pests, and diseases; LEGACY ALERT: Page support email (pmfby-support@gov.in) and website (pmfby.gov.in) point to PMFBY; verify whether NAIS is superseded/discontinued before exposing in ClaimIt. How to apply (offline): Loanee farmers are auto-enrolled by their lending bank/PACS branch with premiums deducted from SAO loans. Non-loanee farmers visit an authorized bank or insurance office before the crop deadline, submit documents, and pay the premium."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.pmfby.gov.in/",
+          "applicationPortal": "https://www.pmfby.gov.in/"
+        },
+        "tags": [
+          "agriculture",
+          "crop insurance",
+          "farmers",
+          "legacy scheme"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "National Agriculture Insurance Scheme (NAIS)",
+        "estimatedBenefit": "Comprehensive crop loss insurance (Kharif food/oilseeds premium 3.5%, Rabi 1.5%, commercial/horticultural actuarial; 10% premium subsidy for Small & Marginal farmers)",
+        "category": [
+          "Agriculture & Farmers"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [
+            "All"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Farmer"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [
+            "All"
+          ],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Compulsory for loanee farmers availing Seasonal Agricultural Operations (SAO) loans from banks or PACS",
+          "Voluntary for non-loanee farmers applying before seasonal crop deadlines in notified areas",
+          "Covers food crops, oilseeds, and selected commercial/horticultural crops against natural calamities, pests, and diseases",
+          "LEGACY ALERT: Page support email (pmfby-support@gov.in) and website (pmfby.gov.in) point to PMFBY; verify whether NAIS is superseded/discontinued before exposing in ClaimIt"
+        ],
+        "requiredDocuments": [
+          "Aadhaar card or valid government-issued ID proof",
+          "Proof of land ownership or tenancy agreement",
+          "Crop-sowing certificate (if required)",
+          "Bank account details for claim disbursement"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Unknown",
+          "applicationMode": "Offline",
+          "applicationProcess": "Loanee farmers are auto-enrolled by their lending bank/PACS branch with premiums deducted from SAO loans. Non-loanee farmers visit an authorized bank or insurance office before the crop deadline, submit documents, and pay the premium."
+        },
+        "description": {
+          "shortDescription": "Legacy crop insurance scheme covering sowing, standing, and post-harvest crop losses (requires review against PMFBY supersession).",
+          "fullDescription": "The National Agriculture Insurance Scheme (NAIS) provides insurance coverage to loanee and non-loanee farmers against crop losses from drought, flood, hailstorm, cyclone, pests, and diseases across notified areas and seasons, with 10% premium subsidy for Small & Marginal farmers."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.pmfby.gov.in/",
+          "applicationPortal": "https://www.pmfby.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/nai",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "DISCONTINUED/LEGACY RISK: Listed on myScheme, yet official helpline/website references point directly to PMFBY (pmfby.gov.in). Do not mark Active without confirming active policy status."
+        },
+        "tags": [
+          "Agriculture",
+          "Crop Insurance",
+          "Farmers",
+          "Legacy Scheme"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "mkmy",
+      "name": "Mukhyamantri Krishak Mitra Yojana (Madhya Pradesh)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": myScheme page details failed to hydrate; verified via MP CM Helpline (updated 2026-05-20). Confirm whether the 2-year validity period from 2023-09-21 was formally extended and verify required documents."
+        },
+        {
+          "code": "STATUS_UNSUPPORTED",
+          "criterion": "application.status",
+          "detail": "Research status is \"Unknown\"; the model only allows Active/Upcoming/Closed and nothing in the research supports one."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Available to individual farmers or groups of farmers in Madhya Pradesh (Urban and Rural) seeking permanent agricultural pump connections"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Maximum infrastructure completion timeline is 6 months after farmer deposits their 50% share; 1st-year target was 10,000 pumps"
+        },
+        {
+          "type": "additional condition",
+          "detail": "SUNSET VERIFICATION REQUIRED: Launched 2023-09-21 with a stated 2-year validity period (through Sept 2025), yet MP CM Helpline updated the record on 2026-05-20"
+        }
+      ],
+      "modelDraft": {
+        "name": "Mukhyamantri Krishak Mitra Yojana (Madhya Pradesh)",
+        "estimatedBenefit": "Farmer/group bears only 50% of permanent agricultural pump infrastructure development cost (remaining cost shared by State & electricity distribution company; Discom bears 10%)",
+        "category": [
+          "Farmers"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [
+            "Madhya Pradesh"
+          ],
+          "occupations": [
+            "Farmer"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Unknown",
+          "startDate": "2023-09-21T00:00:00.000Z",
+          "processingTime": "Maximum 6 months after deposit of farmer's share for infrastructure completion"
+        },
+        "description": {
+          "shortDescription": "Madhya Pradesh Energy Department subsidy reducing farmer expenditure on permanent agricultural pump connection infrastructure to 50%.",
+          "fullDescription": "Launched on 21 September 2023 by the Energy Department, Government of Madhya Pradesh, Mukhyamantri Krishak Mitra Yojana enables individual farmers or farmer groups to obtain permanent electricity pump connections by paying only 50% of infrastructure development costs. Key conditions: Available to individual farmers or groups of farmers in Madhya Pradesh (Urban and Rural) seeking permanent agricultural pump connections; Maximum infrastructure completion timeline is 6 months after farmer deposits their 50% share; 1st-year target was 10,000 pumps; SUNSET VERIFICATION REQUIRED: Launched 2023-09-21 with a stated 2-year validity period (through Sept 2025), yet MP CM Helpline updated the record on 2026-05-20. How to apply (online): Apply online via the MP Energy Department portal (https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0); designated officer is Distribution Centre In-charge (appeal to Executive Engineer)."
+        },
+        "department": "Energy Department (Urja Vibhag), Madhya Pradesh",
+        "officialLinks": {
+          "officialWebsite": "https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0",
+          "applicationPortal": "https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0"
+        },
+        "tags": [
+          "agriculture",
+          "madhya pradesh",
+          "pump connection",
+          "energy",
+          "farmers"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Mukhyamantri Krishak Mitra Yojana (Madhya Pradesh)",
+        "estimatedBenefit": "Farmer/group bears only 50% of permanent agricultural pump infrastructure development cost (remaining cost shared by State & electricity distribution company; Discom bears 10%)",
+        "category": [
+          "Agriculture & Farmers"
+        ],
+        "governmentLevel": "State",
+        "implementingMinistry": "Government of Madhya Pradesh",
+        "department": "Energy Department (Urja Vibhag), Madhya Pradesh",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "Madhya Pradesh"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Farmer"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": "Both",
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Available to individual farmers or groups of farmers in Madhya Pradesh (Urban and Rural) seeking permanent agricultural pump connections",
+          "Maximum infrastructure completion timeline is 6 months after farmer deposits their 50% share; 1st-year target was 10,000 pumps",
+          "SUNSET VERIFICATION REQUIRED: Launched 2023-09-21 with a stated 2-year validity period (through Sept 2025), yet MP CM Helpline updated the record on 2026-05-20"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": "2023-09-21",
+          "endDate": null,
+          "processingTime": "Maximum 6 months after deposit of farmer's share for infrastructure completion",
+          "status": "Unknown",
+          "applicationMode": "Online",
+          "applicationProcess": "Apply online via the MP Energy Department portal (https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0); designated officer is Distribution Centre In-charge (appeal to Executive Engineer)."
+        },
+        "description": {
+          "shortDescription": "Madhya Pradesh Energy Department subsidy reducing farmer expenditure on permanent agricultural pump connection infrastructure to 50%.",
+          "fullDescription": "Launched on 21 September 2023 by the Energy Department, Government of Madhya Pradesh, Mukhyamantri Krishak Mitra Yojana enables individual farmers or farmer groups to obtain permanent electricity pump connections by paying only 50% of infrastructure development costs."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0",
+          "applicationPortal": "https://energy.mp.gov.in/en/mukhya-mantri-krishak-mitra-yojana-0"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/mkmy",
+          "additionalVerificationUrl": "https://cmhelpline.mp.gov.in/KnowYourEntitleDetail.aspx?status=BySchemeFor&pointvalue=0&Schemeid=966",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "myScheme page details failed to hydrate; verified via MP CM Helpline (updated 2026-05-20). Confirm whether the 2-year validity period from 2023-09-21 was formally extended and verify required documents."
+        },
+        "tags": [
+          "Agriculture",
+          "Madhya Pradesh",
+          "Pump Connection",
+          "Energy",
+          "Farmers"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "pmmvy",
+      "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0)",
+      "researchVerificationStatus": "verified",
+      "blockers": [
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "excludedStates",
+          "detail": "Excluded states (Odisha, Telangana) cannot be expressed; states[] only lists eligible states."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "orBranch",
+          "detail": "Eligibility has OR-branches the AND-only engine cannot express."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Research value \"Labourer\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Research value \"Other\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Source covers all pregnant/lactating women EXCEPT regular Central/State/PSU employees. Research lists ['Self Employed','Labourer','Farmer','Other']; the engine cannot express an exclusion, so any list would wrongly reject eligible women."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Needs a way to exclude Odisha/Telangana (e.g. list every other state in eligibility.states) and a decision on the birth-order OR rule.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "excluded states",
+          "detail": "Odisha, Telangana"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Applicant must be a pregnant woman or lactating mother aged at least 19 years experiencing wage loss due to pregnancy"
+        },
+        {
+          "type": "OR-branch",
+          "detail": "OR-BRANCH RULE: Applies to 1st live birth (₹5,000) OR 2nd child ONLY if the 2nd child is a girl (₹6,000, including twins/triplets/quadruplets with at least one girl)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must apply within 270 days from childbirth"
+        },
+        {
+          "type": "additional condition",
+          "detail": "1st installment (₹3,000) requires pregnancy registration and ≥1 antenatal checkup within 6 months of LMP; 2nd installment (₹2,000) requires childbirth registration and vaccinations up to 14 weeks"
+        },
+        {
+          "type": "additional condition",
+          "detail": "In case of miscarriage or stillbirth, beneficiary is treated as a fresh beneficiary for future pregnancy"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Husband's Aadhaar is not mandatory (per myScheme guide citation)"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Pregnant women and lactating mothers in regular employment with Central Government, State Government, or Public Sector Undertakings (PSUs)"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Women receiving similar maternity benefits under any other law in force"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Residents of Odisha and Telangana (States not implementing PMMVY per SPNIWCD official portal)"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "occupations: \"Labourer\" has no existing value"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "occupations: \"Other\" has no existing value"
+        }
+      ],
+      "modelDraft": {
+        "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0)",
+        "estimatedBenefit": "₹5,000 for 1st live birth (₹3,000 + ₹2,000 in 2 installments); ₹6,000 in a single installment for 2nd child if the child is a girl, via DBT",
+        "category": [
+          "Women",
+          "Healthcare"
+        ],
+        "eligibility": {
+          "minAge": 19,
+          "gender": [
+            "Female"
+          ],
+          "states": [],
+          "occupations": [
+            "Self Employed",
+            "Farmer"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Beneficiary Aadhaar Card",
+          "Active mobile number for OTP",
+          "Aadhaar-linked bank or post office account details",
+          "Mother and Child Protection (MCP) card / pregnancy registration details",
+          "Child birth registration and 14-week immunization record (for 2nd installment)"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Centrally Sponsored maternity benefit under Mission Shakti providing ₹5,000 for first live birth and ₹6,000 for a second girl child.",
+          "fullDescription": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0), implemented under Mission Shakti by the Ministry of Women and Child Development, transfers ₹5,000 in two installments for the first live birth and ₹6,000 in a single installment if the second child is a girl, supporting nutrition and partial wage-loss compensation for pregnant women and lactating mothers. Key conditions: Applicant must be a pregnant woman or lactating mother aged at least 19 years experiencing wage loss due to pregnancy; OR-BRANCH RULE: Applies to 1st live birth (₹5,000) OR 2nd child ONLY if the 2nd child is a girl (₹6,000, including twins/triplets/quadruplets with at least one girl); Must apply within 270 days from childbirth; 1st installment (₹3,000) requires pregnancy registration and ≥1 antenatal checkup within 6 months of LMP; 2nd installment (₹2,000) requires childbirth registration and vaccinations up to 14 weeks; In case of miscarriage or stillbirth, beneficiary is treated as a fresh beneficiary for future pregnancy; Husband's Aadhaar is not mandatory (per myScheme guide citation). Exclusions: Pregnant women and lactating mothers in regular employment with Central Government, State Government, or Public Sector Undertakings (PSUs); Women receiving similar maternity benefits under any other law in force; Residents of Odisha and Telangana (States not implementing PMMVY per SPNIWCD official portal). How to apply (online or offline): Register via Citizen Login on https://pmmvy.wcd.gov.in/ (mobile OTP -> create account -> Data Entry -> Beneficiary Registration), via UMANG app, or offline through an Anganwadi/ASHA worker (PMMVYSoft app)."
+        },
+        "department": "Ministry of Women and Child Development",
+        "officialLinks": {
+          "officialWebsite": "https://pmmvy.wcd.gov.in/",
+          "applicationPortal": "https://pmmvy.wcd.gov.in/"
+        },
+        "tags": [
+          "women",
+          "maternity",
+          "pregnant women",
+          "mission shakti",
+          "dbt",
+          "pmmvy"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0)",
+        "estimatedBenefit": "₹5,000 for 1st live birth (₹3,000 + ₹2,000 in 2 installments); ₹6,000 in a single installment for 2nd child if the child is a girl, via DBT",
+        "category": [
+          "Women & Child Welfare",
+          "Healthcare"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Women and Child Development",
+        "department": "Ministry of Women and Child Development (Mission Shakti – Samarthya)",
+        "eligibility": {
+          "minAge": 19,
+          "maxAge": null,
+          "gender": [
+            "Female"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [
+            "Odisha",
+            "Telangana"
+          ],
+          "occupations": [
+            "Self Employed",
+            "Labourer",
+            "Farmer",
+            "Other"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "Pregnant women and lactating mothers in regular employment with Central Government, State Government, or Public Sector Undertakings (PSUs)",
+            "Women receiving similar maternity benefits under any other law in force",
+            "Residents of Odisha and Telangana (States not implementing PMMVY per SPNIWCD official portal)"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Applicant must be a pregnant woman or lactating mother aged at least 19 years experiencing wage loss due to pregnancy",
+          "OR-BRANCH RULE: Applies to 1st live birth (₹5,000) OR 2nd child ONLY if the 2nd child is a girl (₹6,000, including twins/triplets/quadruplets with at least one girl)",
+          "Must apply within 270 days from childbirth",
+          "1st installment (₹3,000) requires pregnancy registration and ≥1 antenatal checkup within 6 months of LMP; 2nd installment (₹2,000) requires childbirth registration and vaccinations up to 14 weeks",
+          "In case of miscarriage or stillbirth, beneficiary is treated as a fresh beneficiary for future pregnancy",
+          "Husband's Aadhaar is not mandatory (per myScheme guide citation)"
+        ],
+        "requiredDocuments": [
+          "Beneficiary Aadhaar Card",
+          "Active mobile number for OTP",
+          "Aadhaar-linked bank or post office account details",
+          "Mother and Child Protection (MCP) card / pregnancy registration details",
+          "Child birth registration and 14-week immunization record (for 2nd installment)"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Both",
+          "applicationProcess": "Register via Citizen Login on https://pmmvy.wcd.gov.in/ (mobile OTP -> create account -> Data Entry -> Beneficiary Registration), via UMANG app, or offline through an Anganwadi/ASHA worker (PMMVYSoft app)."
+        },
+        "description": {
+          "shortDescription": "Centrally Sponsored maternity benefit under Mission Shakti providing ₹5,000 for first live birth and ₹6,000 for a second girl child.",
+          "fullDescription": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0), implemented under Mission Shakti by the Ministry of Women and Child Development, transfers ₹5,000 in two installments for the first live birth and ₹6,000 in a single installment if the second child is a girl, supporting nutrition and partial wage-loss compensation for pregnant women and lactating mothers."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://pmmvy.wcd.gov.in/",
+          "applicationPortal": "https://pmmvy.wcd.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/pmmvy",
+          "additionalVerificationUrl": "https://www.spniwcd.wcd.gov.in/pradhan-mantri-matru-vandana-yojna",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "verified",
+          "auditNotes": "Core benefits, age >=19, 270-day window, exclusions, Citizen Login workflow, and Odisha/Telangana opt-out verified directly on myScheme & SPNIWCD (WCD). Portal domain string (pmmvy.wcd.gov.in) and document list corroborated via secondary guide; note myScheme FAQ retains a stale 3-installment reference."
+        },
+        "tags": [
+          "Women",
+          "Maternity",
+          "Pregnant Women",
+          "Mission Shakti",
+          "DBT",
+          "PMMVY"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "ssy",
+      "name": "Sukanya Samriddhi Yojana (SSY)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": myScheme eligibility URL confirmed directly; descriptive rules drawn from a secondary reference citing NSI/India Post/MoF. Must verify directly on myscheme.gov.in and nsiindia.gov.in (incl. current quarterly interest rate and deposit limits) before promotion to verified."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": "Sukanya Samriddhi Yojana",
+      "existingRecordAction": "preserved unchanged (research not verified/promotable)",
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Original age wording: Girl child must be below 10 years of age at account opening (mapped as maxAge 9 for inclusive engines)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Account opened in the name of the girl child by her parent or legal guardian"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Deposits required for up to 15 years from account opening; account transferable nationwide between post offices and authorized banks"
+        },
+        {
+          "type": "exclusion",
+          "detail": "Maximum of two girl children per family (exceptions permitted for twins or triplets with documentation)"
+        }
+      ],
+      "modelDraft": {
+        "name": "Sukanya Samriddhi Yojana (SSY)",
+        "estimatedBenefit": "Government-backed small savings account with sovereign interest rate, tax benefits, and partial withdrawal for higher education (exact current quarterly interest rate and deposit bounds require official NSI verification)",
+        "category": [
+          "Women",
+          "Education",
+          "Students"
+        ],
+        "eligibility": {
+          "minAge": 0,
+          "maxAge": 9,
+          "gender": [
+            "Female"
+          ],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Birth certificate of the girl child",
+          "Identity proof of parent or legal guardian",
+          "Address proof of parent or legal guardian"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Long-term sovereign small savings scheme for girl children under age 10 offering tax benefits and education withdrawal support.",
+          "fullDescription": "Sukanya Samriddhi Yojana is a Government of India small savings scheme under the Ministry of Finance enabling parents or legal guardians of girl children below 10 years of age to build a dedicated education and future savings corpus through Post Offices and authorized banks. Key conditions: Original age wording: Girl child must be below 10 years of age at account opening (mapped as maxAge 9 for inclusive engines); Account opened in the name of the girl child by her parent or legal guardian; Deposits required for up to 15 years from account opening; account transferable nationwide between post offices and authorized banks. Exclusions: Maximum of two girl children per family (exceptions permitted for twins or triplets with documentation). How to apply (offline): Visit any India Post office offering small savings schemes or an authorized public/private sector bank branch with the girl child's birth certificate and guardian KYC documents to open the account; subsequent deposits may be made via cash, cheque, DD, or online banking."
+        },
+        "department": "Ministry of Finance",
+        "officialLinks": {
+          "officialWebsite": "https://www.nsiindia.gov.in/",
+          "applicationPortal": "https://www.indiapost.gov.in/"
+        },
+        "tags": [
+          "girl child",
+          "savings",
+          "tax benefit",
+          "india post",
+          "ssy"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Sukanya Samriddhi Yojana (SSY)",
+        "estimatedBenefit": "Government-backed small savings account with sovereign interest rate, tax benefits, and partial withdrawal for higher education (exact current quarterly interest rate and deposit bounds require official NSI verification)",
+        "category": [
+          "Women & Child Welfare",
+          "Education & Scholarships",
+          "Other Important Schemes"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Finance",
+        "department": "Department of Economic Affairs (via India Post & Authorized Banks)",
+        "eligibility": {
+          "minAge": 0,
+          "maxAge": 9,
+          "gender": [
+            "Female"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "Maximum of two girl children per family (exceptions permitted for twins or triplets with documentation)"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Original age wording: Girl child must be below 10 years of age at account opening (mapped as maxAge 9 for inclusive engines)",
+          "Account opened in the name of the girl child by her parent or legal guardian",
+          "Deposits required for up to 15 years from account opening; account transferable nationwide between post offices and authorized banks"
+        ],
+        "requiredDocuments": [
+          "Birth certificate of the girl child",
+          "Identity proof of parent or legal guardian",
+          "Address proof of parent or legal guardian"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Offline",
+          "applicationProcess": "Visit any India Post office offering small savings schemes or an authorized public/private sector bank branch with the girl child's birth certificate and guardian KYC documents to open the account; subsequent deposits may be made via cash, cheque, DD, or online banking."
+        },
+        "description": {
+          "shortDescription": "Long-term sovereign small savings scheme for girl children under age 10 offering tax benefits and education withdrawal support.",
+          "fullDescription": "Sukanya Samriddhi Yojana is a Government of India small savings scheme under the Ministry of Finance enabling parents or legal guardians of girl children below 10 years of age to build a dedicated education and future savings corpus through Post Offices and authorized banks."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.nsiindia.gov.in/",
+          "applicationPortal": "https://www.indiapost.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://rules.myscheme.gov.in/en/check-eligibility/ssy?source=myscheme",
+          "additionalVerificationUrl": "https://www.nsiindia.gov.in/",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "myScheme eligibility URL confirmed directly; descriptive rules drawn from a secondary reference citing NSI/India Post/MoF. Must verify directly on myscheme.gov.in and nsiindia.gov.in (incl. current quarterly interest rate and deposit limits) before promotion to verified."
+        },
+        "tags": [
+          "Girl Child",
+          "Savings",
+          "Tax Benefit",
+          "India Post",
+          "SSY"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "ab-pmjay",
+      "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+      "researchVerificationStatus": "needs_review",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"needs_review\": myScheme rules endpoint (Rural/Urban prompt) and india.gov.in spotlight verified directly; ₹5L cover, 70+ expansion, and NHA beneficiary portal steps were corroborated via secondary portals summarizing myScheme/NHA and require direct live myScheme verification."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "orBranch",
+          "detail": "Eligibility has OR-branches the AND-only engine cannot express."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": "Ayushman Bharat (PM-JAY)",
+      "existingRecordAction": "preserved unchanged (research not verified/promotable)",
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "OR-branch",
+          "detail": "OR-BRANCH ELIGIBILITY: (Branch 1) Economically vulnerable rural families meeting identified deprivation categories under the beneficiary database; OR (Branch 2) Eligible urban households; OR (Branch 3) ALL senior citizens aged 70 years and above irrespective of socio-economic status"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Provides nationwide portability across empanelled hospitals outside home state"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Verify exact SECC rural/urban occupational criteria and any state-level non-participation directly on live myScheme/NHA portal"
+        }
+      ],
+      "modelDraft": {
+        "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+        "estimatedBenefit": "Cashless hospitalization health cover of ₹5,00,000 per family per year at empanelled hospitals nationwide",
+        "category": [
+          "Healthcare"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Aadhaar number",
+          "Registered mobile number (for OTP)",
+          "Family ID / PM-JAY ID / State beneficiary identification details"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "National cashless health assurance scheme providing ₹5 lakh/year per family to vulnerable households and all senior citizens aged 70+.",
+          "fullDescription": "Implemented by the National Health Authority (NHA) under the Ministry of Health and Family Welfare, Ayushman Bharat PM-JAY provides ₹5,00,000 per family per year in portable, cashless hospitalization cover to economically vulnerable rural and urban families as well as all senior citizens aged 70 years and above irrespective of income. Key conditions: OR-BRANCH ELIGIBILITY: (Branch 1) Economically vulnerable rural families meeting identified deprivation categories under the beneficiary database; OR (Branch 2) Eligible urban households; OR (Branch 3) ALL senior citizens aged 70 years and above irrespective of socio-economic status; Provides nationwide portability across empanelled hospitals outside home state; Verify exact SECC rural/urban occupational criteria and any state-level non-participation directly on live myScheme/NHA portal. How to apply (online): Open https://beneficiary.nha.gov.in/ or the Ayushman mobile app, log in with mobile OTP, select State, search beneficiary record by Aadhaar/Family ID/Name, complete e-KYC, and download the Ayushman Card."
+        },
+        "department": "Ministry of Health and Family Welfare",
+        "officialLinks": {
+          "officialWebsite": "https://www.india.gov.in/spotlight/ayushman-bharat-pradhan-mantri-jan-arogya-yojana",
+          "applicationPortal": "https://beneficiary.nha.gov.in/"
+        },
+        "tags": [
+          "healthcare",
+          "health insurance",
+          "cashless treatment",
+          "senior citizens",
+          "pm-jay"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+        "estimatedBenefit": "Cashless hospitalization health cover of ₹5,00,000 per family per year at empanelled hospitals nationwide",
+        "category": [
+          "Healthcare"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Health and Family Welfare",
+        "department": "National Health Authority (NHA) & State Health Agencies",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": "Both",
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "OR-BRANCH ELIGIBILITY: (Branch 1) Economically vulnerable rural families meeting identified deprivation categories under the beneficiary database; OR (Branch 2) Eligible urban households; OR (Branch 3) ALL senior citizens aged 70 years and above irrespective of socio-economic status",
+          "Provides nationwide portability across empanelled hospitals outside home state",
+          "Verify exact SECC rural/urban occupational criteria and any state-level non-participation directly on live myScheme/NHA portal"
+        ],
+        "requiredDocuments": [
+          "Aadhaar number",
+          "Registered mobile number (for OTP)",
+          "Family ID / PM-JAY ID / State beneficiary identification details"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Open https://beneficiary.nha.gov.in/ or the Ayushman mobile app, log in with mobile OTP, select State, search beneficiary record by Aadhaar/Family ID/Name, complete e-KYC, and download the Ayushman Card."
+        },
+        "description": {
+          "shortDescription": "National cashless health assurance scheme providing ₹5 lakh/year per family to vulnerable households and all senior citizens aged 70+.",
+          "fullDescription": "Implemented by the National Health Authority (NHA) under the Ministry of Health and Family Welfare, Ayushman Bharat PM-JAY provides ₹5,00,000 per family per year in portable, cashless hospitalization cover to economically vulnerable rural and urban families as well as all senior citizens aged 70 years and above irrespective of income."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.india.gov.in/spotlight/ayushman-bharat-pradhan-mantri-jan-arogya-yojana",
+          "applicationPortal": "https://beneficiary.nha.gov.in/"
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://rules.myscheme.gov.in/check-eligibility/ab-pmjay",
+          "additionalVerificationUrl": "https://www.india.gov.in/spotlight/ayushman-bharat-pradhan-mantri-jan-arogya-yojana",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "needs_review",
+          "auditNotes": "myScheme rules endpoint (Rural/Urban prompt) and india.gov.in spotlight verified directly; ₹5L cover, 70+ expansion, and NHA beneficiary portal steps were corroborated via secondary portals summarizing myScheme/NHA and require direct live myScheme verification."
+        },
+        "tags": [
+          "Healthcare",
+          "Health Insurance",
+          "Cashless Treatment",
+          "Senior Citizens",
+          "PM-JAY"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "nikshay",
+      "name": "Nikshay Poshan Yojana (NPY)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": ₹1,000/month benefit and TB notification criteria verified on official myScheme/rules pages; required documents, application mode, and portal link were absent in extract."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Applicant must be a patient diagnosed with tuberculosis (TB) and notified to the government on or after April 1, 2018"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Verify treatment-duration payment cap, DBT bank rules, and required documents on live myScheme page"
+        }
+      ],
+      "modelDraft": {
+        "name": "Nikshay Poshan Yojana (NPY)",
+        "estimatedBenefit": "₹1,000/month financial assistance for nutritional support to each notified TB patient (₹12,000/year annualized)",
+        "category": [
+          "Healthcare"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active",
+          "startDate": "2018-04-01T00:00:00.000Z"
+        },
+        "description": {
+          "shortDescription": "Monthly nutritional support of ₹1,000 for government-notified tuberculosis (TB) patients.",
+          "fullDescription": "Launched in 2018 by the Ministry of Health and Family Welfare, Nikshay Poshan Yojana provides ₹1,000 per month in financial assistance to support the nutritional needs of patients diagnosed with tuberculosis (TB) and notified to the government on or after April 1, 2018. Key conditions: Applicant must be a patient diagnosed with tuberculosis (TB) and notified to the government on or after April 1, 2018; Verify treatment-duration payment cap, DBT bank rules, and required documents on live myScheme page."
+        },
+        "department": "Ministry of Health and Family Welfare",
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/nikshay",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/nikshay"
+        },
+        "tags": [
+          "healthcare",
+          "tuberculosis",
+          "nutrition",
+          "dbt",
+          "nikshay"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Nikshay Poshan Yojana (NPY)",
+        "estimatedBenefit": "₹1,000/month financial assistance for nutritional support to each notified TB patient (₹12,000/year annualized)",
+        "category": [
+          "Healthcare"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Health and Family Welfare",
+        "department": "Ministry of Health and Family Welfare",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Applicant must be a patient diagnosed with tuberculosis (TB) and notified to the government on or after April 1, 2018",
+          "Verify treatment-duration payment cap, DBT bank rules, and required documents on live myScheme page"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": "2018-04-01",
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify Ni-kshay portal / health facility enrollment steps on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Monthly nutritional support of ₹1,000 for government-notified tuberculosis (TB) patients.",
+          "fullDescription": "Launched in 2018 by the Ministry of Health and Family Welfare, Nikshay Poshan Yojana provides ₹1,000 per month in financial assistance to support the nutritional needs of patients diagnosed with tuberculosis (TB) and notified to the government on or after April 1, 2018."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/nikshay",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/nikshay",
+          "additionalVerificationUrl": "https://rules.myscheme.gov.in/en/check-eligibility/nikshay?source=myscheme&theme=light",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "₹1,000/month benefit and TB notification criteria verified on official myScheme/rules pages; required documents, application mode, and portal link were absent in extract."
+        },
+        "tags": [
+          "Healthcare",
+          "Tuberculosis",
+          "Nutrition",
+          "DBT",
+          "Nikshay"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "jsy1",
+      "name": "Janani Suraksha Yojana (JSY)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": Official myScheme slug verified; extract truncated after opening sentence and contains an apparent source typo ('12th April 2025')."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "estimatedBenefit",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "estimatedBenefit"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Complete LPS/HPS state, age, BPL/SC/ST, and institutional delivery eligibility rules unavailable in verified extract"
+        },
+        {
+          "type": "additional condition",
+          "detail": "DATA QUALITY ANOMALY: myScheme extract erroneously states launch date as '12th April 2025' (verify official launch date and guidelines live)"
+        }
+      ],
+      "modelDraft": {
+        "name": "Janani Suraksha Yojana (JSY)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for LPS/HPS cash incentive rates)",
+        "category": [
+          "Healthcare",
+          "Women"
+        ],
+        "eligibility": {
+          "gender": [
+            "Female"
+          ],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Safe motherhood intervention by the Ministry of Health and Family Welfare (detailed benefits and eligibility pending live extraction).",
+          "fullDescription": "Janani Suraksha Yojana is a Ministry of Health and Family Welfare scheme aimed at reducing maternal and neonatal mortality by promoting institutional delivery. Full benefit schedules and eligibility rules require live Playwright extraction. Key conditions: Complete LPS/HPS state, age, BPL/SC/ST, and institutional delivery eligibility rules unavailable in verified extract; DATA QUALITY ANOMALY: myScheme extract erroneously states launch date as '12th April 2025' (verify official launch date and guidelines live)."
+        },
+        "department": "Ministry of Health and Family Welfare",
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/jsy1",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/jsy1"
+        },
+        "tags": [
+          "healthcare",
+          "maternal health",
+          "women",
+          "jsy"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Janani Suraksha Yojana (JSY)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for LPS/HPS cash incentive rates)",
+        "category": [
+          "Healthcare",
+          "Women & Child Welfare"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Health and Family Welfare",
+        "department": "Ministry of Health and Family Welfare",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [
+            "Female"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Complete LPS/HPS state, age, BPL/SC/ST, and institutional delivery eligibility rules unavailable in verified extract",
+          "DATA QUALITY ANOMALY: myScheme extract erroneously states launch date as '12th April 2025' (verify official launch date and guidelines live)"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify ASHA/health facility registration process on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Safe motherhood intervention by the Ministry of Health and Family Welfare (detailed benefits and eligibility pending live extraction).",
+          "fullDescription": "Janani Suraksha Yojana is a Ministry of Health and Family Welfare scheme aimed at reducing maternal and neonatal mortality by promoting institutional delivery. Full benefit schedules and eligibility rules require live Playwright extraction."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/jsy1",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/jsy1",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "Official myScheme slug verified; extract truncated after opening sentence and contains an apparent source typo ('12th April 2025')."
+        },
+        "tags": [
+          "Healthcare",
+          "Maternal Health",
+          "Women",
+          "JSY"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "pmv",
+      "name": "PM Vishwakarma Yojana",
+      "researchVerificationStatus": "verified",
+      "blockers": [
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Research value \"Labourer\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Eligibility is 'artisans in 18 notified traditional trades'. The profile has no trade field and the research's occupations (Self Employed, Entrepreneur, Labourer) are the researcher's inference, so the engine would shortlist every self-employed adult."
+        }
+      ],
+      "missingRequiredFields": [
+        "department"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Confirm the implementing ministry and document checklist on myScheme, decide whether over-broad matching is acceptable.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Open to artisans and craftspeople aged 18 years or above working with hands and tools in one of 18 notified family-based traditional trades"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Must be working in the unorganized sector on a self-employment basis"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Provides PM Vishwakarma Certificate and ID Card upon verification, plus GeM/exhibition/branding and AI marketing tools support"
+        },
+        {
+          "type": "exclusion",
+          "detail": "First loan tranche (up to ₹1 lakh) requires completion of Basic Training"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "occupations: \"Labourer\" has no existing value"
+        }
+      ],
+      "modelDraft": {
+        "name": "PM Vishwakarma Yojana",
+        "estimatedBenefit": "₹500/day training stipend + up to ₹15,000 modern toolkit + collateral-free loan up to ₹3,00,000 (₹1L for 18 mo + ₹2L for 30 mo) + ₹1/digital transaction (up to 100/mo) + marketing support",
+        "category": [
+          "Employment",
+          "Business"
+        ],
+        "eligibility": {
+          "minAge": 18,
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Self Employed",
+            "Entrepreneur"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active",
+          "startDate": "2023-09-17T00:00:00.000Z",
+          "endDate": "2028-03-31T00:00:00.000Z"
+        },
+        "description": {
+          "shortDescription": "End-to-end recognition, skill training, ₹15,000 toolkit, and up to ₹3 lakh collateral-free credit for traditional artisans across 18 trades.",
+          "fullDescription": "Launched on 17 September 2023 with a ₹13,000 crore outlay through FY 2027–28, PM Vishwakarma supports self-employed artisans and craftspeople across 18 traditional trades via official ID recognition, ₹500/day skill training stipends, ₹15,000 modern toolkits, collateral-free enterprise loans up to ₹3 lakh in two tranches, digital transaction incentives, and market linkage. Key conditions: Open to artisans and craftspeople aged 18 years or above working with hands and tools in one of 18 notified family-based traditional trades; Must be working in the unorganized sector on a self-employment basis; Provides PM Vishwakarma Certificate and ID Card upon verification, plus GeM/exhibition/branding and AI marketing tools support. Exclusions: First loan tranche (up to ₹1 lakh) requires completion of Basic Training. How to apply (online): Applications must be submitted through Common Service Centres (CSCs) only, followed by multi-tier verification, Certificate/ID issuance, and basic skill training."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme",
+          "applicationPortal": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme"
+        },
+        "tags": [
+          "artisans",
+          "skill development",
+          "entrepreneurship",
+          "collateral-free loan",
+          "toolkit",
+          "pm vishwakarma"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "PM Vishwakarma Yojana",
+        "estimatedBenefit": "₹500/day training stipend + up to ₹15,000 modern toolkit + collateral-free loan up to ₹3,00,000 (₹1L for 18 mo + ₹2L for 30 mo) + ₹1/digital transaction (up to 100/mo) + marketing support",
+        "category": [
+          "Employment & Skill Development",
+          "Entrepreneurship & Business"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "Central Sector Scheme (Outlay ₹13,000 crore for FY 2023–24 to 2027–28)",
+        "eligibility": {
+          "minAge": 18,
+          "maxAge": null,
+          "gender": [
+            "All"
+          ],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Self Employed",
+            "Entrepreneur",
+            "Labourer"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": [
+            "First loan tranche (up to ₹1 lakh) requires completion of Basic Training"
+          ]
+        },
+        "additionalEligibilityConditions": [
+          "Open to artisans and craftspeople aged 18 years or above working with hands and tools in one of 18 notified family-based traditional trades",
+          "Must be working in the unorganized sector on a self-employment basis",
+          "Provides PM Vishwakarma Certificate and ID Card upon verification, plus GeM/exhibition/branding and AI marketing tools support"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": "2023-09-17",
+          "endDate": "2028-03-31",
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": "Online",
+          "applicationProcess": "Applications must be submitted through Common Service Centres (CSCs) only, followed by multi-tier verification, Certificate/ID issuance, and basic skill training."
+        },
+        "description": {
+          "shortDescription": "End-to-end recognition, skill training, ₹15,000 toolkit, and up to ₹3 lakh collateral-free credit for traditional artisans across 18 trades.",
+          "fullDescription": "Launched on 17 September 2023 with a ₹13,000 crore outlay through FY 2027–28, PM Vishwakarma supports self-employed artisans and craftspeople across 18 traditional trades via official ID recognition, ₹500/day skill training stipends, ₹15,000 modern toolkits, collateral-free enterprise loans up to ₹3 lakh in two tranches, digital transaction incentives, and market linkage."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme",
+          "additionalVerificationUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310717",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "verified",
+          "auditNotes": "Comprehensive benefits, 18+ age rule, 18-trade scope, CSC-only registration, and FY 2023-28 active status verified from 16 Sept 2026 PIB Backgrounders (PRID 2310717 & 2310720) and myScheme rules engine. Pull parent ministry tag, exact 18-trade list, and document checklist from live myScheme."
+        },
+        "tags": [
+          "Artisans",
+          "Skill Development",
+          "Entrepreneurship",
+          "Collateral-Free Loan",
+          "Toolkit",
+          "PM Vishwakarma"
+        ],
+        "featured": true
+      }
+    },
+    {
+      "reviewId": "naps",
+      "name": "National Apprenticeship Promotion Scheme (NAPS)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": Age (>14) and Aadhaar criteria verified directly from rules.myscheme.gov.in; ministry, stipend rates, and application portal require live scheme-page extraction."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "estimatedBenefit",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "department",
+        "estimatedBenefit"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Original age wording on myScheme eligibility checker: 'Is your Age above 14?' (mapped as minAge 15 for inclusive engines)"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Applicant must be enrolled in Aadhaar"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Full educational qualification, stipend, and employer/apprentice rules require live myScheme extraction"
+        }
+      ],
+      "modelDraft": {
+        "name": "National Apprenticeship Promotion Scheme (NAPS)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for stipend support details)",
+        "category": [
+          "Employment"
+        ],
+        "eligibility": {
+          "minAge": 15,
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Student",
+            "Unemployed"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [
+          "Aadhaar Card"
+        ],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Central apprenticeship promotion scheme for Aadhaar-enrolled youth above 14 years of age (full benefits pending live extraction).",
+          "fullDescription": "National Apprenticeship Promotion Scheme (NAPS) promotes apprenticeship training for individuals above 14 years of age who are enrolled in Aadhaar. Detailed stipend reimbursement rules, ministry metadata, and documents require live extraction. Key conditions: Original age wording on myScheme eligibility checker: 'Is your Age above 14?' (mapped as minAge 15 for inclusive engines); Applicant must be enrolled in Aadhaar; Full educational qualification, stipend, and employer/apprentice rules require live myScheme extraction."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://rules.myscheme.gov.in/en/check-eligibility/naps?source=myscheme",
+          "applicationPortal": "https://rules.myscheme.gov.in/en/check-eligibility/naps?source=myscheme"
+        },
+        "tags": [
+          "employment",
+          "apprenticeship",
+          "skill development",
+          "naps"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "National Apprenticeship Promotion Scheme (NAPS)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for stipend support details)",
+        "category": [
+          "Employment & Skill Development"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "",
+        "eligibility": {
+          "minAge": 15,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Student",
+            "Unemployed"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Original age wording on myScheme eligibility checker: 'Is your Age above 14?' (mapped as minAge 15 for inclusive engines)",
+          "Applicant must be enrolled in Aadhaar",
+          "Full educational qualification, stipend, and employer/apprentice rules require live myScheme extraction"
+        ],
+        "requiredDocuments": [
+          "Aadhaar Card"
+        ],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify Apprenticeship India portal workflow on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Central apprenticeship promotion scheme for Aadhaar-enrolled youth above 14 years of age (full benefits pending live extraction).",
+          "fullDescription": "National Apprenticeship Promotion Scheme (NAPS) promotes apprenticeship training for individuals above 14 years of age who are enrolled in Aadhaar. Detailed stipend reimbursement rules, ministry metadata, and documents require live extraction."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://rules.myscheme.gov.in/en/check-eligibility/naps?source=myscheme",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://rules.myscheme.gov.in/en/check-eligibility/naps?source=myscheme",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "Age (>14) and Aadhaar criteria verified directly from rules.myscheme.gov.in; ministry, stipend rates, and application portal require live scheme-page extraction."
+        },
+        "tags": [
+          "Employment",
+          "Apprenticeship",
+          "Skill Development",
+          "NAPS"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "pmay-g",
+      "name": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": MoRD ministry listing and slug verified; note that one search excerpt contained a stray MoHUA reference (likely cross-referencing PMAY-U). Full benefit/eligibility fields require Playwright extraction."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "estimatedBenefit",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "estimatedBenefit"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "rural/urban residence",
+          "detail": "Rural residents only"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Targets rural housing shortage and housing deficit in rural areas"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Exact SECC 2011 deprivation criteria, unit assistance amounts (plains vs. hilly/difficult areas), and documents require live myScheme extraction"
+        }
+      ],
+      "modelDraft": {
+        "name": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)",
+        "estimatedBenefit": "Unavailable in verified extract (rural pucca housing financial assistance requires live myScheme extraction)",
+        "category": [
+          "Housing"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Ministry of Rural Development flagship mission addressing rural housing shortages (detailed grant amounts and eligibility pending live extraction).",
+          "fullDescription": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G), listed under the Ministry of Rural Development on myScheme, addresses the rural housing shortage and bridges the housing deficit across rural India. Key conditions: Targets rural housing shortage and housing deficit in rural areas; Exact SECC 2011 deprivation criteria, unit assistance amounts (plains vs. hilly/difficult areas), and documents require live myScheme extraction. Applies to rural households only."
+        },
+        "department": "Ministry of Rural Development",
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/pmay-g",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/pmay-g"
+        },
+        "tags": [
+          "housing",
+          "rural development",
+          "pmay-g"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)",
+        "estimatedBenefit": "Unavailable in verified extract (rural pucca housing financial assistance requires live myScheme extraction)",
+        "category": [
+          "Housing & Rural Development"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Rural Development",
+        "department": "Ministry of Rural Development",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": "Rural",
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Targets rural housing shortage and housing deficit in rural areas",
+          "Exact SECC 2011 deprivation criteria, unit assistance amounts (plains vs. hilly/difficult areas), and documents require live myScheme extraction"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify Gram Sabha / Awaas+ identification process on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Ministry of Rural Development flagship mission addressing rural housing shortages (detailed grant amounts and eligibility pending live extraction).",
+          "fullDescription": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G), listed under the Ministry of Rural Development on myScheme, addresses the rural housing shortage and bridges the housing deficit across rural India."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/pmay-g",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/pmay-g",
+          "additionalVerificationUrl": "https://www.myscheme.gov.in/search/ministry/Ministry%20Of%20Rural%20Development",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "MoRD ministry listing and slug verified; note that one search excerpt contained a stray MoHUA reference (likely cross-referencing PMAY-U). Full benefit/eligibility fields require Playwright extraction."
+        },
+        "tags": [
+          "Housing",
+          "Rural Development",
+          "PMAY-G"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "mgnrega",
+      "name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": Core 100-day rural employment guarantee and MoRD ownership verified on myScheme; age limit, documents, and Gram Panchayat workflow require live extraction."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Research value \"Labourer\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        }
+      ],
+      "missingRequiredFields": [],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "rural/urban residence",
+          "detail": "Rural residents only"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Provides at least 100 days of guaranteed wage employment in a financial year to every rural household"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Verify adult age requirement (18+), unskilled manual work volunteering clause, state-wise daily wage rates, and Job Card documents on live myScheme page"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "occupations: \"Labourer\" has no existing value"
+        }
+      ],
+      "modelDraft": {
+        "name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+        "estimatedBenefit": "At least 100 days of guaranteed wage employment per financial year to every rural household",
+        "category": [
+          "Housing",
+          "Employment"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [
+            "Unemployed"
+          ],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Rural wage-employment guarantee by the Ministry of Rural Development assuring at least 100 days of work per financial year.",
+          "fullDescription": "An employment scheme by the Ministry of Rural Development providing at least 100 days of guaranteed wage employment in a financial year to every rural household across India. Key conditions: Provides at least 100 days of guaranteed wage employment in a financial year to every rural household; Verify adult age requirement (18+), unskilled manual work volunteering clause, state-wise daily wage rates, and Job Card documents on live myScheme page. Applies to rural households only."
+        },
+        "department": "Ministry of Rural Development",
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/mgnrega"
+        },
+        "tags": [
+          "rural development",
+          "wage employment",
+          "mgnrega",
+          "labourer"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+        "estimatedBenefit": "At least 100 days of guaranteed wage employment per financial year to every rural household",
+        "category": [
+          "Housing & Rural Development",
+          "Employment & Skill Development"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": "Ministry of Rural Development",
+        "department": "Ministry of Rural Development",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [
+            "Labourer",
+            "Unemployed"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": "Rural",
+          "bplRequired": false,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Provides at least 100 days of guaranteed wage employment in a financial year to every rural household",
+          "Verify adult age requirement (18+), unskilled manual work volunteering clause, state-wise daily wage rates, and Job Card documents on live myScheme page"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify Gram Panchayat Job Card and work-demand application workflow on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Rural wage-employment guarantee by the Ministry of Rural Development assuring at least 100 days of work per financial year.",
+          "fullDescription": "An employment scheme by the Ministry of Rural Development providing at least 100 days of guaranteed wage employment in a financial year to every rural household across India."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/mgnrega",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "Core 100-day rural employment guarantee and MoRD ownership verified on myScheme; age limit, documents, and Gram Panchayat workflow require live extraction."
+        },
+        "tags": [
+          "Rural Development",
+          "Wage Employment",
+          "MGNREGA",
+          "Labourer"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "apy",
+      "name": "Atal Pension Yojana (APY)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": Canonical myScheme URL verified via PIB; page body not hydrated in extraction pass—no fields invented."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "estimatedBenefit",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "department",
+        "estimatedBenefit"
+      ],
+      "matchesExistingScheme": "Atal Pension Yojana",
+      "existingRecordAction": "preserved unchanged (research not verified/promotable)",
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Official myScheme URL confirmed via PIB Press Note; age bounds, income-tax payer exclusion, contribution chart, and bank enrollment steps require live myScheme extraction"
+        }
+      ],
+      "modelDraft": {
+        "name": "Atal Pension Yojana (APY)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for guaranteed monthly pension tiers)",
+        "category": [
+          "Employment"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Central contributory pension scheme (full pension slabs and eligibility criteria pending live myScheme extraction).",
+          "fullDescription": "Atal Pension Yojana (APY) is an official Central Government pension scheme listed on myScheme (https://www.myscheme.gov.in/schemes/apy). Granular age, tax-status exclusion, and pension slab details require live extraction. Key conditions: Official myScheme URL confirmed via PIB Press Note; age bounds, income-tax payer exclusion, contribution chart, and bank enrollment steps require live myScheme extraction."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/apy",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/apy"
+        },
+        "tags": [
+          "pension",
+          "social security",
+          "apy"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Atal Pension Yojana (APY)",
+        "estimatedBenefit": "Unavailable in verified extract (requires live myScheme extraction for guaranteed monthly pension tiers)",
+        "category": [
+          "Social Security & Pension"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Official myScheme URL confirmed via PIB Press Note; age bounds, income-tax payer exclusion, contribution chart, and bank enrollment steps require live myScheme extraction"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify bank/post office enrollment process on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Central contributory pension scheme (full pension slabs and eligibility criteria pending live myScheme extraction).",
+          "fullDescription": "Atal Pension Yojana (APY) is an official Central Government pension scheme listed on myScheme (https://www.myscheme.gov.in/schemes/apy). Granular age, tax-status exclusion, and pension slab details require live extraction."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/apy",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/apy",
+          "additionalVerificationUrl": "https://www.pib.gov.in/PressNoteDetails.aspx?NoteId=154435&ModuleId=3&reg=3&lang=2",
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "Canonical myScheme URL verified via PIB; page body not hydrated in extraction pass—no fields invented."
+        },
+        "tags": [
+          "Pension",
+          "Social Security",
+          "APY"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "jjm",
+      "name": "Jal Jeevan Mission (JJM)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": myScheme slug verified; implementing ministry, rural/urban coverage split, and eligibility rules require live English-page extraction."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        }
+      ],
+      "missingRequiredFields": [
+        "department"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Community-approach water supply mission incorporating Information, Education and Communication (IEC) and household tap connections"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Note for ClaimIt rule engine: Infrastructure/community-level scheme rather than individual cash DBT; verify household coverage rules on live myScheme page"
+        }
+      ],
+      "modelDraft": {
+        "name": "Jal Jeevan Mission (JJM)",
+        "estimatedBenefit": "Community-based household tap water connection infrastructure (non-cash infrastructure mission; granular details pending live extraction)",
+        "category": [
+          "Housing"
+        ],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Active"
+        },
+        "description": {
+          "shortDescription": "Community-driven national water supply mission expanding household tap connections (full details pending live extraction).",
+          "fullDescription": "The Jal Jeevan Mission operates on a community approach to water supply with an extensive Information, Education and Communication (IEC) component to expand household tap connections. Key conditions: Community-approach water supply mission incorporating Information, Education and Communication (IEC) and household tap connections; Note for ClaimIt rule engine: Infrastructure/community-level scheme rather than individual cash DBT; verify household coverage rules on live myScheme page."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/hi/schemes/jjm",
+          "applicationPortal": "https://www.myscheme.gov.in/hi/schemes/jjm"
+        },
+        "tags": [
+          "water supply",
+          "infrastructure",
+          "household tap",
+          "jjm"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Jal Jeevan Mission (JJM)",
+        "estimatedBenefit": "Community-based household tap water connection infrastructure (non-cash infrastructure mission; granular details pending live extraction)",
+        "category": [
+          "Other Important Schemes",
+          "Housing & Rural Development"
+        ],
+        "governmentLevel": "Central",
+        "implementingMinistry": null,
+        "department": "",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [
+            "All India"
+          ],
+          "excludedStates": [],
+          "occupations": [],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Community-approach water supply mission incorporating Information, Education and Communication (IEC) and household tap connections",
+          "Note for ClaimIt rule engine: Infrastructure/community-level scheme rather than individual cash DBT; verify household coverage rules on live myScheme page"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Active",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; verify Village Water & Sanitation Committee / Jal Shakti workflow on live myScheme page."
+        },
+        "description": {
+          "shortDescription": "Community-driven national water supply mission expanding household tap connections (full details pending live extraction).",
+          "fullDescription": "The Jal Jeevan Mission operates on a community approach to water supply with an extensive Information, Education and Communication (IEC) component to expand household tap connections."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/hi/schemes/jjm",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/hi/schemes/jjm",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "myScheme slug verified; implementing ministry, rural/urban coverage split, and eligibility rules require live English-page extraction."
+        },
+        "tags": [
+          "Water Supply",
+          "Infrastructure",
+          "Household Tap",
+          "JJM"
+        ],
+        "featured": false
+      }
+    },
+    {
+      "reviewId": "fasaccu",
+      "name": "Financial Assistance to Sports Associations, Clubs and Committees (FASACCU)",
+      "researchVerificationStatus": "incomplete",
+      "blockers": [
+        {
+          "code": "NOT_VERIFIED",
+          "criterion": "sourceVerification",
+          "detail": "Research status \"incomplete\": myScheme slug and institutional sports-grant purpose verified; state name, department, grant size, and documents require live extraction."
+        },
+        {
+          "code": "STATUS_UNSUPPORTED",
+          "criterion": "application.status",
+          "detail": "Research status is \"Unknown\"; the model only allows Active/Upcoming/Closed and nothing in the research supports one."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "department",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "MISSING_REQUIRED_FIELD",
+          "criterion": "category",
+          "detail": "Cannot be filled from the research without inventing a value."
+        },
+        {
+          "code": "UNREPRESENTABLE_ELIGIBILITY",
+          "criterion": "occupations",
+          "detail": "Research value \"Other\" has no existing equivalent; dropping it would silently narrow or widen eligibility."
+        }
+      ],
+      "missingRequiredFields": [
+        "department",
+        "category"
+      ],
+      "matchesExistingScheme": null,
+      "existingRecordAction": null,
+      "unlock": "Re-extract and verify the missing fields on the live myScheme page, then promote.",
+      "unsupportedEligibilityConditions": [
+        {
+          "type": "additional condition",
+          "detail": "Institutional beneficiary scheme: applicable to recognized sports associations, clubs, and committees in the administering state for organizing sports competitions"
+        },
+        {
+          "type": "additional condition",
+          "detail": "Administering state name, grant amounts, and registration documents unavailable in verified extract"
+        },
+        {
+          "type": "vocabulary gap",
+          "detail": "occupations: \"Other\" has no existing value"
+        }
+      ],
+      "modelDraft": {
+        "name": "Financial Assistance to Sports Associations, Clubs and Committees (FASACCU)",
+        "estimatedBenefit": "Financial support or grants to recognized sports associations, clubs, and committees for organizing sports competitions (exact grant amount unavailable in verified extract)",
+        "category": [],
+        "eligibility": {
+          "gender": [],
+          "states": [],
+          "occupations": [],
+          "casteCategories": [],
+          "education": []
+        },
+        "requiredDocuments": [],
+        "application": {
+          "status": "Unknown"
+        },
+        "description": {
+          "shortDescription": "State grant scheme supporting recognized sports associations, clubs, and committees in organizing competitions (state and grant amounts pending live extraction).",
+          "fullDescription": "Provides financial support or grants to recognized sports associations, clubs, and committees within the implementing state for organizing sports competitions. Key conditions: Institutional beneficiary scheme: applicable to recognized sports associations, clubs, and committees in the administering state for organizing sports competitions; Administering state name, grant amounts, and registration documents unavailable in verified extract."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/fasaccu",
+          "applicationPortal": "https://www.myscheme.gov.in/schemes/fasaccu"
+        },
+        "tags": [
+          "sports",
+          "grants",
+          "institutional",
+          "state scheme"
+        ],
+        "featured": false
+      },
+      "researched": {
+        "name": "Financial Assistance to Sports Associations, Clubs and Committees (FASACCU)",
+        "estimatedBenefit": "Financial support or grants to recognized sports associations, clubs, and committees for organizing sports competitions (exact grant amount unavailable in verified extract)",
+        "category": [
+          "Other Important Schemes"
+        ],
+        "governmentLevel": "State",
+        "implementingMinistry": null,
+        "department": "",
+        "eligibility": {
+          "minAge": null,
+          "maxAge": null,
+          "gender": [],
+          "states": [],
+          "excludedStates": [],
+          "occupations": [
+            "Other"
+          ],
+          "minAnnualIncome": null,
+          "maxAnnualIncome": null,
+          "casteCategories": [],
+          "education": [],
+          "ruralUrban": null,
+          "bplRequired": null,
+          "disabilityCriteria": null,
+          "minorityCriteria": null,
+          "exclusions": []
+        },
+        "additionalEligibilityConditions": [
+          "Institutional beneficiary scheme: applicable to recognized sports associations, clubs, and committees in the administering state for organizing sports competitions",
+          "Administering state name, grant amounts, and registration documents unavailable in verified extract"
+        ],
+        "requiredDocuments": [],
+        "application": {
+          "startDate": null,
+          "endDate": null,
+          "processingTime": "",
+          "status": "Unknown",
+          "applicationMode": null,
+          "applicationProcess": "Unavailable in verified extract; requires live myScheme page extraction."
+        },
+        "description": {
+          "shortDescription": "State grant scheme supporting recognized sports associations, clubs, and committees in organizing competitions (state and grant amounts pending live extraction).",
+          "fullDescription": "Provides financial support or grants to recognized sports associations, clubs, and committees within the implementing state for organizing sports competitions."
+        },
+        "officialLinks": {
+          "officialWebsite": "https://www.myscheme.gov.in/schemes/fasaccu",
+          "applicationPortal": ""
+        },
+        "sourceVerification": {
+          "mySchemeUrl": "https://www.myscheme.gov.in/schemes/fasaccu",
+          "additionalVerificationUrl": null,
+          "lastVerifiedDate": "2026-12-13",
+          "verificationStatus": "incomplete",
+          "auditNotes": "myScheme slug and institutional sports-grant purpose verified; state name, department, grant size, and documents require live extraction."
+        },
+        "tags": [
+          "Sports",
+          "Grants",
+          "Institutional",
+          "State Scheme"
+        ],
+        "featured": false
+      }
+    }
+  ]
+}

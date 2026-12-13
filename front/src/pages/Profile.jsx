@@ -60,6 +60,11 @@ const EMPTY_PROFILE = {
   occupation: "",
   annualIncome: "",
   education: "",
+  residenceType: "",
+  isBpl: false,
+  isMinority: false,
+  hasDisability: false,
+  disabilityPercentage: "",
   mobile: "",
   language: "English",
   interestedCategories: [],
@@ -68,7 +73,7 @@ const EMPTY_PROFILE = {
 function Profile() {
   usePageTitle("Profile");
 
-  const { token, user, logout } = useAuth();
+  const { token } = useAuth();
 
   const [form, setForm] = useState(EMPTY_PROFILE);
   const [loading, setLoading] = useState(true);
@@ -118,6 +123,15 @@ function Profile() {
               ? String(profile.annualIncome)
               : "",
           education: profile.education || "",
+          residenceType: profile.residenceType || "",
+          isBpl: Boolean(profile.isBpl),
+          isMinority: Boolean(profile.isMinority),
+          hasDisability: Boolean(profile.hasDisability),
+          disabilityPercentage:
+            profile.disabilityPercentage !== undefined &&
+            profile.disabilityPercentage !== null
+              ? String(profile.disabilityPercentage)
+              : "",
           mobile: profile.mobile || "",
           language: profile.language || "English",
           interestedCategories: profile.interestedCategories || [],
@@ -193,6 +207,21 @@ function Profile() {
         return;
       }
 
+      const disabilityPercentage =
+        form.hasDisability && form.disabilityPercentage !== ""
+          ? Number(form.disabilityPercentage)
+          : undefined;
+
+      if (
+        disabilityPercentage !== undefined &&
+        (Number.isNaN(disabilityPercentage) ||
+          disabilityPercentage < 0 ||
+          disabilityPercentage > 100)
+      ) {
+        setError("Disability percentage must be between 0 and 100.");
+        return;
+      }
+
       /*
         Send all fields supported by the backend User model.
       */
@@ -211,6 +240,13 @@ function Profile() {
           occupation: form.occupation || undefined,
           annualIncome,
           education: form.education || undefined,
+          residenceType: form.residenceType || undefined,
+          isBpl: form.isBpl,
+          isMinority: form.isMinority,
+          hasDisability: form.hasDisability,
+          ...(disabilityPercentage !== undefined
+            ? { disabilityPercentage }
+            : {}),
           mobile: form.mobile || undefined,
           language: form.language || undefined,
           interestedCategories: form.interestedCategories,
@@ -263,6 +299,15 @@ function Profile() {
               ? String(profile.annualIncome)
               : "",
           education: profile.education || "",
+          residenceType: profile.residenceType || "",
+          isBpl: Boolean(profile.isBpl),
+          isMinority: Boolean(profile.isMinority),
+          hasDisability: Boolean(profile.hasDisability),
+          disabilityPercentage:
+            profile.disabilityPercentage !== undefined &&
+            profile.disabilityPercentage !== null
+              ? String(profile.disabilityPercentage)
+              : "",
           mobile: profile.mobile || "",
           language: profile.language || "English",
           interestedCategories: profile.interestedCategories || [],
@@ -433,8 +478,71 @@ function Profile() {
                   updateField("education", e.target.value)
                 }
                 options={EDUCATION_OPTIONS}
-                className="sm:col-span-2"
               />
+
+              <Select
+                label="Residence Area (Optional)"
+                name="residenceType"
+                value={form.residenceType}
+                onChange={(e) =>
+                  updateField("residenceType", e.target.value)
+                }
+                options={["Rural", "Urban"]}
+              />
+
+              <div className="sm:col-span-2 flex flex-col gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <span className="text-xs font-medium text-gray-600 dark:text-[#B5B5B5]">
+                  Additional Eligibility Attributes (Optional)
+                </span>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-ink dark:text-white">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.isBpl)}
+                      onChange={(e) => updateField("isBpl", e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    BPL Cardholder
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-ink dark:text-white">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.isMinority)}
+                      onChange={(e) => updateField("isMinority", e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    Minority Community
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-ink dark:text-white">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(form.hasDisability)}
+                      onChange={(e) => updateField("hasDisability", e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    Person with Disability
+                  </label>
+                </div>
+
+                {form.hasDisability && (
+                  <div className="max-w-xs pt-1">
+                    <Input
+                      label="Disability Percentage (%)"
+                      name="disabilityPercentage"
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={form.disabilityPercentage}
+                      onChange={(e) =>
+                        updateField("disabilityPercentage", e.target.value)
+                      }
+                      placeholder="e.g. 40"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </FormSection>
 
