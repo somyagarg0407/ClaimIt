@@ -12,9 +12,11 @@ import Register from "@/pages/Register";
 import Eligibility from "@/pages/Eligibility";
 import MySchemes from "@/pages/MySchemes";
 import MyClaims from "@/pages/MyClaims";
+import ClaimTracker from "@/pages/ClaimTracker";
 import Profile from "@/pages/Profile";
 import Notifications from "@/pages/Notifications";
 import Settings from "@/pages/Settings";
+import VerifyEmail from "@/pages/VerifyEmail";
 import Help from "@/pages/Help";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
@@ -57,6 +59,8 @@ function App() {
 
           <Route path="/register" element={<Register />} />
 
+          <Route path="/verify-email" element={<VerifyEmail />} />
+
           <Route
             path="/forgot-password"
             element={<ComingSoon title="Password Reset" />}
@@ -95,6 +99,11 @@ function App() {
             <Route
               path="/my-claims"
               element={<MyClaims />}
+            />
+
+            <Route
+              path="/my-claims/:claimId"
+              element={<ClaimTracker />}
             />
 
             <Route

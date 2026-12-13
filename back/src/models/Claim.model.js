@@ -1,4 +1,22 @@
 const mongoose = require("mongoose");
+const {
+  CLAIM_STATUSES,
+  LEGACY_STATUS_MAP,
+  DOCUMENT_STATUSES,
+  LEGACY_DOCUMENT_STATUS_MAP,
+  normalizeClaimStatus,
+  normalizeDocumentStatus,
+} = require("../constants/claim.constants");
+
+const ALL_STATUS_VALUES = [
+  ...CLAIM_STATUSES,
+  ...Object.keys(LEGACY_STATUS_MAP),
+];
+
+const ALL_DOCUMENT_STATUS_VALUES = [
+  ...DOCUMENT_STATUSES,
+  ...Object.keys(LEGACY_DOCUMENT_STATUS_MAP),
+];
 
 const claimSchema = new mongoose.Schema(
   {
@@ -17,19 +35,13 @@ const claimSchema = new mongoose.Schema(
     applicationId: {
       type: String,
       trim: true,
+      default: "",
     },
 
     status: {
       type: String,
-      enum: [
-        "Submitted",
-        "Under Review",
-        "Action Required",
-        "Approved",
-        "Rejected",
-        "Disbursed",
-      ],
-      default: "Submitted",
+      enum: ALL_STATUS_VALUES,
+      default: "Planning to Apply",
     },
 
     documents: [
@@ -42,8 +54,8 @@ const claimSchema = new mongoose.Schema(
 
         status: {
           type: String,
-          enum: ["Pending", "Uploaded", "Rejected", "Verified"],
-          default: "Pending",
+          enum: ALL_DOCUMENT_STATUS_VALUES,
+          default: "Not Prepared",
         },
 
         url: {
@@ -78,13 +90,34 @@ const claimSchema = new mongoose.Schema(
     notes: {
       type: String,
       trim: true,
+      default: "",
     },
   },
-  
+
   {
     timestamps: true,
-  },
+  }
 );
+
+claimSchema.pre("validate", function normalizeLegacyValues() {
+  if (this.status) {
+    const normalized = normalizeClaimStatus(this.status);
+    if (normalized) {
+      this.status = normalized;
+    }
+  }
+
+  if (Array.isArray(this.documents)) {
+    for (const doc of this.documents) {
+      if (doc && doc.status) {
+        const normalizedDoc = normalizeDocumentStatus(doc.status);
+        if (normalizedDoc) {
+          doc.status = normalizedDoc;
+        }
+      }
+    }
+  }
+});
 
 claimSchema.index({ user: 1, scheme: 1 }, { unique: true });
 

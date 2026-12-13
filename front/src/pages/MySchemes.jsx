@@ -12,9 +12,12 @@ import { CategoryChip } from "@/components/shared/CategoryChip";
 import { SavedSchemeCard } from "@/components/shared/SavedSchemeCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Pagination } from "@/components/shared/Pagination";
+import { StartTrackingDialog } from "@/components/claims/StartTrackingDialog";
 import { CATEGORIES } from "@/lib/schemes";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
+import { useNotifications } from "@/context/NotificationContext";
+import { useToast } from "@/context/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 const PAGE_SIZE = 6;
@@ -34,30 +37,52 @@ function MySchemes() {
   usePageTitle("My Schemes");
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { refreshNotifications } = useNotifications();
+  const toast = useToast();
 
   const [status, setStatus] = useState("loading");
   const [savedRecords, setSavedRecords] = useState([]);
+  const [claimsByScheme, setClaimsByScheme] = useState({});
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Saved");
   const [page, setPage] = useState(1);
+
+  const [trackingTarget, setTrackingTarget] = useState(null);
+  const [startingTrack, setStartingTrack] = useState(false);
 
   const fetchSavedSchemes = useCallback(async () => {
     if (!token) { setStatus("ready"); return; }
     setStatus("loading");
     try {
-      const data = await apiRequest("/saved-schemes", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const records = (data.data || []).map((item) => ({
-        id: item._id,
-        slug: item.scheme._id,
-        title: item.scheme.name,
-        category: item.scheme.category,
-        benefit: item.scheme.estimatedBenefit,
-        savedLabel: relativeSavedLabel(item.createdAt),
-        savedAt: item.createdAt,
-      }));
+      const [savedRes, claimsRes] = await Promise.all([
+        apiRequest("/saved-schemes", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        apiRequest("/claims", {
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => ({ claims: [] })),
+      ]);
+
+      const records = (savedRes.data || [])
+        .filter((item) => item.scheme)
+        .map((item) => ({
+          id: item._id,
+          slug: item.scheme._id,
+          title: item.scheme.name,
+          category: item.scheme.category,
+          benefit: item.scheme.estimatedBenefit,
+          savedLabel: relativeSavedLabel(item.createdAt),
+          savedAt: item.createdAt,
+        }));
+
+      const claimMap = {};
+      for (const c of claimsRes.claims || []) {
+        const sId = c.scheme?._id || c.scheme;
+        if (sId) claimMap[sId] = c;
+      }
+
       setSavedRecords(records);
+      setClaimsByScheme(claimMap);
       setStatus("ready");
     } catch {
       setStatus("error");
@@ -101,7 +126,43 @@ function MySchemes() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      toast.info("Removed from My Schemes");
     } catch { fetchSavedSchemes(); }
+  }
+
+  async function handleConfirmTrack() {
+    if (!trackingTarget || !token) return;
+    setStartingTrack(true);
+    try {
+      const data = await apiRequest("/claims", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ schemeId: trackingTarget.slug }),
+      });
+      setClaimsByScheme((prev) => ({
+        ...prev,
+        [trackingTarget.slug]: data.claim,
+      }));
+      setTrackingTarget(null);
+      refreshNotifications();
+      toast.success(
+        "Added to My Claims",
+        `${trackingTarget.title} is now tracked as Planning to Apply.`
+      );
+    } catch (err) {
+      if (err.status === 409 && err.data?.claimId) {
+        setClaimsByScheme((prev) => ({
+          ...prev,
+          [trackingTarget.slug]: { _id: err.data.claimId, status: "Planning to Apply" },
+        }));
+        setTrackingTarget(null);
+        toast.info("Already tracked in My Claims");
+      } else {
+        toast.error("Could not start tracking", err.message || "Please try again.");
+      }
+    } finally {
+      setStartingTrack(false);
+    }
   }
 
   const hasAnySaved = savedRecords.length > 0;
@@ -163,7 +224,12 @@ function MySchemes() {
                       <motion.div key={record.slug} layout
                         initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
-                        <SavedSchemeCard {...record} onRemove={() => handleRemove(record.slug)} />
+                        <SavedSchemeCard
+                          {...record}
+                          trackedClaim={claimsByScheme[record.slug]}
+                          onTrack={() => setTrackingTarget(record)}
+                          onRemove={() => handleRemove(record.slug)}
+                        />
                       </motion.div>
                     ))}
                   </AnimatePresence>
@@ -193,6 +259,14 @@ function MySchemes() {
           </>
         )}
       </Container>
+
+      <StartTrackingDialog
+        open={Boolean(trackingTarget)}
+        schemeName={trackingTarget?.title}
+        loading={startingTrack}
+        onClose={() => setTrackingTarget(null)}
+        onConfirm={handleConfirmTrack}
+      />
     </Section>
   );
 }

@@ -70,6 +70,44 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    emailVerificationTokenHash: {
+      type: String,
+      select: false,
+    },
+
+    emailVerificationExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    notificationPreferences: {
+      applicationUpdates: {
+        inApp: { type: Boolean, default: true },
+        email: { type: Boolean, default: true },
+      },
+      documentReminders: {
+        inApp: { type: Boolean, default: true },
+        email: { type: Boolean, default: true },
+      },
+      deadlineReminders: {
+        inApp: { type: Boolean, default: true },
+        email: { type: Boolean, default: true },
+      },
+      applicationFollowUps: {
+        inApp: { type: Boolean, default: true },
+        email: { type: Boolean, default: true },
+      },
+      generalUpdates: {
+        inApp: { type: Boolean, default: true },
+        email: { type: Boolean, default: false },
+      },
+    },
   },
   {
     timestamps: true,

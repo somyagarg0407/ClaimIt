@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, LogOut, Menu, Search } from "lucide-react";
+import { LogOut, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NavigationDrawer } from "@/components/layout/NavigationDrawer";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ClaimItLogo } from "@/components/shared/ClaimItLogo";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
@@ -67,8 +68,8 @@ function Navbar() {
           : "border-b border-transparent bg-white dark:bg-[#0A0A0A]"
       )}
     >
-      <Container className="flex h-[72px] items-center justify-between">
-        <div className="flex items-center gap-2">
+      <Container className="flex h-[72px] items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             aria-label="Open navigation menu"
@@ -80,21 +81,21 @@ function Navbar() {
 
           <Link
             to="/"
-            className="flex items-center"
+            className="flex shrink-0 items-center"
             aria-label="ClaimIt home"
           >
             <ClaimItLogo variant="wordmark" h={28} />
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               to={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
               className={cn(
-                "rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200",
+                "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-200 xl:px-3.5",
                 isActive(link.href)
                   ? "bg-brand-50 text-brand-800 dark:bg-brand-600/10 dark:text-brand-400"
                   : "text-gray-600 hover:bg-gray-50 hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"
@@ -105,7 +106,7 @@ function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
           <Link
             to="/discover"
             aria-label="Search schemes"
@@ -114,13 +115,7 @@ function Navbar() {
             <Search className="h-[18px] w-[18px]" strokeWidth={2} />
           </Link>
 
-          <Link
-            to="/notifications"
-            aria-label="Notifications"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors duration-200 hover:bg-gray-50 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.06] dark:hover:text-white"
-          >
-            <Bell className="h-[18px] w-[18px]" strokeWidth={2} />
-          </Link>
+          <NotificationBell />
 
           <ThemeToggle className="mx-1" />
 
@@ -128,7 +123,7 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
-              <span className="max-w-[120px] truncate px-2 text-sm font-medium text-gray-700 dark:text-[#B5B5B5]">
+              <span className="max-w-[100px] truncate px-1.5 text-sm font-medium text-gray-700 xl:max-w-[130px] xl:px-2 dark:text-[#B5B5B5]">
                 {user?.fullName || "User"}
               </span>
 
@@ -137,6 +132,7 @@ function Navbar() {
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
+                className="px-2.5 xl:px-4"
               >
                 <LogOut className="h-4 w-4" />
                 Logout

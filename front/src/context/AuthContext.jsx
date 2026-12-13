@@ -87,6 +87,21 @@ function AuthProvider({ children }) {
     return data;
   }
 
+  async function refreshUser() {
+    if (!token) return null;
+    try {
+      const data = await apiRequest("/users/me", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setUser(data.user);
+      return data.user;
+    } catch {
+      return null;
+    }
+  }
+
   function logout() {
     localStorage.removeItem("claimit_token");
     setToken(null);
@@ -101,6 +116,7 @@ function AuthProvider({ children }) {
     login,
     register,
     logout,
+    refreshUser,
   };
 
   return (

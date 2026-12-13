@@ -19,6 +19,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ClaimItLogo } from "@/components/shared/ClaimItLogo";
+import { useNotifications } from "@/context/NotificationContext";
 
 const PRIMARY_ITEMS = [
   { icon: Home,         label: "Home",        to: "/" },
@@ -52,6 +53,7 @@ const ACCOUNT_ITEMS = [
  */
 function NavigationDrawer({ open, onClose }) {
   const location = useLocation();
+  const { unreadCount } = useNotifications();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -158,7 +160,19 @@ function NavigationDrawer({ open, onClose }) {
             <div className="mt-4 flex flex-col gap-1 border-t border-gray-100 pt-4 dark:border-white/[0.06]">
               <SectionHeading>Account</SectionHeading>
               {ACCOUNT_ITEMS.map((item) => (
-                <DrawerItem key={item.to} {...item} active={isActive(item.to)} onClick={onClose} />
+                <DrawerItem
+                  key={item.to}
+                  {...item}
+                  badge={
+                    item.to === "/notifications" && unreadCount > 0
+                      ? unreadCount > 9
+                        ? "9+"
+                        : String(unreadCount)
+                      : undefined
+                  }
+                  active={isActive(item.to)}
+                  onClick={onClose}
+                />
               ))}
             </div>
 

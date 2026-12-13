@@ -1,4 +1,4 @@
-import { Sparkles, X, ArrowRight, FileText } from "lucide-react";
+import { Sparkles, X, ArrowRight, ClipboardList, FileText } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -30,6 +30,8 @@ function SavedSchemeCard({
   matchPercent,
   savedLabel,
   whyRecommended,
+  trackedClaim,
+  onTrack,
   onRemove,
 }) {
   const displayCategory = Array.isArray(category) ? category[0] : category;
@@ -89,12 +91,33 @@ function SavedSchemeCard({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4 dark:border-white/[0.06]">
-        <span className="text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">Saved {savedLabel}</span>
-        <Button as={Link} to={`/schemes/${slug}`} variant="secondary" size="sm">
-          View Details
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Button>
+      <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 dark:border-white/[0.06]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">Saved {savedLabel}</span>
+          {trackedClaim && (
+            <Badge variant="soft" size="sm">
+              Tracked · {trackedClaim.status}
+            </Badge>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {trackedClaim ? (
+            <Button as={Link} to={`/my-claims/${trackedClaim._id}`} size="sm" className="flex-1">
+              <ClipboardList className="h-3.5 w-3.5" />
+              View Tracker
+            </Button>
+          ) : (
+            <Button type="button" size="sm" onClick={onTrack} className="flex-1">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Start Tracking
+            </Button>
+          )}
+          <Button as={Link} to={`/schemes/${slug}`} variant="secondary" size="sm" className="flex-1">
+            View Details
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       </div>
     </Card>
   );

@@ -7,7 +7,9 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
+  ClipboardList,
   Clock,
+  ExternalLink,
   FileText,
 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -16,19 +18,27 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StartTrackingDialog } from "@/components/claims/StartTrackingDialog";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
+import { useNotifications } from "@/context/NotificationContext";
+import { useToast } from "@/context/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 function SchemeDetails() {
   const { slug: id } = useParams();   // param is named "slug" in App.jsx routes, but now holds a MongoDB _id
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { refreshNotifications } = useNotifications();
+  const toast = useToast();
 
   const [scheme, setScheme] = useState(null);
   const [status, setStatus] = useState("loading"); // "loading" | "error" | "notfound" | "ready"
   const [bookmarked, setBookmarked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [trackedClaim, setTrackedClaim] = useState(null);
+  const [trackDialogOpen, setTrackDialogOpen] = useState(false);
+  const [startingTrack, setStartingTrack] = useState(false);
 
   usePageTitle(scheme ? scheme.name : "Scheme Details");
 
@@ -47,6 +57,45 @@ function SchemeDetails() {
       });
   }, [id]);
 
+  useEffect(() => {
+    if (!token || !id) {
+      setBookmarked(false);
+      setTrackedClaim(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    Promise.allSettled([
+      apiRequest("/saved-schemes", {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      apiRequest("/claims", {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    ]).then(([savedRes, claimsRes]) => {
+      if (cancelled) return;
+
+      if (savedRes.status === "fulfilled") {
+        const isSaved = (savedRes.value.data || []).some(
+          (item) => item.scheme?._id === id || item.scheme === id
+        );
+        setBookmarked(isSaved);
+      }
+
+      if (claimsRes.status === "fulfilled") {
+        const existing = (claimsRes.value.claims || []).find(
+          (c) => c.scheme?._id === id || c.scheme === id
+        );
+        setTrackedClaim(existing || null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, token]);
+
   async function handleBookmark() {
     if (!token) { navigate("/login"); return; }
     setSaving(true);
@@ -57,6 +106,7 @@ function SchemeDetails() {
           headers: { Authorization: `Bearer ${token}` },
         });
         setBookmarked(false);
+        toast.info("Removed from My Schemes");
       } else {
         await apiRequest("/saved-schemes", {
           method: "POST",
@@ -64,11 +114,53 @@ function SchemeDetails() {
           body: JSON.stringify({ schemeId: id }),
         });
         setBookmarked(true);
+        toast.success("Saved to My Schemes", "You can start tracking it anytime from My Schemes or here.");
       }
     } catch (err) {
       if (err.status === 409) setBookmarked(true);
+      else toast.error("Could not update saved schemes", err.message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  function handleOpenTrackDialog() {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+    setTrackDialogOpen(true);
+  }
+
+  async function handleStartTracking() {
+    if (!token || !id) return;
+    setStartingTrack(true);
+    try {
+      const data = await apiRequest("/claims", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ schemeId: id }),
+      });
+      setTrackedClaim(data.claim);
+      setTrackDialogOpen(false);
+      refreshNotifications();
+      toast.success(
+        "Added to My Claims",
+        "Tracking started with status Planning to Apply."
+      );
+    } catch (err) {
+      if (err.status === 409 && err.data?.claimId) {
+        setTrackedClaim({ _id: err.data.claimId, status: "Planning to Apply" });
+        setTrackDialogOpen(false);
+        toast.info("Already tracked", "Opening your application tracker.");
+      } else {
+        toast.error(
+          "Could not start tracking",
+          err.message || "Please try again."
+        );
+      }
+    } finally {
+      setStartingTrack(false);
     }
   }
 
@@ -104,7 +196,6 @@ function SchemeDetails() {
   }
 
   const categories = Array.isArray(scheme.category) ? scheme.category : [scheme.category];
-  const primaryCategory = categories[0];
   const requiredDocs = scheme.requiredDocuments || [];
 
   return (
@@ -244,21 +335,50 @@ function SchemeDetails() {
               </div>
 
               <div className="flex flex-col gap-3 border-t border-gray-100 pt-5 dark:border-white/[0.06]">
-                {scheme.officialLinks?.applicationPortal && (
-                  <Button as="a" href={scheme.officialLinks.applicationPortal} target="_blank" rel="noopener noreferrer" className="w-full">
-                    Apply on Portal
+                {trackedClaim ? (
+                  <Button as={Link} to={`/my-claims/${trackedClaim._id}`} className="w-full">
+                    <ClipboardList className="h-4 w-4" strokeWidth={2} />
+                    View Application Tracker
                     <ArrowRight className="h-4 w-4" />
                   </Button>
+                ) : (
+                  <Button type="button" onClick={handleOpenTrackDialog} className="w-full">
+                    <ClipboardList className="h-4 w-4" strokeWidth={2} />
+                    Start Tracking Application
+                  </Button>
                 )}
-                <Button variant="secondary" className="w-full" onClick={handleBookmark} disabled={saving} aria-pressed={bookmarked}>
+
+                {scheme.officialLinks?.applicationPortal && (
+                  <Button
+                    as="a"
+                    href={scheme.officialLinks.applicationPortal}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    className="w-full"
+                  >
+                    Open Official Portal
+                    <ExternalLink className="h-4 w-4" />
+                  </Button>
+                )}
+
+                <Button variant="outline" className="w-full" onClick={handleBookmark} disabled={saving} aria-pressed={bookmarked}>
                   <Bookmark className="h-4 w-4" strokeWidth={2} fill={bookmarked ? "currentColor" : "none"} />
-                  {bookmarked ? "Saved" : "Save for later"}
+                  {bookmarked ? "Saved in My Schemes" : "Save for later"}
                 </Button>
               </div>
             </Card>
           </aside>
         </div>
       </Container>
+
+      <StartTrackingDialog
+        open={trackDialogOpen}
+        schemeName={scheme.name}
+        loading={startingTrack}
+        onClose={() => setTrackDialogOpen(false)}
+        onConfirm={handleStartTracking}
+      />
     </Section>
   );
 }
