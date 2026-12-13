@@ -8,16 +8,21 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { apiRequest } from "@/lib/api";
+import { EligibilityExplanationPanel } from "@/components/ai/EligibilityExplanationPanel";
 
 function Eligibility() {
   usePageTitle("Eligibility");
   const { token } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState(null);
   const [apiError, setApiError] = useState("");
+  const [explanations, setExplanations] = useState({});
+  const [explainingId, setExplainingId] = useState(null);
 
   useEffect(() => {
     if (!token) {
@@ -39,6 +44,38 @@ function Eligibility() {
       setApiError(err.message || "Failed to check eligibility. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleExplainScheme(schemeId) {
+    if (!token || !schemeId) return;
+    if (explanations[schemeId]) {
+      setExplanations((prev) => {
+        const copy = { ...prev };
+        delete copy[schemeId];
+        return copy;
+      });
+      return;
+    }
+
+    setExplainingId(schemeId);
+    try {
+      const res = await apiRequest("/ai/eligibility-explanation", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ schemeId, language: "English" }),
+      });
+      setExplanations((prev) => ({
+        ...prev,
+        [schemeId]: res.data,
+      }));
+    } catch (err) {
+      toast.error(
+        "Could not generate explanation",
+        err.message || "Please try again."
+      );
+    } finally {
+      setExplainingId(null);
     }
   }
 
@@ -179,15 +216,37 @@ function Eligibility() {
                       </ul>
                     )}
 
-                    <div className="flex items-center justify-between border-t border-gray-100 pt-4 mt-2 dark:border-white/[0.06]">
+                    <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 mt-2 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
                       <div className="flex flex-col">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Est. Benefit</span>
                         <span className="text-sm font-semibold text-ink dark:text-white line-clamp-1">{scheme.estimatedBenefit}</span>
                       </div>
-                      <Button as={Link} to={`/schemes/${scheme.schemeId}`} variant="secondary" size="sm" className="shrink-0">
-                        View Details <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={explainingId === scheme.schemeId}
+                          onClick={() => handleExplainScheme(scheme.schemeId)}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          {explainingId === scheme.schemeId
+                            ? "Explaining..."
+                            : explanations[scheme.schemeId]
+                            ? "Hide AI Explanation"
+                            : "Explain My Eligibility with AI"}
+                        </Button>
+                        <Button as={Link} to={`/schemes/${scheme.schemeId}`} variant="secondary" size="sm" className="shrink-0">
+                          View Details <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
                     </div>
+
+                    {explanations[scheme.schemeId] && (
+                      <EligibilityExplanationPanel
+                        explanation={explanations[scheme.schemeId]}
+                      />
+                    )}
                   </Card>
                 ))}
               </div>

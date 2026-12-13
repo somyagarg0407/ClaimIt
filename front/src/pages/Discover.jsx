@@ -10,6 +10,7 @@ import { RecommendationBanner } from "@/components/shared/RecommendationBanner";
 import { SchemeResultCard } from "@/components/shared/SchemeResultCard";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Pagination } from "@/components/shared/Pagination";
+import { AiDiscoverySection } from "@/components/ai/AiDiscoverySection";
 import { CATEGORIES } from "@/lib/schemes";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { apiRequest } from "@/lib/api";
@@ -123,6 +124,8 @@ function Discover() {
             Search and filter every government scheme, scholarship and subsidy available to you.
           </p>
         </div>
+
+        <AiDiscoverySection />
 
         <div className="flex flex-col gap-6">
           <SearchBar value={search} onChange={handleSearchChange} />

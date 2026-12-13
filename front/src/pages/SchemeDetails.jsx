@@ -11,6 +11,7 @@ import {
   Clock,
   ExternalLink,
   FileText,
+  Sparkles,
 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StartTrackingDialog } from "@/components/claims/StartTrackingDialog";
+import { EligibilityExplanationPanel } from "@/components/ai/EligibilityExplanationPanel";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
@@ -39,6 +41,8 @@ function SchemeDetails() {
   const [trackedClaim, setTrackedClaim] = useState(null);
   const [trackDialogOpen, setTrackDialogOpen] = useState(false);
   const [startingTrack, setStartingTrack] = useState(false);
+  const [aiExplanation, setAiExplanation] = useState(null);
+  const [explainingAi, setExplainingAi] = useState(false);
 
   usePageTitle(scheme ? scheme.name : "Scheme Details");
 
@@ -164,6 +168,31 @@ function SchemeDetails() {
     }
   }
 
+  async function handleExplainEligibility() {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+    if (!id) return;
+
+    setExplainingAi(true);
+    try {
+      const res = await apiRequest("/ai/eligibility-explanation", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ schemeId: id, language: "English" }),
+      });
+      setAiExplanation(res.data);
+    } catch (err) {
+      toast.error(
+        "Could not explain eligibility",
+        err.message || "Please try again."
+      );
+    } finally {
+      setExplainingAi(false);
+    }
+  }
+
   if (status === "loading") {
     return (
       <Section className="pt-16 pb-28">
@@ -284,6 +313,39 @@ function SchemeDetails() {
                 </ul>
               </section>
             )}
+
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:bg-white/[0.03]">
+                <div className="flex flex-col gap-1">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-white">
+                    <Sparkles className="h-4 w-4 text-brand-700 dark:text-brand-400" />
+                    Understand Your Eligibility
+                  </span>
+                  <span className="text-xs text-gray-500 dark:text-[#8A8A8A]">
+                    Get a personalized breakdown against your profile and see any manual verification rules.
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={explainingAi}
+                  onClick={handleExplainEligibility}
+                  className="shrink-0"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {explainingAi
+                    ? "Analyzing..."
+                    : aiExplanation
+                    ? "Refresh AI Explanation"
+                    : "Explain My Eligibility with AI"}
+                </Button>
+              </div>
+
+              {aiExplanation && (
+                <EligibilityExplanationPanel explanation={aiExplanation} />
+              )}
+            </section>
 
             {requiredDocs.length > 0 && (
               <section className="flex flex-col gap-4">
