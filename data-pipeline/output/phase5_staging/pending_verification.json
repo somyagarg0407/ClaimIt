@@ -1,0 +1,202 @@
+{
+  "generated_at": "2026-12-18T00:00:00Z",
+  "count": 13,
+  "records": [
+    {
+      "schemeId": "E02",
+      "schemeName": "AICTE-ISTE INDUCTION/REFRESHER PROGRAMME SCHEME",
+      "targetBucket": "Education & Scholarships",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_structured (#36)",
+      "originalPdfFilename": "iirps copy.pdf",
+      "unresolvedUncertainties": [
+        "applicationPortal uses http://portal.aicte-india.org/partnerportal_enu/start.swe which fails seedSchemes.js strict HTTPS check; confirm live HTTPS portal path."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://www.aicte-india.org",
+        "applicationPortal": "http://portal.aicte-india.org/partnerportal_enu/start.swe"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "E03",
+      "schemeName": "General Pre Matric Scholarship-Uttar Pradesh",
+      "targetBucket": "Education & Scholarships",
+      "phase5Status": "NEEDS_MANUAL_REVIEW",
+      "originSource": "phase3_1_structured (gpmsup.pdf)",
+      "originalPdfFilename": "gpmsup.pdf",
+      "unresolvedUncertainties": [
+        "Source PDF Page 1 contains an anomalous clause ('occupations traditionally considered untouchable') likely copy-pasted from an unclean-occupation scholarship; requires manual legal verification against UP Social Welfare guidelines."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://scholarship.up.gov.in/",
+        "applicationPortal": "https://scholarship.up.gov.in/"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "E12",
+      "schemeName": "Vishesh Shiksha Sahaayata Yojana",
+      "targetBucket": "Education & Scholarships",
+      "phase5Status": "NEEDS_MANUAL_REVIEW",
+      "originSource": "phase4_1_structured (#94)",
+      "originalPdfFilename": "vssy.pdf",
+      "unresolvedUncertainties": [
+        "Source PDF Page 1 has an internal wording contradiction: Benefits/FAQ state 'pass away after one year of registration' whereas Eligibility/FAQ state 'dead with in one year of registration'; requires manual confirmation against Chhattisgarh BOCWWB notification."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H06",
+      "schemeName": "Nikshay Poshan Yojana (NPY)",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "backend_review_dataset (Nikshay Poshan Yojana (NPY))",
+      "originalPdfFilename": null,
+      "unresolvedUncertainties": [
+        "requiredDocuments is empty []; verify exact patient bank/Aadhaar/TB notification documentation checklist on live Ni-kshay/myScheme guidelines."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://www.nikshay.in",
+        "applicationPortal": "https://www.nikshay.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H07",
+      "schemeName": "Mukhyamantri Mahila Poshan Yojana",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (mmpyu.pdf)",
+      "originalPdfFilename": "mmpyu.pdf",
+      "unresolvedUncertainties": [
+        "Confirm direct scheme guideline URL/PDF on wecduk.in (offline Anganwadi registration only)."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://wecduk.in",
+        "applicationPortal": "https://wecduk.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H08",
+      "schemeName": "Mamta Taruni Abhiyan",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (mta.pdf)",
+      "originalPdfFilename": "mta.pdf",
+      "unresolvedUncertainties": [
+        "Missing dedicated Gujarat Health/NHM portal URL (currently only on myScheme/UMANG/district PDFs); verify ₹6,000 cash component overlap with JSY/PMMVY."
+      ],
+      "currentOfficialLinks": {},
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H10",
+      "schemeName": "Free Medical Card for Media Persons",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (fmcmp.pdf)",
+      "originalPdfFilename": "fmcmp.pdf",
+      "unresolvedUncertainties": [
+        "No dedicated .py.gov.in official scheme URL found via search; offline submission to Director, DIP Puducherry."
+      ],
+      "currentOfficialLinks": {},
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H11",
+      "schemeName": "Scheme for Grant of Financial Assistance to Industrial Workers/Employee for Purchase of Spectacles",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (sgfaiweps.pdf)",
+      "originalPdfFilename": "sgfaiweps.pdf",
+      "unresolvedUncertainties": [
+        "Verify dedicated Goa Labour Welfare Board form/portal sub-URL on labour.goa.gov.in or goa.gov.in."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://goa.gov.in",
+        "applicationPortal": "https://goa.gov.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H12",
+      "schemeName": "Rehabilitation Treatment For The Disabled",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (rtfd copy.pdf)",
+      "originalPdfFilename": "rtfd copy.pdf",
+      "unresolvedUncertainties": [
+        "Verify direct scheme guideline PDF URL and confirm marriage/equipment monetary limits noted in FAQ."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://megsocialwelfare.gov.in",
+        "applicationPortal": "https://megsocialwelfare.gov.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H14",
+      "schemeName": "Chief Minister’s Free Cancer Chemotherapy Scheme",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase3_1_needs_review (cmfccs.pdf)",
+      "originalPdfFilename": "cmfccs.pdf",
+      "unresolvedUncertainties": [
+        "No official arunachalpradesh.gov.in scheme URL resolved; confirm whether APST non-government residents are eligible alongside State Govt employees."
+      ],
+      "currentOfficialLinks": {},
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H16",
+      "schemeName": "Financial Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase2_3_needs_review (grants-in-aid-to-scst-patients.pdf)",
+      "originalPdfFilename": "grants-in-aid-to-scst-patients.pdf",
+      "unresolvedUncertainties": [
+        "No dedicated Assam Directorate scheme URL found; verify whether online submission portal is live."
+      ],
+      "currentOfficialLinks": {},
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "H17",
+      "schemeName": "Janani Suraksha Yojana (JSY)",
+      "targetBucket": "Health & Healthcare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "backend_review_dataset (Janani Suraksha Yojana (JSY))",
+      "originalPdfFilename": null,
+      "unresolvedUncertainties": [
+        "requiredDocuments is empty []; extract full document checklist (MCP card, Aadhaar, BPL/SC/ST cert, bank details) and verify launch date on live NHM/myScheme page."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://nhm.gov.in",
+        "applicationPortal": "https://nhm.gov.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    },
+    {
+      "schemeId": "A09",
+      "schemeName": "Krishi Unnati Yojana - MOVCDNER",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originSource": "phase4_1_needs_review (kuy-movcdner(1).pdf)",
+      "originalPdfFilename": "kuy-movcdner(1).pdf",
+      "unresolvedUncertainties": [
+        "Confirm current FY 2026–27 active funding guidelines beyond 12th Plan text on movcd.dac.gov.in / State Lead Agencies."
+      ],
+      "currentOfficialLinks": {
+        "officialWebsite": "https://nconf.gov.in",
+        "applicationPortal": "https://www.jaivikkheti.in"
+      },
+      "recommendedAction": "Complete live official .gov.in/.nic.in verification or resolve source contradiction before marking verified/importing."
+    }
+  ]
+}

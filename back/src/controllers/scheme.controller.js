@@ -1,8 +1,103 @@
+const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
 const Scheme = require("../models/Scheme.model");
+const User = require("../models/User.model");
 const { computeSchemeQualitySummary } = require("../services/schemeQuality.service");
 const {
   _internal: { EDUCATION_HIERARCHY, educationRank, normalizeOccupation, OCCUPATION_ALIASES },
 } = require("../services/eligibility.service");
+
+const ALLOWED_APPLICATION_STATUSES = new Set(["Active", "Upcoming", "Closed"]);
+
+function parseCsvEnvSet(raw, lowercase = false) {
+  return new Set(
+    String(raw || "")
+      .split(",")
+      .map((s) => (lowercase ? s.trim().toLowerCase() : s.trim()))
+      .filter(Boolean)
+  );
+}
+
+function timingSafeMatches(provided, expected) {
+  if (!provided || !expected) return false;
+  const a = Buffer.from(String(provided), "utf8");
+  const b = Buffer.from(String(expected), "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * Authorizes access to closed/archived schemes only when explicitly requested
+ * by an authenticated admin (JWT admin claim, ADMIN_EMAILS/ADMIN_USER_IDS allowlist,
+ * or configured x-admin-api-key).
+ */
+async function authorizeAdminIncludeClosed(req) {
+  const adminKeyHeader = req.headers["x-admin-api-key"];
+  const configuredAdminKey = process.env.ADMIN_API_KEY;
+  if (adminKeyHeader) {
+    if (configuredAdminKey && timingSafeMatches(adminKeyHeader, configuredAdminKey)) {
+      return { authorized: true };
+    }
+    return {
+      authorized: false,
+      status: 403,
+      message: "Admin authorization required to access closed or archived schemes.",
+    };
+  }
+
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Admin authorization required to access closed or archived schemes.",
+    };
+  }
+
+  const token = authHeader.split(" ")[1];
+  if (!token) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Admin authorization required to access closed or archived schemes.",
+    };
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Invalid or expired token.",
+    };
+  }
+
+  if (decoded.role === "admin" || decoded.isAdmin === true) {
+    return { authorized: true };
+  }
+
+  const userId = String(decoded._id || decoded.id || "");
+  const adminUserIds = parseCsvEnvSet(process.env.ADMIN_USER_IDS, false);
+  if (userId && adminUserIds.has(userId)) {
+    return { authorized: true };
+  }
+
+  const adminEmails = parseCsvEnvSet(process.env.ADMIN_EMAILS, true);
+  if (userId && adminEmails.size > 0) {
+    const user = await User.findById(userId).select("email").lean();
+    if (user?.email && adminEmails.has(String(user.email).trim().toLowerCase())) {
+      return { authorized: true };
+    }
+  }
+
+  return {
+    authorized: false,
+    status: 403,
+    message: "Admin authorization required to access closed or archived schemes.",
+  };
+}
 
 const getAllSchemes = async (req, res) => {
   try {
@@ -18,6 +113,8 @@ const getAllSchemes = async (req, res) => {
       featured,
       age,
       benefitType,
+      includeClosed,
+      status,
       page = 1,
       limit = 10,
       sort = "newest",
@@ -31,7 +128,27 @@ const getAllSchemes = async (req, res) => {
 
     const skip = (pageNumber - 1) * limitNumber;
 
+    const wantsClosedAccess =
+      String(includeClosed || "").toLowerCase() === "true" ||
+      includeClosed === "1" ||
+      (status !== undefined && status !== "Active");
+
     const query = {};
+    if (wantsClosedAccess) {
+      const authCheck = await authorizeAdminIncludeClosed(req);
+      if (!authCheck.authorized) {
+        return res.status(authCheck.status).json({
+          success: false,
+          message: authCheck.message,
+        });
+      }
+      if (status && ALLOWED_APPLICATION_STATUSES.has(status)) {
+        query["application.status"] = status;
+      }
+    } else {
+      query["application.status"] = "Active";
+    }
+
     let sortQuery = {};
 
 

@@ -15,8 +15,8 @@ function SearchBar({
   return (
     <div
       className={cn(
-        "flex h-14 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-5 shadow-soft transition-colors duration-200 focus-within:border-brand-400 focus-within:shadow-card",
-        "dark:border-white/[0.08] dark:bg-[#111111] dark:shadow-soft-dark dark:focus-within:border-brand-500",
+        "liquid-glass-input flex h-14 items-center gap-3 rounded-full px-5 transition-all duration-200 focus-within:border-brand-400 focus-within:shadow-card",
+        "dark:focus-within:border-brand-500/70 dark:focus-within:shadow-card-dark",
         className
       )}
     >

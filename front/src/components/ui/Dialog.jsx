@@ -54,7 +54,7 @@ function Dialog({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "relative z-10 w-full rounded-2xl border border-gray-100 bg-white p-6 shadow-lift dark:border-white/[0.08] dark:bg-[#111111] dark:shadow-lift-dark",
+              "liquid-glass-surface relative z-10 w-full rounded-3xl p-6",
               maxWidthClass
             )}
           >

@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-17T09:46:11+00:00",
+  "pipeline_stage": "phase2_scheme_extraction",
+  "selection_strategy": "stratified_even",
+  "configured_batch_size": 30,
+  "llm_used": false,
+  "summary": {
+    "documents_selected": 30,
+    "documents_processed": 30,
+    "schemes_identified": 30,
+    "records_successfully_structured": 12,
+    "records_requiring_review": 18,
+    "failed_records": 0,
+    "duplicate_candidates_detected": 0,
+    "extraction_duration_seconds": 0.386
+  },
+  "field_completeness": {
+    "total_evaluated": 30,
+    "with_scheme_name": 30,
+    "with_benefits": 30,
+    "with_eligibility_info": 30,
+    "with_required_documents": 30,
+    "with_department": 30,
+    "with_official_urls": 14
+  },
+  "needs_review_blocker_breakdown": {
+    "INVALID_OR_MISSING_URL": 16,
+    "INVALID_CATEGORY": 2
+  },
+  "duplicate_candidates": [],
+  "outputs": {
+    "cleaned_text_dir": "output/phase2_3/cleaned_text",
+    "sample_schemes": "output/phase2_3/sample_schemes.json",
+    "needs_review": "output/phase2_3/needs_review.json",
+    "failed_records": "output/phase2_3/failed_records.json",
+    "extraction_report": "output/phase2_3/extraction_report.json"
+  }
+}

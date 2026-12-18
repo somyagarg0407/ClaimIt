@@ -2,17 +2,29 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 /**
- * A single row inside the navigation drawer. Handles three states: normal,
- * active (current route), and disabled (future feature, e.g. Logout) —
- * generic enough to reuse if the drawer's item set grows.
+ * A single row inside the Liquid Glass side navigation drawer.
+ * Active state renders inside an elevated glass pill matching the navbar.
  */
 function DrawerItem({ icon: Icon, label, to, active = false, disabled = false, badge, onClick }) {
   const content = (
     <>
-      <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
-      {label}
+      <Icon
+        className={cn(
+          "h-[18px] w-[18px] shrink-0 transition-colors",
+          active && "text-brand-700 dark:text-brand-300"
+        )}
+        strokeWidth={2}
+      />
+      <span className="truncate">{label}</span>
       {badge && (
-        <span className="ml-auto rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:bg-white/[0.06] dark:text-[#8A8A8A]">
+        <span
+          className={cn(
+            "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+            active
+              ? "bg-brand-600/15 text-brand-800 dark:bg-brand-400/20 dark:text-brand-200"
+              : "bg-gray-900/[0.05] text-gray-500 dark:bg-white/[0.08] dark:text-[#A0A0A0]"
+          )}
+        >
           {badge}
         </span>
       )}
@@ -23,10 +35,25 @@ function DrawerItem({ icon: Icon, label, to, active = false, disabled = false, b
     return (
       <span
         aria-disabled="true"
-        className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-300 dark:text-white/20"
+        className="flex cursor-not-allowed items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-gray-300 dark:text-white/20"
       >
         {content}
       </span>
+    );
+  }
+
+  const itemClass = cn(
+    "flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-medium transition-all duration-200",
+    active
+      ? "liquid-glass-pill-active text-brand-800 dark:text-white"
+      : "border border-transparent text-gray-600 hover:bg-black/[0.04] hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"
+  );
+
+  if (!to) {
+    return (
+      <button type="button" onClick={onClick} className={itemClass}>
+        {content}
+      </button>
     );
   }
 
@@ -35,12 +62,7 @@ function DrawerItem({ icon: Icon, label, to, active = false, disabled = false, b
       to={to}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200",
-        active
-          ? "bg-brand-50 text-brand-800 dark:bg-brand-600/10 dark:text-brand-400"
-          : "text-gray-600 hover:bg-gray-50 hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"
-      )}
+      className={itemClass}
     >
       {content}
     </Link>

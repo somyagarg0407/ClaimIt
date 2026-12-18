@@ -108,7 +108,7 @@ function Eligibility() {
             Your Eligible Schemes
           </h1>
           <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-            We check your saved profile against every scheme's official criteria to find what you qualify for.
+            We check your saved profile against every scheme&apos;s official criteria to find what you qualify for.
           </p>
         </div>
 
@@ -173,7 +173,7 @@ function Eligibility() {
               <Card className="flex flex-col gap-4 p-6 bg-brand-50/50 dark:bg-brand-900/10 border-brand-100 dark:border-brand-800/30">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-brand-600" />
+                    <CheckCircle2 className="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     <h2 className="font-display text-lg font-semibold text-brand-900 dark:text-brand-300">
                       {result.data?.length || 0} Eligible Scheme{result.data?.length !== 1 ? "s" : ""}
                     </h2>
@@ -217,9 +217,14 @@ function Eligibility() {
                     )}
 
                     <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 mt-2 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Est. Benefit</span>
-                        <span className="text-sm font-semibold text-ink dark:text-white line-clamp-1">{scheme.estimatedBenefit}</span>
+                      <div className="flex min-w-0 flex-col">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Benefit</span>
+                        <span
+                          title={scheme.estimatedBenefit}
+                          className="line-clamp-2 break-words text-sm font-semibold text-ink dark:text-white"
+                        >
+                          {scheme.estimatedBenefit}
+                        </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Button

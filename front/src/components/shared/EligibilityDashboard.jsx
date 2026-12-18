@@ -13,9 +13,9 @@ function EligibilityDashboard() {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-      className="relative w-full max-w-[480px] overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-lift dark:border-white/[0.06] dark:bg-[#0A0A0A] dark:shadow-lift-dark"
+      className="liquid-glass-surface relative w-full max-w-[480px] overflow-hidden rounded-3xl"
     >
-      <div className="flex items-center gap-3 border-b border-gray-100 bg-gray-50/70 px-5 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+      <div className="flex items-center gap-3 border-b border-gray-900/[0.06] bg-black/[0.02] px-5 py-3.5 dark:border-white/[0.08] dark:bg-white/[0.03]">
         <div className="flex gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-gray-200 dark:bg-white/10" />
           <span className="h-2.5 w-2.5 rounded-full bg-gray-200 dark:bg-white/10" />

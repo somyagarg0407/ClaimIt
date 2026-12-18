@@ -9,11 +9,6 @@ const ThemeContext = createContext(null);
  *   1. Read from localStorage ("claimit-theme") on mount.
  *   2. If no saved preference, fall back to prefers-color-scheme.
  *   3. Persist every change back to localStorage.
- *
- * Application strategy:
- *   The "dark" class is added/removed on <html> so Tailwind's
- *   `darkMode: ["class"]` picks it up globally without any
- *   prop-drilling.
  */
 function getInitialTheme() {
   try {
@@ -30,7 +25,6 @@ function getInitialTheme() {
 function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  // Keep the <html> class in sync and persist to localStorage.
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "dark") {
@@ -38,6 +32,7 @@ function ThemeProvider({ children }) {
     } else {
       root.classList.remove("dark");
     }
+    root.style.colorScheme = theme;
     try {
       localStorage.setItem("claimit-theme", theme);
     } catch {
@@ -56,14 +51,11 @@ function ThemeProvider({ children }) {
   );
 }
 
-/**
- * Convenience hook — throws if used outside ThemeProvider so mistakes
- * are caught early in development.
- */
 function useTheme() {
   const ctx = useContext(ThemeContext);
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export { ThemeProvider, useTheme };

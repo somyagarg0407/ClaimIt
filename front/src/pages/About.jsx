@@ -2,9 +2,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Mail,
-  Github,
-  Linkedin,
-  Twitter,
   ExternalLink,
   Sparkles,
   Code2,
@@ -172,17 +169,17 @@ function About() {
               custom={0.1}
             >
               <Card className="overflow-hidden p-0">
-                <div className="flex flex-col sm:flex-row">
+                <div className="flex flex-col sm:flex-row sm:items-stretch">
                   {/* Photo */}
-                  <div className="relative h-72 w-full shrink-0 sm:h-auto sm:w-64">
+                  <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden bg-gray-100 sm:aspect-auto sm:w-72 md:w-80 dark:bg-[#111111]">
                     <img
-                      src="/founder.jpg"
-                      alt="Somya Garg — Founder &amp; Developer of ClaimIt"
-                      className="h-full w-full object-cover object-center"
+                      src="/founder.jpg?v=2"
+                      alt="Somya Garg — Founder & Developer of ClaimIt"
+                      className="h-full w-full object-cover object-[42%_22%]"
                       draggable={false}
                     />
                     {/* gradient overlay at bottom of photo on mobile */}
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white sm:hidden dark:from-[#0A0A0A]" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white sm:hidden dark:from-[#0A0A0A]" />
                   </div>
 
                   {/* Bio */}
@@ -200,7 +197,7 @@ function About() {
 
                     <p className="text-[0.9375rem] leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
                       I built ClaimIt because I believed every citizen deserves to know
-                      exactly which government benefits they're entitled to — without
+                      exactly which government benefits they&apos;re entitled to — without
                       needing a middleman or wading through bureaucratic jargon. This
                       platform is my attempt to use AI to close that gap, one verified
                       scheme at a time.
@@ -244,7 +241,7 @@ function About() {
             </h2>
             <p className="max-w-lg text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
               ClaimIt is actively evolving. If you have feedback, partnership ideas,
-              or just want to say hi — I'd love to hear from you.
+              or just want to say hi — I&apos;d love to hear from you.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Button as={Link} to="/contact" size="lg">

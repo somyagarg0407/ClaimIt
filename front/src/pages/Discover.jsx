@@ -156,17 +156,14 @@ function Discover() {
           <div className="flex flex-col gap-8">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {schemes.map((scheme) => (
-                <SchemeResultCard key={scheme._id} schemeId={scheme._id}
-                  title={scheme.name} category={scheme.category}
+                <SchemeResultCard
+                  key={scheme._id}
+                  schemeId={scheme._id}
+                  title={scheme.name}
+                  category={scheme.category}
                   description={scheme.description?.shortDescription}
                   benefit={scheme.estimatedBenefit}
-                  processingTime={scheme.application?.processingTime}
-                  documentsCount={
-                    Array.isArray(scheme.requiredDocuments)
-                      ? scheme.requiredDocuments.length
-                      : undefined
-                  }
-                  applicationStatus={scheme.application?.status} />
+                />
               ))}
             </div>
             <Pagination page={pagination.currentPage} totalPages={pagination.totalPages}

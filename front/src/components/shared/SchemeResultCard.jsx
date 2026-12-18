@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bookmark, ArrowRight, Clock, FileText } from "lucide-react";
+import { Bookmark, ArrowRight, FileText } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -9,26 +9,18 @@ import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 
 /**
- * The Discover results card. This is intentionally a separate component
- * from shared/SchemeCard (the lighter teaser card used in the landing
- * page's "Popular Schemes" grid) — Discover needs more data per card
- * (processing time, document count, bookmarking) and overloading the
- * landing-page card with those props would compromise its simplicity there.
- * Both share the same visual language (Card primitive, brand-50 icon tile,
- * tabular-mono numerics, hover lift).
+ * Standardized scheme card used on Discover, search results, and Related Schemes.
+ * Prioritizes the estimated benefit in a clean, clamped single-focus benefit
+ * block without processing duration or secondary clutter.
  */
 function SchemeResultCard({
-  schemeId,   // MongoDB _id for API calls
-  slug,       // kept for backwards-compat / static data paths
+  schemeId,
+  slug,
   icon: Icon = FileText,
   title,
   category,
   description,
   benefit,
-  matchPercent,       // optional — not returned by backend listing
-  processingTime,
-  documentsCount,     // optional
-  applicationStatus,  // optional
   initialSaved = false,
 }) {
   const { token } = useAuth();
@@ -36,7 +28,6 @@ function SchemeResultCard({
   const [bookmarked, setBookmarked] = useState(initialSaved);
   const [saving, setSaving] = useState(false);
 
-  // Prefer the MongoDB _id for both the detail link and the API.
   const id = schemeId || slug;
   const detailPath = `/schemes/${id}`;
 
@@ -63,80 +54,35 @@ function SchemeResultCard({
         setBookmarked(true);
       }
     } catch (err) {
-      // 409 = already saved — treat as already-saved rather than erroring.
       if (err.status === 409) {
         setBookmarked(true);
       }
-      // Other errors: silently restore previous state (no toast system yet).
     } finally {
       setSaving(false);
     }
   }
 
   const displayCategory = Array.isArray(category) ? category[0] : category;
-
-  const stats = [];
-  if (matchPercent !== undefined) {
-    stats.push({
-      key: "match",
-      label: "Match",
-      value: `${matchPercent}%`,
-      highlight: true,
-      mono: true,
-    });
-  }
-  stats.push({
-    key: "benefit",
-    label: "Benefit",
-    value: benefit || "See details",
-  });
-  if (processingTime) {
-    stats.push({
-      key: "processing",
-      label: "Processing",
-      value: processingTime,
-      icon: Clock,
-      mono: true,
-    });
-  }
-  if (documentsCount !== undefined) {
-    stats.push({
-      key: "documents",
-      label: "Documents",
-      value: `${documentsCount} docs`,
-      icon: FileText,
-      mono: true,
-    });
-  }
-  if (stats.length < 3 && applicationStatus) {
-    stats.push({
-      key: "status",
-      label: "Status",
-      value: applicationStatus,
-    });
-  }
-
-  const gridColsClass =
-    stats.length === 1
-      ? "grid-cols-1"
-      : stats.length === 2
-      ? "grid-cols-2"
-      : stats.length === 3
-      ? "grid-cols-3"
-      : "grid-cols-2 sm:grid-cols-4";
+  const benefitText = benefit ? String(benefit).trim() : "See scheme details";
 
   return (
     <Card hover className="flex h-full flex-col gap-4 p-6">
+      {/* Header: Icon, Category, Title, Bookmark */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400">
             <Icon className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5 pt-0.5">
-            <Badge variant="outline" size="sm" className="w-fit">
-              {displayCategory}
-            </Badge>
-            <h3 className="font-display line-clamp-2 text-base font-semibold leading-snug text-ink dark:text-white">
+            {displayCategory && (
+              <Badge variant="outline" size="sm" className="w-fit max-w-full truncate">
+                {displayCategory}
+              </Badge>
+            )}
+            <h3
+              title={title}
+              className="font-display line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-ink dark:text-white"
+            >
               {title}
             </h3>
           </div>
@@ -159,29 +105,23 @@ function SchemeResultCard({
         </button>
       </div>
 
-      {description && (
-        <p className="line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-          {description}
-        </p>
-      )}
+      {/* Short description */}
+      <p className="line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
+        {description || "Verified government scheme with official eligibility and application guidance."}
+      </p>
 
+      {/* Benefit block + CTA anchored to bottom */}
       <div className="mt-auto flex flex-col gap-4 pt-1">
-        <div
-          className={cn(
-            "grid items-stretch divide-x divide-gray-200/70 rounded-xl bg-gray-50/70 py-3.5 px-2 dark:divide-white/[0.06] dark:bg-white/[0.04]",
-            gridColsClass
-          )}
-        >
-          {stats.map((item) => (
-            <Stat
-              key={item.key}
-              label={item.label}
-              value={item.value}
-              icon={item.icon}
-              highlight={item.highlight}
-              mono={item.mono}
-            />
-          ))}
+        <div className="flex min-h-[4.75rem] min-w-0 flex-col justify-center gap-1 rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.04]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-[#8A8A8A]">
+            Benefit
+          </span>
+          <p
+            title={benefitText}
+            className="line-clamp-2 break-words text-sm font-semibold leading-snug text-ink dark:text-white"
+          >
+            {benefitText}
+          </p>
         </div>
 
         <Button as={Link} to={detailPath} variant="secondary" className="w-full">
@@ -193,26 +133,4 @@ function SchemeResultCard({
   );
 }
 
-function Stat({ label, value, icon: Icon, highlight = false, mono = false }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center justify-between gap-1.5 px-2.5 text-center">
-      <span
-        title={typeof value === "string" ? value : undefined}
-        className={cn(
-          "line-clamp-2 w-full break-words text-xs font-semibold leading-snug sm:text-sm",
-          mono && "tabular-mono",
-          highlight ? "text-brand-700 dark:text-brand-400" : "text-ink dark:text-white"
-        )}
-      >
-        {value}
-      </span>
-      <span className="flex shrink-0 items-center justify-center gap-1 text-[11px] font-medium text-gray-400 dark:text-[#8A8A8A]">
-        {Icon && <Icon className="h-3 w-3 shrink-0" strokeWidth={2} />}
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export { SchemeResultCard };
-

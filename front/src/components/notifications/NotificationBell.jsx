@@ -93,11 +93,14 @@ function NotificationBell() {
         }
         aria-expanded={open}
         aria-haspopup="menu"
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors duration-200 hover:bg-gray-50 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.06] dark:hover:text-white"
+        className={cn(
+          "relative flex h-9 w-9 items-center justify-center rounded-full text-gray-600 transition-colors duration-200 hover:bg-black/[0.04] hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.08] dark:hover:text-white",
+          open && "liquid-glass-pill-active text-brand-700 dark:text-white"
+        )}
       >
-        <Bell className="h-[18px] w-[18px]" strokeWidth={2} />
+        <Bell className="h-[17px] w-[17px]" strokeWidth={2} />
         {isAuthenticated && unreadCount > 0 && (
-          <span className="tabular-mono absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-800 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:bg-brand-500 dark:ring-[#0A0A0A]">
+          <span className="tabular-mono absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-800 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:bg-brand-500 dark:ring-[#121316]">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -107,9 +110,9 @@ function NotificationBell() {
         <div
           role="menu"
           aria-label="Recent notifications"
-          className="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-lift sm:w-96 dark:border-white/[0.08] dark:bg-[#111111] dark:shadow-lift-dark"
+          className="liquid-glass-surface absolute right-0 mt-3 w-80 overflow-hidden rounded-3xl sm:w-96"
         >
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/[0.06]">
+          <div className="flex items-center justify-between border-b border-gray-900/[0.06] px-4 py-3 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-ink dark:text-white">
                 Notifications
@@ -202,7 +205,7 @@ function NotificationBell() {
             )}
           </div>
 
-          <div className="border-t border-gray-100 bg-gray-50/60 px-4 py-2.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
+          <div className="border-t border-gray-900/[0.06] bg-black/[0.02] px-4 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.03]">
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}

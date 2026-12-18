@@ -442,11 +442,14 @@ function ChatMessageCard({ message, onFollowUpClick }) {
                     </p>
                   )}
 
-                  <div className="rounded-lg bg-white px-3 py-2 dark:bg-[#111111]">
+                  <div className="min-w-0 rounded-lg bg-white px-3 py-2 dark:bg-[#111111]">
                     <span className="block text-[10px] font-medium uppercase tracking-wide text-gray-400">
-                      Estimated Benefit
+                      Benefit
                     </span>
-                    <span className="text-xs font-semibold text-ink dark:text-white">
+                    <span
+                      title={s.estimatedBenefit}
+                      className="mt-0.5 line-clamp-2 break-words text-xs font-semibold text-ink dark:text-white"
+                    >
                       {s.estimatedBenefit}
                     </span>
                   </div>

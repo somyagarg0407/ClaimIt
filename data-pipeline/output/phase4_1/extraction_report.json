@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-17T11:39:35+00:00",
+  "pipeline_stage": "phase2_scheme_extraction",
+  "selection_strategy": "stratified_even",
+  "configured_batch_size": 300,
+  "excluded_sources": [
+    "E:/ClaimIt AG/data-pipeline/output/phase2_3",
+    "E:/ClaimIt AG/data-pipeline/output/phase3_1"
+  ],
+  "excluded_unique_keys_loaded": 260,
+  "llm_used": false,
+  "summary": {
+    "documents_selected": 300,
+    "documents_processed": 300,
+    "unique_pdfs": 300,
+    "schemes_identified": 300,
+    "records_successfully_structured": 98,
+    "records_requiring_review": 202,
+    "failed_records": 0,
+    "duplicate_candidates_detected": 0,
+    "extraction_duration_seconds": 5.855
+  },
+  "field_completeness": {
+    "total_evaluated": 300,
+    "with_scheme_name": 300,
+    "with_benefits": 299,
+    "with_eligibility_info": 300,
+    "with_required_documents": 297,
+    "missing_required_documents": 3,
+    "with_department": 300,
+    "with_official_urls": 134,
+    "missing_official_urls": 166,
+    "with_application_mode": 299
+  },
+  "validation_metrics": {
+    "invalid_or_missing_url": 195,
+    "invalid_categories": 36,
+    "missing_required_documents": 2,
+    "records_requiring_manual_verification": 208
+  },
+  "eligibility_statistics": {
+    "with_age_limits": 59,
+    "with_income_limits": 45,
+    "with_gender_restriction": 31,
+    "with_state_restriction": 225,
+    "with_excluded_states": 0,
+    "with_occupations": 114,
+    "with_caste_categories": 37,
+    "with_education": 36,
+    "with_bpl_required": 17,
+    "with_disability_criteria": 28,
+    "with_mandatory_disability_criteria": 21,
+    "with_minority_criteria": 4,
+    "with_land_ownership": 9,
+    "with_exclusions": 80,
+    "with_or_branches": 5,
+    "with_additional_conditions": 300,
+    "with_unverified_conditions": 10
+  },
+  "application_mode_statistics": {
+    "Online": 127,
+    "Offline": 142,
+    "Both": 30,
+    "Unspecified": 1
+  },
+  "needs_review_blocker_breakdown": {
+    "INVALID_OR_MISSING_URL": 195,
+    "INVALID_CATEGORY": 36,
+    "MISSING_REQUIRED_DOCUMENTS": 2,
+    "MISSING_BENEFIT": 1
+  },
+  "duplicate_candidates": [],
+  "outputs": {
+    "batch_manifest": "output/phase4_1/batch_manifest.json",
+    "cleaned_text_dir": "output/phase4_1/cleaned_text",
+    "sample_schemes": "output/phase4_1/sample_schemes.json",
+    "needs_review": "output/phase4_1/needs_review.json",
+    "failed_records": "output/phase4_1/failed_records.json",
+    "extraction_report": "output/phase4_1/extraction_report.json"
+  }
+}

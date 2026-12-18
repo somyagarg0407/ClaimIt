@@ -1,0 +1,120 @@
+{
+  "generated_at": "2026-12-18T00:00:00Z",
+  "count": 19,
+  "records": [
+    {
+      "schemeName": "Pradhan Mantri Awas Yojana (PMAY)",
+      "source": "mongodb_existing (_id=6a7b750a757f92323424276e)",
+      "reason": "DUPLICATE / SUPERSEDED",
+      "evidence": "Superseded by DB #16 (PMAY-U 2.0, verified), whose auditNotes confirm PMAY-U 1.0 completion ended Sept 2026."
+    },
+    {
+      "schemeName": "Pradhan Mantri Awas Yojana - Urban",
+      "source": "phase4_1_structured (#66, pmay-u copy.pdf)",
+      "reason": "DUPLICATE / SUPERSEDED",
+      "evidence": "Duplicates DB #4 (PMAY) and superseded by DB #16 (PMAY-U 2.0)."
+    },
+    {
+      "schemeName": "National Scholarship Scheme",
+      "source": "mongodb_existing (_id=6a7b750a757f923234242778)",
+      "reason": "SYNTHETIC_PLACEHOLDER / EXPIRED",
+      "evidence": "Generic umbrella placeholder name (not a real single scheme), endDate 2026-11-30 expired, synthetic age 5–35 & ₹8L cap, unverified."
+    },
+    {
+      "schemeName": "PM Ujjwala Yojana",
+      "source": "mongodb_existing (_id=6a7b750a757f923234242782)",
+      "reason": "EXPIRED_WINDOW / INACCURATE_BASELINE",
+      "evidence": "endDate 2026-08-31 expired while marked Active; synthetic maxAnnualIncome: 200000; weak Healthcare category; remediate separately in DB."
+    },
+    {
+      "schemeName": "Skill India Mission",
+      "source": "mongodb_existing (_id=6a7b750a757f923234242791)",
+      "reason": "UMBRELLA_MISSION / BACKUP",
+      "evidence": "Umbrella mission marked Upcoming with passed startDate 2026-09-01; moved to Education backups in favor of specific schemes."
+    },
+    {
+      "schemeName": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)",
+      "source": "backend_review_dataset (#12)",
+      "reason": "DUPLICATE",
+      "evidence": "Duplicates DB #10 (Ayushman Bharat (PM-JAY))."
+    },
+    {
+      "schemeName": "Sukanya Samriddhi Yojana (SSY)",
+      "source": "backend_review_dataset (#11)",
+      "reason": "DUPLICATE",
+      "evidence": "Duplicates DB #8 (Sukanya Samriddhi Yojana)."
+    },
+    {
+      "schemeName": "Atal Pension Yojana (APY)",
+      "source": "backend_review_dataset (#19)",
+      "reason": "DUPLICATE",
+      "evidence": "Duplicates DB #9 (Atal Pension Yojana)."
+    },
+    {
+      "schemeName": "Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop",
+      "source": "phase2_3_needs_review (pmksypdmc copy.pdf)",
+      "reason": "DUPLICATE",
+      "evidence": "Duplicates DB #12 (PMKSY-PDMC)."
+    },
+    {
+      "schemeName": "PM-YASASVI: Post-Matric Scholarship for OBC, EBC and DNT Students",
+      "source": "phase4_1_structured (#65, pm-yasasvipmsobcebcdnts copy.pdf)",
+      "reason": "DUPLICATE_IN_REVIEW_DATASET",
+      "evidence": "Same scheme as schemes.review.json #7 (postmsobcandebc); excluded to prevent double-import."
+    },
+    {
+      "schemeName": "AASRA Scheme",
+      "source": "phase4_1_structured (#2, aasra copy.pdf)",
+      "reason": "CLOSED_IN_SOURCE_PDF",
+      "evidence": "PDF Page 1 footer explicitly states 'This scheme is closed'."
+    },
+    {
+      "schemeName": "Mukhyamantri Aawasiye Bhu-Adhikaar Yojana",
+      "source": "phase3_1_structured (#17, mabay.pdf)",
+      "reason": "CLOSED_IN_SOURCE_PDF",
+      "evidence": "PDF Page 1 explicitly states 'This scheme is closed'."
+    },
+    {
+      "schemeName": "National Agriculture Insurance Scheme (NAIS)",
+      "source": "backend_review_dataset (#8)",
+      "reason": "DISCONTINUED_LEGACY",
+      "evidence": "Replaced by PMFBY per schemes.review.json auditNotes."
+    },
+    {
+      "schemeName": "Agriculture And Processed Foods Export Promotion Scheme Of APEDA (2021-22 To 2025-26)",
+      "source": "phase3_1_structured (#10, financial-assistance-scheme copy.pdf)",
+      "reason": "CONCLUDED / SUPERSEDED",
+      "evidence": "search_web on apeda.gov.in confirmed 15th FC cycle (2021-22 to 2025-26) concluded and transitioned to Bharat Krishi Niryat Yojana (2026-27 to 2030-31). Replaced by AC&ABC (A14)."
+    },
+    {
+      "schemeName": "Godhan Nyay Yojana",
+      "source": "phase4_1_structured (#29, gny.pdf)",
+      "reason": "PHASED_DOWN / RESTRUCTURED",
+      "evidence": "search_web confirmed active statewide ₹2/kg dung procurement was phased down/restructured toward Gaudham Yojana. Replaced by MOVCDNER (A09)."
+    },
+    {
+      "schemeName": "Tripura Health Assurance Scheme for Poor (THASP)",
+      "source": "phase2_3_needs_review (thasp.pdf)",
+      "reason": "SUPERSEDED",
+      "evidence": "search_web confirmed superseded in Tripura by Chief Minister's Jan Arogya Yojana (CM-JAY) & AB-PMJAY. Replaced by Janani Suraksha Yojana (H17)."
+    },
+    {
+      "schemeName": "Scheme For Waiver Of Loans To Handloom And Powerloom Sector",
+      "source": "phase4_1_structured (#90, swlhps.pdf)",
+      "reason": "CLOSED_ONE_TIME_WAIVER",
+      "evidence": "search_web confirmed one-time debt waiver for loans as of March 31, 2014 is closed. Replaced by SERB-Technology Translation Award (M03)."
+    },
+    {
+      "schemeName": "YSR Nethanna Nestham",
+      "source": "phase4_1_structured (#98, ysrnn.pdf)",
+      "reason": "SUPERSEDED / REBRANDED",
+      "evidence": "search_web confirmed rebranded and replaced in July/August 2026 by Nethanna Sevalo (₹25,000/yr). Replaced by SCLCSS for SC/ST (M04)."
+    },
+    {
+      "schemeName": "Mukhyamantri Amrutum / Bal Sakha / Sneha Sparsha",
+      "source": "phase4_1_needs_review (ma.pdf, bsy.pdf, ss-a.pdf)",
+      "reason": "INTERNAL_PDF_CONFLICT",
+      "evidence": "ma.pdf merged with PM-JAY + BPL conflict; bsy.pdf conflates Bal Sakhi child protection with neonatal care; ss-a.pdf has ₹2.5L vs ₹5L internal income conflict."
+    }
+  ]
+}

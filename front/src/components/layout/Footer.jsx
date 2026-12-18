@@ -10,7 +10,7 @@ const FOOTER_LINKS = {
     { label: "Ask ClaimIt AI", href: "/ask-claimit" },
     { label: "My Schemes", href: "/my-schemes" },
     { label: "My Claims", href: "/my-claims" },
-    { label: "How It Works", href: "/#how-it-works" },
+    { label: "How It Works", href: "/how-it-works" },
   ],
   Company: [
     { label: "About", href: "/about" },
@@ -26,14 +26,14 @@ const FOOTER_LINKS = {
 
 function Footer() {
   return (
-    <footer className="border-t border-gray-100 bg-white dark:border-white/[0.06] dark:bg-[#0A0A0A]">
+    <footer className="border-t border-ivory-border bg-white dark:border-white/[0.06] dark:bg-[#0A0A0A]">
       <Container className="py-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-4">
             <ClaimItLogo variant="wordmark" h={28} />
             <p className="max-w-xs text-sm leading-relaxed text-gray-500 dark:text-[#8A8A8A]">
               Empowering citizens to discover and claim the government benefits
-              they've already earned — free, and built on verified public data.
+              they&apos;ve already earned — free, and built on verified public data.
             </p>
             <div className="flex items-center gap-2 pt-2">
               {[Twitter, Linkedin, Instagram].map((Icon, i) => (

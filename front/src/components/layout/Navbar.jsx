@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { LogOut, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -15,7 +16,7 @@ const NAV_LINKS = [
   { label: "Discover", href: "/discover" },
   { label: "Eligibility", href: "/eligibility" },
   { label: "Ask ClaimIt AI", href: "/ask-claimit" },
-  { label: "How It Works", href: "/#how-it-works" },
+  { label: "My Claims", href: "/my-claims" },
   { label: "Help", href: "/help" },
 ];
 
@@ -27,11 +28,7 @@ function Navbar() {
 
   const { user, isAuthenticated, logout } = useAuth();
 
-  // Stable reference — an inline arrow here would be recreated on every
-  // Navbar render (e.g. the scroll listener below toggling `scrolled`),
-  // which fed a new `onClose` into NavigationDrawer's effect dependency
-  // array on every such render and tore down/rebuilt its scroll-lock
-  // mid-flight, corrupting the captured scroll position.
+  // Stable reference so scroll re-renders do not re-trigger drawer scroll-lock.
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useEffect(() => {
@@ -42,16 +39,17 @@ function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the drawer automatically on route changes (e.g. back/forward nav).
   useEffect(() => {
     setDrawerOpen(false);
   }, [location.pathname]);
 
   function isActive(href) {
-    if (href === "/#how-it-works") {
-      return location.pathname === "/" && location.hash === "#how-it-works";
+    if (href === "/my-claims") {
+      return (
+        location.pathname === "/my-claims" ||
+        location.pathname.startsWith("/my-claims/")
+      );
     }
-
     return location.pathname === href;
   }
 
@@ -61,109 +59,119 @@ function Navbar() {
   }
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled
-          ? "border-b border-gray-100 bg-white/80 backdrop-blur-md dark:border-white/[0.06] dark:bg-[#0A0A0A]/80"
-          : "border-b border-transparent bg-white dark:bg-[#0A0A0A]"
-      )}
-    >
-      <Container className="flex h-[72px] items-center justify-between gap-3">
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label="Open navigation menu"
-            onClick={() => setDrawerOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors duration-200 hover:bg-gray-50 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.06] dark:hover:text-white"
+    <>
+      <header className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-3 pb-1 sm:px-6">
+        <Container className="px-0">
+          <div
+            className={cn(
+              "pointer-events-auto liquid-glass-bar flex h-[62px] items-center justify-between gap-2 rounded-full px-2.5 transition-shadow duration-300 sm:px-3.5",
+              scrolled && "shadow-lift dark:shadow-lift-dark"
+            )}
           >
-            <Menu className="h-5 w-5" strokeWidth={2} />
-          </button>
-
-          <Link
-            to="/"
-            className="flex shrink-0 items-center"
-            aria-label="ClaimIt home"
-          >
-            <ClaimItLogo variant="wordmark" h={28} />
-          </Link>
-        </div>
-
-        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              aria-current={isActive(link.href) ? "page" : undefined}
-              className={cn(
-                "whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 xl:px-3 xl:text-sm",
-                isActive(link.href)
-                  ? "bg-brand-50 text-brand-800 dark:bg-brand-600/10 dark:text-brand-400"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"
-              )}
+          {/* Left: Drawer Trigger + Logo */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setDrawerOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition-colors duration-200 hover:bg-black/[0.04] hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
-              {link.label}
+              <Menu className="h-5 w-5" strokeWidth={2} />
+            </button>
+
+            <Link
+              to="/"
+              className="flex shrink-0 items-center pr-1"
+              aria-label="ClaimIt home"
+            >
+              <ClaimItLogo variant="wordmark" h={26} />
             </Link>
-          ))}
-        </nav>
+          </div>
 
-        <div className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
-          <Link
-            to="/discover"
-            aria-label="Search schemes"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors duration-200 hover:bg-gray-50 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.06] dark:hover:text-white"
+          {/* Center: Recessed Liquid Glass Navigation Track */}
+          <nav
+            aria-label="Main navigation"
+            className="liquid-glass-track hidden shrink-0 items-center gap-0.5 rounded-full p-1 lg:flex xl:gap-1"
           >
-            <Search className="h-[18px] w-[18px]" strokeWidth={2} />
-          </Link>
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-200 xl:px-3.5 xl:text-sm",
+                    active
+                      ? "text-brand-800 dark:text-white"
+                      : "text-gray-600 hover:text-ink dark:text-[#B5B5B5] dark:hover:text-white"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="navbar-liquid-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                      className="liquid-glass-pill-active absolute inset-0 rounded-full"
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-          <NotificationBell />
+          {/* Right: Actions & Account */}
+          <div className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1">
+            <Link
+              to="/discover"
+              aria-label="Search schemes"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-600 transition-colors duration-200 hover:bg-black/[0.04] hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.08] dark:hover:text-white"
+            >
+              <Search className="h-[17px] w-[17px]" strokeWidth={2} />
+            </Link>
 
-          <ThemeToggle className="mx-1" />
+            <NotificationBell />
 
-          <div className="mx-1 h-5 w-px bg-gray-200 dark:bg-white/10" />
+            <ThemeToggle className="mx-1" />
 
-          {isAuthenticated ? (
-            <>
-              <span className="max-w-[100px] truncate px-1.5 text-sm font-medium text-gray-700 xl:max-w-[130px] xl:px-2 dark:text-[#B5B5B5]">
-                {user?.fullName || "User"}
-              </span>
+            <div className="mx-1 h-5 w-px bg-gray-900/10 dark:bg-white/10" />
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="px-2.5 xl:px-4"
-              >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button as={Link} to="/login" variant="ghost" size="sm">
-                Login
-              </Button>
+            {isAuthenticated ? (
+              <>
+                <span className="max-w-[96px] truncate px-1.5 text-sm font-medium text-gray-700 xl:max-w-[124px] xl:px-2 dark:text-[#D4D4D4]">
+                  {user?.fullName || "User"}
+                </span>
 
-              <Button as={Link} to="/register" variant="outline" size="sm">
-                Register
-              </Button>
-            </>
-          )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="rounded-full px-2.5 xl:px-3.5"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button as={Link} to="/login" variant="ghost" size="sm" className="rounded-full">
+                  Login
+                </Button>
 
-          <Button
-            as={Link}
-            to="/eligibility"
-            size="sm"
-            className="ml-1"
-          >
-            Check Eligibility
-          </Button>
+                <Button as={Link} to="/register" variant="outline" size="sm" className="rounded-full">
+                  Register
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </Container>
-
-      <NavigationDrawer open={drawerOpen} onClose={closeDrawer} />
     </header>
+
+    <NavigationDrawer open={drawerOpen} onClose={closeDrawer} />
+  </>
   );
 }
 

@@ -19,6 +19,7 @@ function ChatSidebar({
   onNewChat,
   onRename,
   onDelete,
+  embedded = false,
   className,
 }) {
   const [editingId, setEditingId] = useState(null);
@@ -43,11 +44,12 @@ function ChatSidebar({
   return (
     <aside
       className={cn(
-        "flex h-full flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-4 dark:border-white/[0.06] dark:bg-[#0A0A0A]",
+        "flex h-full flex-col gap-4",
+        !embedded && "liquid-glass-surface rounded-2xl p-4",
         className
       )}
     >
-      <Button type="button" onClick={onNewChat} className="w-full" size="sm">
+      <Button type="button" onClick={onNewChat} className="w-full rounded-full" size="sm">
         <Plus className="h-4 w-4" strokeWidth={2} />
         New Chat
       </Button>
@@ -84,10 +86,10 @@ function ChatSidebar({
               <div
                 key={conv._id}
                 className={cn(
-                  "group flex items-center gap-2 rounded-xl border px-3 py-2.5 transition-colors",
+                  "group flex items-center gap-2 rounded-2xl border px-3 py-2.5 transition-all duration-200",
                   isActive
-                    ? "border-brand-300 bg-brand-25/70 dark:border-brand-600/40 dark:bg-brand-600/15"
-                    : "border-transparent hover:border-gray-100 hover:bg-gray-50/80 dark:hover:border-white/[0.06] dark:hover:bg-white/[0.04]"
+                    ? "liquid-glass-pill-active"
+                    : "border-transparent hover:border-gray-900/[0.05] hover:bg-black/[0.03] dark:hover:border-white/[0.08] dark:hover:bg-white/[0.05]"
                 )}
               >
                 {isEditing ? (

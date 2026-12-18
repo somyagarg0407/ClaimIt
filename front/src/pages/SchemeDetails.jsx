@@ -1,26 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  Building2,
-  CalendarClock,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  ExternalLink,
-  FileText,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StartTrackingDialog } from "@/components/claims/StartTrackingDialog";
-import { EligibilityExplanationPanel } from "@/components/ai/EligibilityExplanationPanel";
+import {
+  RelatedSchemesSection,
+  SchemeBenefitsSection,
+  SchemeDetailHeader,
+  SchemeDocumentsSection,
+  SchemeEligibilitySection,
+  SchemeHowToApplySection,
+  SchemeOverviewSection,
+  SchemeSidebar,
+} from "@/components/schemes/SchemeDetailSections";
+import { normalizeSchemeDetails } from "@/lib/schemeNormalizer";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationContext";
@@ -28,13 +24,14 @@ import { useToast } from "@/context/ToastContext";
 import { apiRequest } from "@/lib/api";
 
 function SchemeDetails() {
-  const { slug: id } = useParams();   // param is named "slug" in App.jsx routes, but now holds a MongoDB _id
+  const { slug: id } = useParams(); // param is named "slug" in App.jsx routes, holds MongoDB _id
   const navigate = useNavigate();
   const { token } = useAuth();
   const { refreshNotifications } = useNotifications();
   const toast = useToast();
 
   const [scheme, setScheme] = useState(null);
+  const [relatedSchemes, setRelatedSchemes] = useState([]);
   const [status, setStatus] = useState("loading"); // "loading" | "error" | "notfound" | "ready"
   const [bookmarked, setBookmarked] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -44,21 +41,55 @@ function SchemeDetails() {
   const [aiExplanation, setAiExplanation] = useState(null);
   const [explainingAi, setExplainingAi] = useState(false);
 
+  const normalized = useMemo(() => normalizeSchemeDetails(scheme), [scheme]);
+
   usePageTitle(scheme ? scheme.name : "Scheme Details");
 
   useEffect(() => {
-    if (!id) { setStatus("notfound"); return; }
+    if (!id) {
+      setStatus("notfound");
+      return;
+    }
+    let cancelled = false;
     setStatus("loading");
+    setAiExplanation(null);
+    setRelatedSchemes([]);
 
     apiRequest(`/schemes/${id}`)
       .then((data) => {
-        setScheme(data.scheme);
+        if (cancelled) return;
+        const loaded = data.scheme;
+        setScheme(loaded);
         setStatus("ready");
+
+        const primaryCat = Array.isArray(loaded?.category)
+          ? loaded.category[0]
+          : loaded?.category;
+        if (primaryCat) {
+          apiRequest(
+            `/schemes?category=${encodeURIComponent(primaryCat)}&limit=4`
+          )
+            .then((relData) => {
+              if (cancelled) return;
+              const filtered = (relData.schemes || [])
+                .filter((s) => s._id !== loaded._id)
+                .slice(0, 3);
+              setRelatedSchemes(filtered);
+            })
+            .catch(() => {
+              // Related schemes are non-critical
+            });
+        }
       })
       .catch((err) => {
+        if (cancelled) return;
         if (err.status === 404) setStatus("notfound");
         else setStatus("error");
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   useEffect(() => {
@@ -101,7 +132,10 @@ function SchemeDetails() {
   }, [id, token]);
 
   async function handleBookmark() {
-    if (!token) { navigate("/login"); return; }
+    if (!token) {
+      navigate("/login");
+      return;
+    }
     setSaving(true);
     try {
       if (bookmarked) {
@@ -118,7 +152,10 @@ function SchemeDetails() {
           body: JSON.stringify({ schemeId: id }),
         });
         setBookmarked(true);
-        toast.success("Saved to My Schemes", "You can start tracking it anytime from My Schemes or here.");
+        toast.success(
+          "Saved to My Schemes",
+          "You can start tracking it anytime from My Schemes or here."
+        );
       }
     } catch (err) {
       if (err.status === 409) setBookmarked(true);
@@ -168,12 +205,18 @@ function SchemeDetails() {
     }
   }
 
-  async function handleExplainEligibility() {
+  async function handleExplainEligibility(scrollToPanel = false) {
     if (!token) {
       navigate("/login");
       return;
     }
     if (!id) return;
+
+    if (scrollToPanel) {
+      document
+        .getElementById("eligibility-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     setExplainingAi(true);
     try {
@@ -195,17 +238,23 @@ function SchemeDetails() {
 
   if (status === "loading") {
     return (
-      <Section className="pt-16 pb-28">
-        <Container>
-          <div className="flex min-h-[400px] items-center justify-center">
-            <p className="text-sm text-gray-500 dark:text-[#B5B5B5]">Loading scheme details...</p>
+      <Section className="pt-10 pb-20 lg:pt-14 lg:pb-28">
+        <Container className="flex flex-col gap-8">
+          <div className="h-5 w-32 animate-pulse rounded-full bg-gray-100 dark:bg-white/[0.06]" />
+          <div className="h-32 w-full animate-pulse rounded-2xl bg-gray-100 dark:bg-white/[0.06]" />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="flex flex-col gap-6">
+              <div className="h-44 animate-pulse rounded-2xl bg-gray-100 dark:bg-white/[0.06]" />
+              <div className="h-56 animate-pulse rounded-2xl bg-gray-100 dark:bg-white/[0.06]" />
+            </div>
+            <div className="h-96 animate-pulse rounded-2xl bg-gray-100 dark:bg-white/[0.06]" />
           </div>
         </Container>
       </Section>
     );
   }
 
-  if (status === "notfound" || status === "error" || !scheme) {
+  if (status === "notfound" || status === "error" || !scheme || !normalized) {
     return (
       <Section className="pt-16 pb-28">
         <Container>
@@ -224,214 +273,81 @@ function SchemeDetails() {
     );
   }
 
-  const categories = Array.isArray(scheme.category) ? scheme.category : [scheme.category];
-  const requiredDocs = scheme.requiredDocuments || [];
-
   return (
     <Section className="pt-10 pb-20 lg:pt-14 lg:pb-28">
       <Container className="flex flex-col gap-10">
-        <Link to="/discover"
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors duration-200 hover:text-brand-700">
+        <Link
+          to="/discover"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors duration-200 hover:text-brand-700 dark:text-[#B5B5B5] dark:hover:text-brand-400"
+        >
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           Back to Discover
         </Link>
 
-        {/* Header */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-start gap-5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400">
-              <FileText className="h-6 w-6" strokeWidth={2} />
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <Badge key={cat} variant="outline" className="w-fit">{cat}</Badge>
-                ))}
-              </div>
-              <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">
-                {scheme.name}
-              </h1>
-              <p className="max-w-xl text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-                {scheme.description?.shortDescription}
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* 1. Standardized Scheme Header */}
+        <SchemeDetailHeader normalized={normalized} />
 
+        {/* Main 2-Column Template */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
-          {/* Main content */}
-          <div className="flex flex-col gap-10">
-            {scheme.description?.fullDescription && (
-              <section className="flex flex-col gap-4">
-                <h2 className="font-display text-xl font-semibold text-ink dark:text-white">Overview</h2>
-                <p className="text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                  {scheme.description.fullDescription}
-                </p>
-              </section>
-            )}
+          <div className="flex min-w-0 flex-col gap-10">
+            {/* 2. Overview */}
+            <SchemeOverviewSection overview={normalized.overview} />
 
-            {scheme.eligibility && (
-              <section className="flex flex-col gap-4">
-                <h2 className="font-display text-xl font-semibold text-ink dark:text-white">Eligibility Criteria</h2>
-                <ul className="flex flex-col gap-3">
-                  {scheme.eligibility.minAge && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Minimum age: {scheme.eligibility.minAge}{scheme.eligibility.maxAge ? ` - ${scheme.eligibility.maxAge}` : "+"}
-                    </li>
-                  )}
-                  {scheme.eligibility.gender?.length > 0 && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Gender: {scheme.eligibility.gender.join(", ")}
-                    </li>
-                  )}
-                  {scheme.eligibility.states?.length > 0 && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      States: {scheme.eligibility.states.join(", ")}
-                    </li>
-                  )}
-                  {scheme.eligibility.occupations?.length > 0 && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Occupations: {scheme.eligibility.occupations.join(", ")}
-                    </li>
-                  )}
-                  {scheme.eligibility.maxAnnualIncome && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Max annual income: ?{scheme.eligibility.maxAnnualIncome.toLocaleString("en-IN")}
-                    </li>
-                  )}
-                  {scheme.eligibility.education?.length > 0 && (
-                    <li className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={2} />
-                      Education: {scheme.eligibility.education.join(", ")}
-                    </li>
-                  )}
-                </ul>
-              </section>
-            )}
+            {/* 3. Key Benefits */}
+            <SchemeBenefitsSection
+              benefits={normalized.benefits}
+              tierBenefits={normalized.tierBenefits}
+            />
 
-            <section className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:bg-white/[0.03]">
-                <div className="flex flex-col gap-1">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-white">
-                    <Sparkles className="h-4 w-4 text-brand-700 dark:text-brand-400" />
-                    Understand Your Eligibility
-                  </span>
-                  <span className="text-xs text-gray-500 dark:text-[#8A8A8A]">
-                    Get a personalized breakdown against your profile and see any manual verification rules.
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={explainingAi}
-                  onClick={handleExplainEligibility}
-                  className="shrink-0"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {explainingAi
-                    ? "Analyzing..."
-                    : aiExplanation
-                    ? "Refresh AI Explanation"
-                    : "Explain My Eligibility with AI"}
-                </Button>
-              </div>
+            {/* 4. Eligibility Criteria + AI Explanation */}
+            <SchemeEligibilitySection
+              eligibility={normalized.eligibility}
+              aiExplanation={aiExplanation}
+              explainingAi={explainingAi}
+              onExplainEligibility={() => handleExplainEligibility(false)}
+            />
 
-              {aiExplanation && (
-                <EligibilityExplanationPanel explanation={aiExplanation} />
-              )}
-            </section>
+            {/* 5. Required Documents */}
+            <SchemeDocumentsSection
+              documentsData={normalized.documents}
+              applicationPortal={normalized.officialLinks.applicationPortal}
+            />
 
-            {requiredDocs.length > 0 && (
-              <section className="flex flex-col gap-4">
-                <h2 className="font-display text-xl font-semibold text-ink dark:text-white">Required Documents</h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {requiredDocs.map((doc) => (
-                    <div key={doc} className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/60 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.04]">
-                      <FileText className="h-4 w-4 shrink-0 text-brand-600" strokeWidth={2} />
-                      <span className="text-sm font-medium text-ink dark:text-white">{doc}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+            {/* 6. How to Apply */}
+            <SchemeHowToApplySection howToApply={normalized.howToApply} />
 
-            {scheme.tags?.length > 0 && (
-              <section className="flex flex-col gap-4">
-                <h2 className="font-display text-xl font-semibold text-ink dark:text-white">Tags</h2>
+            {/* Tags */}
+            {normalized.tags.length > 0 && (
+              <section className="flex flex-col gap-3">
+                <h2 className="font-display text-lg font-semibold text-ink dark:text-white">
+                  Related Topics
+                </h2>
                 <div className="flex flex-wrap gap-2">
-                  {scheme.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" size="sm">{tag}</Badge>
+                  {normalized.tags.map((tag) => (
+                    <Badge key={tag} variant="outline" size="sm">
+                      {tag}
+                    </Badge>
                   ))}
                 </div>
               </section>
             )}
           </div>
 
-          {/* Sidebar */}
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-            <Card className="flex flex-col gap-5 p-6">
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">Estimated Benefit</span>
-                <span className="font-display text-xl leading-snug font-semibold text-ink dark:text-white">{scheme.estimatedBenefit}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 dark:border-white/[0.06]">
-                {scheme.application?.processingTime && (
-                  <SidebarStat icon={Clock} label="Processing" value={scheme.application.processingTime} />
-                )}
-                {requiredDocs.length > 0 && (
-                  <SidebarStat icon={FileText} label="Documents" value={`${requiredDocs.length} required`} />
-                )}
-                {scheme.department && (
-                  <SidebarStat icon={Building2} label="Department" value={scheme.department} full />
-                )}
-                {scheme.application?.status && (
-                  <SidebarStat icon={CalendarClock} label="Status" value={scheme.application.status} />
-                )}
-              </div>
-
-              <div className="flex flex-col gap-3 border-t border-gray-100 pt-5 dark:border-white/[0.06]">
-                {trackedClaim ? (
-                  <Button as={Link} to={`/my-claims/${trackedClaim._id}`} className="w-full">
-                    <ClipboardList className="h-4 w-4" strokeWidth={2} />
-                    View Application Tracker
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                ) : (
-                  <Button type="button" onClick={handleOpenTrackDialog} className="w-full">
-                    <ClipboardList className="h-4 w-4" strokeWidth={2} />
-                    Start Tracking Application
-                  </Button>
-                )}
-
-                {scheme.officialLinks?.applicationPortal && (
-                  <Button
-                    as="a"
-                    href={scheme.officialLinks.applicationPortal}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="secondary"
-                    className="w-full"
-                  >
-                    Open Official Portal
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                )}
-
-                <Button variant="outline" className="w-full" onClick={handleBookmark} disabled={saving} aria-pressed={bookmarked}>
-                  <Bookmark className="h-4 w-4" strokeWidth={2} fill={bookmarked ? "currentColor" : "none"} />
-                  {bookmarked ? "Saved in My Schemes" : "Save for later"}
-                </Button>
-              </div>
-            </Card>
-          </aside>
+          {/* 7. Application Information & 8. User Actions */}
+          <SchemeSidebar
+            normalized={normalized}
+            trackedClaim={trackedClaim}
+            bookmarked={bookmarked}
+            saving={saving}
+            explainingAi={explainingAi}
+            onOpenTrackDialog={handleOpenTrackDialog}
+            onBookmark={handleBookmark}
+            onExplainEligibility={() => handleExplainEligibility(true)}
+          />
         </div>
+
+        {/* Related Schemes */}
+        <RelatedSchemesSection schemes={relatedSchemes} />
       </Container>
 
       <StartTrackingDialog
@@ -442,18 +358,6 @@ function SchemeDetails() {
         onConfirm={handleStartTracking}
       />
     </Section>
-  );
-}
-
-function SidebarStat({ icon: Icon, label, value, full = false }) {
-  return (
-    <div className={full ? "col-span-2 flex flex-col gap-1" : "flex flex-col gap-1"}>
-      <span className="flex items-center gap-1.5 text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">
-        <Icon className="h-3.5 w-3.5" strokeWidth={2} />
-        {label}
-      </span>
-      <span className="text-sm font-semibold text-ink dark:text-white">{value}</span>
-    </div>
   );
 }
 

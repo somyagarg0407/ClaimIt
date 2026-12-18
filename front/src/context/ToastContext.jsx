@@ -69,10 +69,10 @@ function ToastProvider({ children }) {
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 role="status"
                 className={cn(
-                  "pointer-events-auto flex items-start gap-3 rounded-2xl border bg-white p-4 shadow-lift dark:bg-[#111111] dark:shadow-lift-dark",
+                  "liquid-glass-surface pointer-events-auto flex items-start gap-3 rounded-2xl p-4",
                   toast.variant === "error"
-                    ? "border-gray-300 dark:border-white/20"
-                    : "border-brand-100 dark:border-brand-600/30"
+                    ? "border-gray-300/80 dark:border-white/20"
+                    : "border-brand-200/70 dark:border-brand-500/25"
                 )}
               >
                 <div

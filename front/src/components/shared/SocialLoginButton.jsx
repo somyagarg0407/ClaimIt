@@ -1,4 +1,8 @@
+import { useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { getGoogleClientId, loadGoogleIdentityScript } from "@/lib/googleAuth";
+import { cn } from "@/lib/utils";
 
 /**
  * Google's mark is reproduced here in its real brand colors (rather than
@@ -33,15 +37,163 @@ const PROVIDER_MARKS = {
   google: GoogleMark,
 };
 
-function SocialLoginButton({ provider = "google", label, ...props }) {
+function SocialLoginButton({
+  provider = "google",
+  label,
+  onCredential,
+  onError,
+  loading = false,
+  disabled = false,
+  className,
+  ...props
+}) {
   const Mark = PROVIDER_MARKS[provider];
-  const providerLabel = label ?? `Continue with ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`;
+  const providerLabel =
+    label ?? `Continue with ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`;
+
+  const clientId = provider === "google" ? getGoogleClientId() : "";
+  const wrapperRef = useRef(null);
+  const gisHostRef = useRef(null);
+  const onCredentialRef = useRef(onCredential);
+  const onErrorRef = useRef(onError);
+
+  const [gisReady, setGisReady] = useState(false);
+  const [gisLoadError, setGisLoadError] = useState("");
+
+  useEffect(() => {
+    onCredentialRef.current = onCredential;
+  }, [onCredential]);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
+
+  useEffect(() => {
+    if (provider !== "google" || !clientId) {
+      setGisReady(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let resizeObserver;
+
+    function renderGoogleButton(google) {
+      const host = gisHostRef.current;
+      const wrapper = wrapperRef.current;
+      if (!host || !wrapper) return;
+
+      const measuredWidth = Math.floor(wrapper.getBoundingClientRect().width || 360);
+      const buttonWidth = Math.min(400, Math.max(200, measuredWidth));
+
+      host.innerHTML = "";
+      google.accounts.id.renderButton(host, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        shape: "rectangular",
+        width: buttonWidth,
+        text: label?.toLowerCase().includes("sign up") ? "signup_with" : "continue_with",
+      });
+    }
+
+    loadGoogleIdentityScript()
+      .then((google) => {
+        if (cancelled) return;
+
+        google.accounts.id.initialize({
+          client_id: clientId,
+          callback: (response) => {
+            if (response?.credential) {
+              onCredentialRef.current?.(response.credential);
+            } else {
+              onErrorRef.current?.(
+                "Google Sign-In did not return a valid credential. Please try again."
+              );
+            }
+          },
+          ux_mode: "popup",
+          cancel_on_tap_outside: true,
+        });
+
+        renderGoogleButton(google);
+        setGisLoadError("");
+        setGisReady(true);
+
+        if (typeof ResizeObserver !== "undefined" && wrapperRef.current) {
+          resizeObserver = new ResizeObserver(() => {
+            if (!cancelled && window.google?.accounts?.id) {
+              renderGoogleButton(window.google);
+            }
+          });
+          resizeObserver.observe(wrapperRef.current);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setGisReady(false);
+        setGisLoadError(
+          err?.message ||
+            "Could not load Google Sign-In. Please check your connection and try again."
+        );
+      });
+
+    return () => {
+      cancelled = true;
+      resizeObserver?.disconnect();
+    };
+  }, [provider, clientId, label]);
+
+  function handleFallbackClick() {
+    if (disabled || loading) return;
+
+    if (provider === "google" && !clientId) {
+      onErrorRef.current?.(
+        "Google Sign-In is not configured. Missing VITE_GOOGLE_CLIENT_ID."
+      );
+      return;
+    }
+
+    if (gisLoadError) {
+      onErrorRef.current?.(gisLoadError);
+      return;
+    }
+
+    onErrorRef.current?.("Google Sign-In is still initializing. Please try again.");
+  }
+
+  const isBlocked = disabled || loading;
 
   return (
-    <Button type="button" variant="outline" size="lg" className="w-full" {...props}>
-      {Mark && <Mark />}
-      {providerLabel}
-    </Button>
+    <div ref={wrapperRef} className={cn("relative w-full", className)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={isBlocked}
+        onClick={handleFallbackClick}
+        className="w-full"
+        {...props}
+      >
+        {loading ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          Mark && <Mark />
+        )}
+        {loading ? "Signing in with Google…" : providerLabel}
+      </Button>
+
+      {/* Official Google Identity Services button overlay for reliable ID-token popup */}
+      {provider === "google" && clientId && (
+        <div
+          ref={gisHostRef}
+          aria-hidden={isBlocked || !gisReady}
+          className={cn(
+            "absolute inset-0 z-10 flex items-center justify-center overflow-hidden rounded-xl opacity-[0.001]",
+            isBlocked || !gisReady ? "pointer-events-none" : "pointer-events-auto"
+          )}
+        />
+      )}
+    </div>
   );
 }
 

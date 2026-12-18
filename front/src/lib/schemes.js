@@ -552,9 +552,7 @@ function getRelatedSchemes(slug, limit = 3) {
   const sameCategory = SCHEMES.filter((s) => s.slug !== slug && s.category === current.category);
   if (sameCategory.length >= limit) return sameCategory.slice(0, limit);
 
-  const others = SCHEMES.filter((s) => s.slug !== slug && s.category !== current.category).sort(
-    (a, b) => b.matchPercent - a.matchPercent
-  );
+  const others = SCHEMES.filter((s) => s.slug !== slug && s.category !== current.category);
 
   return [...sameCategory, ...others].slice(0, limit);
 }

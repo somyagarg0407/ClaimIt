@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -6,6 +7,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 import Home from "@/pages/Home";
 import Discover from "@/pages/Discover";
+import HowItWorksPage from "@/pages/HowItWorksPage";
 import SchemeDetails from "@/pages/SchemeDetails";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -38,23 +40,26 @@ import ComingSoon from "@/pages/ComingSoon";
  */
 function App() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <ScrollToTop />
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col">
+        <ScrollToTop />
 
-      <Navbar />
+        <Navbar />
 
-      <main className="flex-1">
-        <Routes>
-          {/* ==================== PUBLIC ROUTES ==================== */}
+        <main className="flex-1">
+          <Routes>
+            {/* ==================== PUBLIC ROUTES ==================== */}
 
-          <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home />} />
 
-          <Route path="/discover" element={<Discover />} />
+            <Route path="/discover" element={<Discover />} />
 
-          <Route
-            path="/schemes/:slug"
-            element={<SchemeDetails />}
-          />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
+
+            <Route
+              path="/schemes/:slug"
+              element={<SchemeDetails />}
+            />
 
           <Route path="/login" element={<Login />} />
 
@@ -130,12 +135,13 @@ function App() {
 
           {/* ==================== 404 ==================== */}
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
 

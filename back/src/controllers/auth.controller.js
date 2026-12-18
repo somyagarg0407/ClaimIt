@@ -10,6 +10,27 @@ const {
   resolveAbsoluteUrl,
 } = require("../templates/emailTemplates");
 const emailService = require("../services/email.service");
+const { verifyGoogleCredential } = require("../services/googleAuth.service");
+
+function signAuthToken(userId) {
+  return jwt.sign({ _id: userId }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+}
+
+function serializeAuthUser(user) {
+  return {
+    _id: user._id,
+    fullName: user.fullName,
+    email: user.email,
+    emailVerified: Boolean(user.emailVerified),
+    profilePicture: user.profilePicture || null,
+    authProvider: user.authProvider || "local",
+    notificationPreferences: mergeNotificationPreferences(
+      user.notificationPreferences
+    ),
+  };
+}
 
 function hashVerificationToken(rawToken) {
   return crypto.createHash("sha256").update(String(rawToken)).digest("hex");
@@ -59,6 +80,7 @@ const registerUser = async (req, res) => {
       fullName,
       email,
       password: hashedPassword,
+      authProvider: "local",
       emailVerified: false,
       emailVerificationTokenHash: tokenHash,
       emailVerificationExpiresAt: expiresAt,
@@ -75,22 +97,18 @@ const registerUser = async (req, res) => {
       });
     }
 
-    const userData = {
-      _id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      emailVerified: Boolean(user.emailVerified),
-      notificationPreferences: mergeNotificationPreferences(
-        user.notificationPreferences
-      ),
-    };
-
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
-      user: userData,
+      user: serializeAuthUser(user),
     });
   } catch (error) {
+    if (error && error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",
@@ -112,6 +130,14 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (!user.password) {
+      return res.status(401).json({
+        success: false,
+        message:
+          "This account uses Google Sign-In. Please continue with Google to sign in.",
+      });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
@@ -121,30 +147,12 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      {
-        _id: user._id,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
-
-    const userData = {
-      _id: user._id,
-      fullName: user.fullName,
-      email: user.email,
-      emailVerified: Boolean(user.emailVerified),
-      notificationPreferences: mergeNotificationPreferences(
-        user.notificationPreferences
-      ),
-    };
+    const token = signAuthToken(user._id);
 
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      user: userData,
+      user: serializeAuthUser(user),
       token,
     });
   } catch (error) {
@@ -155,6 +163,138 @@ const loginUser = async (req, res) => {
     });
   }
 };
+
+async function linkOrCreateGoogleUser({
+  googleId,
+  email,
+  fullName,
+  profilePicture,
+}) {
+  // 1. Existing Google user lookup by googleId
+  let user = await User.findOne({ googleId });
+  if (user) {
+    let changed = false;
+    if (!user.emailVerified && user.email === email) {
+      user.emailVerified = true;
+      changed = true;
+    }
+    if (profilePicture && user.profilePicture !== profilePicture) {
+      user.profilePicture = profilePicture;
+      changed = true;
+    }
+    if (!user.authProvider) {
+      user.authProvider = user.password ? "both" : "google";
+      changed = true;
+    }
+    if (changed) {
+      await user.save();
+    }
+    return user;
+  }
+
+  // 2. Existing user lookup by verified email
+  user = await User.findOne({ email });
+  if (user) {
+    // Reject silently overwriting a different Google identity
+    if (user.googleId && user.googleId !== googleId) {
+      const err = new Error(
+        "This email address is already linked to a different Google account."
+      );
+      err.statusCode = 409;
+      err.code = "GOOGLE_ACCOUNT_MISMATCH";
+      throw err;
+    }
+
+    user.googleId = googleId;
+    user.authProvider = user.password ? "both" : "google";
+    user.emailVerified = true;
+    user.emailVerificationTokenHash = undefined;
+    user.emailVerificationExpiresAt = undefined;
+    if (profilePicture && !user.profilePicture) {
+      user.profilePicture = profilePicture;
+    }
+    await user.save();
+    return user;
+  }
+
+  // 3. Create new Google user (handling simultaneous-request E11000 race safely)
+  try {
+    user = await User.create({
+      fullName,
+      email,
+      googleId,
+      profilePicture,
+      authProvider: "google",
+      emailVerified: true,
+    });
+    return user;
+  } catch (err) {
+    if (err && err.code === 11000) {
+      const concurrent = await User.findOne({
+        $or: [{ googleId }, { email }],
+      });
+      if (concurrent) {
+        if (concurrent.googleId && concurrent.googleId !== googleId) {
+          const conflictErr = new Error(
+            "This email address is already linked to a different Google account."
+          );
+          conflictErr.statusCode = 409;
+          conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
+          throw conflictErr;
+        }
+        if (!concurrent.googleId) {
+          concurrent.googleId = googleId;
+          concurrent.authProvider = concurrent.password ? "both" : "google";
+          concurrent.emailVerified = true;
+          if (profilePicture && !concurrent.profilePicture) {
+            concurrent.profilePicture = profilePicture;
+          }
+          await concurrent.save();
+        }
+        return concurrent;
+      }
+    }
+    throw err;
+  }
+}
+
+const createGoogleAuthHandler =
+  ({ verifier = verifyGoogleCredential } = {}) =>
+  async (req, res) => {
+    try {
+      const { credential } = req.body || {};
+
+      if (typeof credential !== "string" || credential.trim().length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Google credential token is required.",
+        });
+      }
+
+      const verifiedProfile = await verifier(credential);
+      const user = await linkOrCreateGoogleUser(verifiedProfile);
+      const token = signAuthToken(user._id);
+
+      return res.status(200).json({
+        success: true,
+        message: "Login successful",
+        user: serializeAuthUser(user),
+        token,
+      });
+    } catch (error) {
+      const statusCode = error?.statusCode || 500;
+      return res.status(statusCode).json({
+        success: false,
+        message:
+          statusCode === 500
+            ? "Internal Server Error"
+            : error.message || "Google authentication failed.",
+        ...(error?.code ? { code: error.code } : {}),
+      });
+    }
+  };
+
+const googleAuth = createGoogleAuthHandler();
 
 const verifyEmail = async (req, res) => {
   const rawToken = req.query.token || req.body?.token;
@@ -257,10 +397,15 @@ const resendVerificationEmail = async (req, res) => {
 module.exports = {
   registerUser,
   loginUser,
+  googleAuth,
   verifyEmail,
   resendVerificationEmail,
   _internal: {
     hashVerificationToken,
     createEmailVerificationToken,
+    signAuthToken,
+    serializeAuthUser,
+    linkOrCreateGoogleUser,
+    createGoogleAuthHandler,
   },
 };

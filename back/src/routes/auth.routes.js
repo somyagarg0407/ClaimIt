@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
+  googleAuth,
   verifyEmail,
   resendVerificationEmail,
 } = require("../controllers/auth.controller");
@@ -17,6 +18,7 @@ router.get("/me", authMiddleware, (req, res) => {
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
+router.post("/google", googleAuth);
 router.get("/verify-email", verifyEmail);
 router.post("/verify-email", verifyEmail);
 router.post("/resend-verification", authMiddleware, resendVerificationEmail);

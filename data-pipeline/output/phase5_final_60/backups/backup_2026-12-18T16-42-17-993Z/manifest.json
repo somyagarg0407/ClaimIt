@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-12-18T16:42:17.994Z",
+  "databaseName": "test",
+  "format": "mongodb-extended-json-relaxed-false",
+  "collections": {
+    "schemes": {
+      "file": "schemes.ejson.json",
+      "count": 17,
+      "sha256": "19063f77cfca0de6a5ef679d65402c5838ed62d62bedb2d6d60e5ef5864b7e06"
+    },
+    "claims": {
+      "file": "claims.ejson.json",
+      "count": 4,
+      "sha256": "fb4619935c03d93f0d71e37d796fa31e668a9ad551f3a43953bef13f548922fe"
+    },
+    "savedschemes": {
+      "file": "savedschemes.ejson.json",
+      "count": 9,
+      "sha256": "64380499af60416b4fc4add7eb752b462a773648098b298e0a01e913b16a2810"
+    },
+    "notifications": {
+      "file": "notifications.ejson.json",
+      "count": 7,
+      "sha256": "14ed6359ef827f4e3a1db0167a41d8a2b075b4cb44862f6f7b37d93114af8cfd"
+    },
+    "conversations": {
+      "file": "conversations.ejson.json",
+      "count": 4,
+      "sha256": "5b5f01eab2b7c13f645e43d16a8e3fef9582935a44a09f82f8adda26137beb2f"
+    }
+  },
+  "totalDocuments": 41
+}

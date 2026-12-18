@@ -1,0 +1,2238 @@
+{
+  "generated_at": "2026-12-18T00:00:00Z",
+  "count": 100,
+  "records": [
+    {
+      "schemeId": "E01",
+      "schemeName": "Assam Abhinandan Education Loan Subsidy Scheme",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#1)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "aaelss copy.pdf",
+      "relativePath": "aaelss copy.pdf",
+      "sha256Hash": "19a0e7043588d3d5b3d2514f499dffe4a1d3887fe30aba92fa51bb74f8ab53ce",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Assam Finance Dept; up to ₹50,000 subsidy on >=₹1,00,000 education loan after paying 25%; 9 documents; assam.gov.in URL.",
+      "officialLinks": {
+        "officialWebsite": "https://assam.gov.in/assam-abhinandan-education-loan-subsidy-scheme",
+        "applicationPortal": "https://assam.gov.in/assam-abhinandan-education-loan-subsidy-scheme"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E02",
+      "schemeName": "AICTE-ISTE INDUCTION/REFRESHER PROGRAMME SCHEME",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#36)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "iirps copy.pdf",
+      "relativePath": "iirps copy.pdf",
+      "sha256Hash": "41f2c17553a27ea70dd7925b1b552cffd85437997d056d0f10c27ba7af945878",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "AICTE-ISTE ₹3,00,000 institutional funding for 1-week faculty induction/refresher programs; ₹1,500 fee via RTGS/NEFT.",
+      "officialLinks": {
+        "officialWebsite": "https://www.aicte-india.org",
+        "applicationPortal": "http://portal.aicte-india.org/partnerportal_enu/start.swe"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.aicte-india.org",
+          "title": "AICTE Official Portal",
+          "verifiedInformation": "Confirmed AICTE-ISTE Induction/Refresher Programme up to ₹3,00,000 for AICTE-approved institutions.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "applicationPortal uses http://portal.aicte-india.org/partnerportal_enu/start.swe which fails seedSchemes.js strict HTTPS check; confirm live HTTPS portal path."
+      ]
+    },
+    {
+      "schemeId": "E03",
+      "schemeName": "General Pre Matric Scholarship-Uttar Pradesh",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase3_1_structured (gpmsup.pdf)",
+      "phase5Status": "NEEDS_MANUAL_REVIEW",
+      "originalPdfFilename": "gpmsup.pdf",
+      "relativePath": "gpmsup.pdf",
+      "sha256Hash": "91fbc9af5de1fe3323d66656185453c164d56ce667b5a505b2efe9c0aefbd3ec",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "UP General Pre-Matric Scholarship: ₹3,000/yr, Class 9–10, UP resident, income <=₹2,50,000, age 12–20, scholarship.up.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarship.up.gov.in/",
+        "applicationPortal": "https://scholarship.up.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": [
+        "Source PDF Page 1 contains an anomalous clause ('occupations traditionally considered untouchable') likely copy-pasted from an unclean-occupation scholarship; requires manual legal verification against UP Social Welfare guidelines."
+      ]
+    },
+    {
+      "schemeId": "E04",
+      "schemeName": "Award For Meritorious Students Of Meghalaya In The HSSLC Examination (Science Stream)",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#4)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "amsmhsslc copy.pdf",
+      "relativePath": "amsmhsslc copy.pdf",
+      "sha256Hash": "bfd418ed3ef7b9d0c348abb85d1cbb27d52fc7876130e06ed7e458fa6cd7db34",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Meghalaya ST students passing HSSLC Science with >=60%; ₹10,000 one-time award + certificate; DERT Shillong / NSP.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarships.gov.in/",
+        "applicationPortal": "https://scholarships.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E05",
+      "schemeName": "Educational Assistance For Children Of Victims Of Crime",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#20)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "eacvc copy.pdf",
+      "relativePath": "eacvc copy.pdf",
+      "sha256Hash": "5b96e8f853a48097f068daa276f5a8ec315308ae0c30d67176a257384479223e",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Kerala Social Justice Dept; ₹3,000–₹15,000/yr for children/dependents of crime victims; family income <₹1,00,000; excludes road accidents & 4 named schemes.",
+      "officialLinks": {
+        "officialWebsite": "https://suneethi.sjd.kerala.gov.in",
+        "applicationPortal": "https://suneethi.sjd.kerala.gov.in"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E06",
+      "schemeName": "Lakshadweep Scholarship Scheme",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#42)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "lkdss.pdf",
+      "relativePath": "lkdss.pdf",
+      "sha256Hash": "70d262c6f427292e4cdf3ba7b31949a74e58bea460d8135451af679b693fbf18",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Lakshadweep students Primary to PhD; monthly + annual lump-sum rates; NSP (scholarships.gov.in) in April.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarships.gov.in/",
+        "applicationPortal": "https://scholarships.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E07",
+      "schemeName": "Laptop Purchase Assistance Scheme- Gujarat Labour Welfare Board",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#43)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "lpas-glwb.pdf",
+      "relativePath": "lpas-glwb.pdf",
+      "sha256Hash": "34c0ec0a5dab0065221fad7b979c30a49490ca45e1babd5ecf2e4e4187bc56c7",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat GLWB; 50% or ₹25,000 laptop subsidy (max price ₹50,000) for children of >=1 yr LWF workers with >=70% in Class 12th; sanman.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sanman.gujarat.gov.in/",
+        "applicationPortal": "https://sanman.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E08",
+      "schemeName": "Prime Minister's Scholarship Scheme for Railway Protection Force",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#70)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "pmssrpf copy.pdf",
+      "relativePath": "pmssrpf copy.pdf",
+      "sha256Hash": "a7f456dba1bd3bfe3537881ae94209677a23a1e0aab7049e3d1b5922889c45f0",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Ministry of Railways; 150 scholarships/yr (75 female) for RPF/RPSF wards & widows; ₹2,500/₹3,000 mo; >=60% MEQ; scholarships.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarships.gov.in/",
+        "applicationPortal": "https://scholarships.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E09",
+      "schemeName": "Safai Karmakaar Ke Putr/Putri Hetu Vishesh Coaching Yojana",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#85)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "skhvc copy.pdf",
+      "relativePath": "skhvc copy.pdf",
+      "sha256Hash": "bd516c1b4622e6ee35e8b801f7584d3e3d28e2027b4e79387d63ad88a8551030",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Labor Dept; coaching fee for up to 2 children of registered sanitation workers in Class 10th+; 5 documents; cglabour.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E10",
+      "schemeName": "Savitribai Phule Scholarship For V.J.N.T. And S.B.C. Girl Students Studying In 5th To 7th Standard",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#88)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "spsvsgs.pdf",
+      "relativePath": "spsvsgs.pdf",
+      "sha256Hash": "d96149e8048d688f9854d058d3bb9673f0b1d306c7ce909db6c6dd4f19545b85",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Maharashtra Social Justice Dept; ₹60/month (₹600/10 months) for VJNT/SBC girls in Std 5–7; mahadbt.maharashtra.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://mahadbt.maharashtra.gov.in/",
+        "applicationPortal": "https://mahadbt.maharashtra.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E11",
+      "schemeName": "Tablet Assistance to Scheduled Caste Students of 12th Standard",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#91)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "tascs12s.pdf",
+      "relativePath": "tascs12s.pdf",
+      "sha256Hash": "0f00af063ebf3fa8b9d959f84a7c614089286e03bea8f48a46e6ef062cceb17d",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat SC Welfare; tablet for ₹1,000 token fee for SC 12th Std students; digitalgujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.digitalgujarat.gov.in/",
+        "applicationPortal": "https://www.digitalgujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E12",
+      "schemeName": "Vishesh Shiksha Sahaayata Yojana",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#94)",
+      "phase5Status": "NEEDS_MANUAL_REVIEW",
+      "originalPdfFilename": "vssy.pdf",
+      "relativePath": "vssy.pdf",
+      "sha256Hash": "9610f5906835b1cf9d10dcea6dbff9ed43d1e1a77754e3f27764836061131d71",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Labor Dept (BOCWWB); special registration cards for first 2 children of deceased registered BOCW workers.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": [
+        "Source PDF Page 1 has an internal wording contradiction: Benefits/FAQ state 'pass away after one year of registration' whereas Eligibility/FAQ state 'dead with in one year of registration'; requires manual confirmation against Chhattisgarh BOCWWB notification."
+      ]
+    },
+    {
+      "schemeId": "E13",
+      "schemeName": "West Bengal Student Credit Card Scheme",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#95)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "wbsccs.pdf",
+      "relativePath": "wbsccs.pdf",
+      "sha256Hash": "86fde8bd6f7ab5b5909d5030bda33c105e50f0a7781d804b1d62d44dc4736941",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "West Bengal Student Credit Card; up to ₹10L loan @ 4% simple interest, age <=40, 10-yr WB resident; wbscc.wb.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.wb.gov.in",
+        "applicationPortal": "https://wbscc.wb.gov.in"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E14",
+      "schemeName": "Dr. Panjabrao Deshmukh Hostel Maintenance Allowance",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase3_1_structured (drpdhma copy.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "drpdhma copy.pdf",
+      "relativePath": "drpdhma copy.pdf",
+      "sha256Hash": "971cdf097558e82b9f2b227cbb947219d86110a390415941482d8cd9c3b59073",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Maharashtra DMER/MahaDBT; ₹2k–₹30k/yr hostel allowance, income <=₹8L, Diploma/UG/PG via CAP; mahadbt.maharashtra.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://mahadbt.maharashtra.gov.in/",
+        "applicationPortal": "https://mahadbt.maharashtra.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E15",
+      "schemeName": "KALIA Scholarship (Krishi Vidya Nidhi Yojana)",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase3_1_structured (kalias.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "kalias.pdf",
+      "relativePath": "kalias.pdf",
+      "sha256Hash": "089338f92bfe5d91b3d5c1a4af753bb3493a022b75c53d163db8475d2eaa3bd0",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Odisha Dept of Agriculture & Farmers Empowerment; tuition + hostel fee DBT + ₹1k–₹1.2k/mo mess allowance for children of KALIA/CM-KISAN farmers.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarship.odisha.gov.in/",
+        "applicationPortal": "https://scholarship.odisha.gov.in/"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://scholarship.odisha.gov.in",
+          "title": "Odisha State Scholarship Portal (OSSP)",
+          "verifiedInformation": "Confirmed Active under Krishi Vidya Nidhi Yojana / CM-KISAN for ITI, Diploma, and Degree students.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E16",
+      "schemeName": "Economic Help To Tribal Girls For Higher Education (Class 11 & 12)",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#22)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "ehftg copy.pdf",
+      "relativePath": "ehftg copy.pdf",
+      "sha256Hash": "8675123d99de1d27a88b274a694f3173262be5c0f742329b7d2fb954ffbbcb6e",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Rajasthan ST girl students in Class 11–12 govt schools; ₹3,500 one-time in July; sso.rajasthan.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sso.rajasthan.gov.in/signin",
+        "applicationPortal": "https://sso.rajasthan.gov.in/signin"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E17",
+      "schemeName": "Grant Of Retention Scholarship to Scheduled Caste Girl Students",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#30)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "grsscgs.pdf",
+      "relativePath": "grsscgs.pdf",
+      "sha256Hash": "16b59c76e38adc39d0b3a60a53c9047f1f848c95cac753f7c53727a506bf2b37",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Puducherry Adi Dravidar Welfare Dept; SC girl students Std I–V; income <=₹24,000; ₹1,000/yr; scholarships.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarships.gov.in/",
+        "applicationPortal": "https://scholarships.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E18",
+      "schemeName": "Junior Merit (Class - 11 To 12)",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#38)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "jms-11and12.pdf",
+      "relativePath": "jms-11and12.pdf",
+      "sha256Hash": "1a4f8e605e72958e3d911a3bc3c400639979969b1154f8cb1fb1c3fc4ebbae97",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Odisha School & Mass Education Dept; ₹3,000/yr for Class XI–XII (10,000 slots, 50:50 boys/girls); all categories; income <=₹6L.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarship.odisha.gov.in/website/student-registration",
+        "applicationPortal": "https://scholarship.odisha.gov.in/website/student-registration"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E19",
+      "schemeName": "PM-YASASVI: Pre-Matric Scholarship for OBC, EBC and DNT Students",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#71)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "pmyasasvipmsobcebcdnts copy.pdf",
+      "relativePath": "pmyasasvipmsobcebcdnts copy.pdf",
+      "sha256Hash": "c7cdedd653047a8bd7f6a3598c592d40c59ded268acb9c5a3206cfa6e1b4abdb",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "MoSJ&E; ₹4,000/yr consolidated allowance for OBC/EBC/DNT Class IX–X govt school students; income <=₹2.50L; scholarships.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://scholarships.gov.in/",
+        "applicationPortal": "https://scholarships.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "E20",
+      "schemeName": "WISE Post-Doctoral Fellowship",
+      "targetBucket": "Education & Scholarships",
+      "originSource": "phase4_1_structured (#96)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "wise-pdf.pdf",
+      "relativePath": "wise-pdf.pdf",
+      "sha256Hash": "4bf64f5629d345b18763c86350e6a88dc6de8d472a9333aba695a1449dca4e67",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "DST; women PhDs/MD/MS/MDS aged 27–60 not in regular employment; ₹55,000/mo + HRA + ₹2L/yr grant; onlinewosa.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://onlinewosa.gov.in/",
+        "applicationPortal": "https://onlinewosa.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H01",
+      "schemeName": "Ayushman Bharat (PM-JAY)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "mongodb_existing (Ayushman Bharat (PM-JAY))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #10 updated with official 70+ Ayushman Vay Vandana universal coverage and SECC criteria.",
+      "officialLinks": {
+        "officialWebsite": "https://pmjay.gov.in",
+        "applicationPortal": "https://beneficiary.nha.gov.in/"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmjay.gov.in",
+          "title": "Official AB PM-JAY Portal",
+          "verifiedInformation": "Verified ₹5 lakh/year cashless hospitalisation, SECC criteria, 70+ universal senior citizen expansion, and beneficiary.nha.gov.in portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H02",
+      "schemeName": "Hita-dhikaari Ke Samanye Athava Durghatana Me Mrityu Ya Ghayal Hone Ki Dasha Me Sahayata Yojana",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase3_1_structured (hksadmmyghkdms.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "hksadmmyghkdms.pdf",
+      "relativePath": "hksadmmyghkdms.pdf",
+      "sha256Hash": "005c22bb8a6852e3c9825484606517f9c345dad94927a293cebf187fae608fac",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Rajasthan BOCW; ₹75k–₹5L accident/death/injury assistance; age 18–60; 8 documents; sso.rajasthan.gov.in/signin.",
+      "officialLinks": {
+        "officialWebsite": "https://sso.rajasthan.gov.in/signin",
+        "applicationPortal": "https://sso.rajasthan.gov.in/signin"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H03",
+      "schemeName": "Maternity Assistance Scheme (GBOCWWB)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_structured (#44)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "masgbocwwb.pdf",
+      "relativePath": "masgbocwwb.pdf",
+      "sha256Hash": "ca866a2ae5d75a34ddad174992536cc4bbbca20e4c19e79cd3015addd15123ab",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Gujarat GBOCWWB maternity benefit; ₹37,500 female worker / ₹6,000 male worker's wife; sanman.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://enirmanbocw.gujarat.gov.in/",
+        "applicationPortal": "https://sanman.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H04",
+      "schemeName": "Maternity Benefit (A.B.O.C.W.W.B)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_structured (#45)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mbabocwwb.pdf",
+      "relativePath": "mbabocwwb.pdf",
+      "sha256Hash": "5daf0f90cf27a15248ffaf042713ca6c6951c41db8b15228f161800b61808940",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Assam ABOCWWB; ₹20,000 maternity benefit (up to 2 children); female, age 18–55; >=90 days work; abocwwb.assam.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://abocwwb.assam.gov.in/",
+        "applicationPortal": "https://abocwwb.assam.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H05",
+      "schemeName": "Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "backend_review_dataset (Pradhan Mantri Matru Vandana Yojana (PMMVY 2.0))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Research Review + Official Source",
+      "pdfSupportedFacts": "Verified Centrally Sponsored maternity benefit: ₹5,000 (1st birth) + ₹6,000 (2nd girl child) via DBT; age >=19; MCP card & docs included.",
+      "officialLinks": {
+        "officialWebsite": "https://pmmvy.wcd.gov.in/",
+        "applicationPortal": "https://pmmvy.wcd.gov.in/"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmmvy.wcd.gov.in",
+          "title": "PMMVY 2.0 / Ministry of WCD",
+          "verifiedInformation": "Curated research verified ₹5,000 / ₹6,000 DBT, age >=19, and required documents.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Verify latest Odisha/Telangana participation status under PMMVY 2.0."
+      ]
+    },
+    {
+      "schemeId": "H06",
+      "schemeName": "Nikshay Poshan Yojana (NPY)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "backend_review_dataset (Nikshay Poshan Yojana (NPY))",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Research Review + Official Source",
+      "pdfSupportedFacts": "Officially verified ₹1,000/month DBT nutritional support for all notified TB patients during treatment and official Ni-kshay portal.",
+      "officialLinks": {
+        "officialWebsite": "https://www.nikshay.in",
+        "applicationPortal": "https://www.nikshay.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.nikshay.in",
+          "title": "Ni-kshay Portal (NTEP, MoHFW)",
+          "verifiedInformation": "Confirmed revised ₹1,000/month DBT benefit and official portal via MoHFW/PIB.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "requiredDocuments is empty []; verify exact patient bank/Aadhaar/TB notification documentation checklist on live Ni-kshay/myScheme guidelines."
+      ]
+    },
+    {
+      "schemeId": "H07",
+      "schemeName": "Mukhyamantri Mahila Poshan Yojana",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (mmpyu.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "mmpyu.pdf",
+      "relativePath": "mmpyu.pdf",
+      "sha256Hash": "2d1a1afc2baa3daf6078573051bde544976a70601b586fed2bcb07b85cb5b43d",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Uttarakhand pregnant/lactating women; Eggs or Dates 2 days/week via Anganwadi; Aadhaar + Pregnancy proof.",
+      "officialLinks": {
+        "officialWebsite": "https://wecduk.in",
+        "applicationPortal": "https://wecduk.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://wecduk.in",
+          "title": "Women Empowerment & Child Development Dept., Uttarakhand",
+          "verifiedInformation": "Confirmed scheme administration via Anganwadi Centres and WCD Uttarakhand portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Confirm direct scheme guideline URL/PDF on wecduk.in (offline Anganwadi registration only)."
+      ]
+    },
+    {
+      "schemeId": "H08",
+      "schemeName": "Mamta Taruni Abhiyan",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (mta.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "mta.pdf",
+      "relativePath": "mta.pdf",
+      "sha256Hash": "d299ed3dec3e49594d85dc3aeca99921985dd86debe1123dd48af20f940f1b21",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat adolescent girls (10–19 yrs) & pregnant women; free checkups, IFA, deworming + ₹6,000 cash incentive (FAQ).",
+      "officialLinks": {},
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in",
+          "title": "myScheme / UMANG / Kutch NIC",
+          "verifiedInformation": "Confirmed program scope; no dedicated Gujarat NHM scheme portal URL resolved.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Missing dedicated Gujarat Health/NHM portal URL (currently only on myScheme/UMANG/district PDFs); verify ₹6,000 cash component overlap with JSY/PMMVY."
+      ]
+    },
+    {
+      "schemeId": "H09",
+      "schemeName": "Thalolam Scheme",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (ts-kerala.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "ts-kerala.pdf",
+      "relativePath": "ts-kerala.pdf",
+      "sha256Hash": "9a3407a1bcac1c7fd5bae7f9556f719617f54c32f7b7768393ebb80c920bb0b2",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Kerala Social Security Mission; free treatment + ₹50k initial aid for BPL children <18 with fatal non-cancer diseases; 8 docs.",
+      "officialLinks": {
+        "officialWebsite": "https://socialsecuritymission.kerala.gov.in",
+        "applicationPortal": "https://socialsecuritymission.kerala.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://socialsecuritymission.kerala.gov.in",
+          "title": "Kerala Social Security Mission",
+          "verifiedInformation": "Verified Thalolam Scheme coverage, BPL <18 eligibility, initial ₹50,000 assistance, and official KSSM portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H10",
+      "schemeName": "Free Medical Card for Media Persons",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (fmcmp.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "fmcmp.pdf",
+      "relativePath": "fmcmp.pdf",
+      "sha256Hash": "2506722bee211673126ff2b87eef7fb6dffdbf47f3289c56b6b5aae85469cbfe",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Puducherry DIP; free govt hospital care & A-Class Special Ward for Press Correspondents & families; 3 documents.",
+      "officialLinks": {},
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in",
+          "title": "DOSJE / myScheme Reference",
+          "verifiedInformation": "Confirmed DIP Puducherry address (18 Belcombe St) and email info.pon@nic.in; no dedicated py.gov.in scheme URL resolved.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "No dedicated .py.gov.in official scheme URL found via search; offline submission to Director, DIP Puducherry."
+      ]
+    },
+    {
+      "schemeId": "H11",
+      "schemeName": "Scheme for Grant of Financial Assistance to Industrial Workers/Employee for Purchase of Spectacles",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (sgfaiweps.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "sgfaiweps.pdf",
+      "relativePath": "sgfaiweps.pdf",
+      "sha256Hash": "fd9fdf0bedabd97d197edf4f0a07a9938f77a6cc61a6211534e6f84f637bb1ff",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Goa LWB; up to ₹2,000 spectacles grant for industrial workers (>=1 yr service); 6 documents.",
+      "officialLinks": {
+        "officialWebsite": "https://goa.gov.in",
+        "applicationPortal": "https://goa.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://goa.gov.in",
+          "title": "Government of Goa Portal",
+          "verifiedInformation": "Confirmed Scheme No. V under Goa Labour Welfare Board (no rigid deadline).",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Verify dedicated Goa Labour Welfare Board form/portal sub-URL on labour.goa.gov.in or goa.gov.in."
+      ]
+    },
+    {
+      "schemeId": "H12",
+      "schemeName": "Rehabilitation Treatment For The Disabled",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (rtfd copy.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "rtfd copy.pdf",
+      "relativePath": "rtfd copy.pdf",
+      "sha256Hash": "6d5be118891c80e86b29c14722a870265946d781692d6de351570913e58692c4",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Meghalaya Social Welfare Dept; medical treatment, assistive devices, rehab & training for >40% PwDs; offline via DSWO.",
+      "officialLinks": {
+        "officialWebsite": "https://megsocialwelfare.gov.in",
+        "applicationPortal": "https://megsocialwelfare.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://megsocialwelfare.gov.in",
+          "title": "Meghalaya Social Welfare Department",
+          "verifiedInformation": "Confirmed DSWO offline form submission and 100% state sponsorship.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Verify direct scheme guideline PDF URL and confirm marriage/equipment monetary limits noted in FAQ."
+      ]
+    },
+    {
+      "schemeId": "H13",
+      "schemeName": "Pravasi Bharatiya Bima Yojana",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (pbby copy.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "pbby copy.pdf",
+      "relativePath": "pbby copy.pdf",
+      "sha256Hash": "f3cb56e45d621ad179f132e501db4d1592c724343e305c2848a21f6f08b14382",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MEA mandatory overseas emigrant insurance (₹10L death/PTD, ₹1L medical, ₹50k family/maternity, ₹45k legal); age 18–65.",
+      "officialLinks": {
+        "officialWebsite": "https://www.mea.gov.in",
+        "applicationPortal": "https://www.emigrate.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.mea.gov.in",
+          "title": "Ministry of External Affairs / eMigrate",
+          "verifiedInformation": "Verified all PBBY 2017 benefit amounts, ECR eligibility, and emigrate.gov.in portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H14",
+      "schemeName": "Chief Minister’s Free Cancer Chemotherapy Scheme",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase3_1_needs_review (cmfccs.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "cmfccs.pdf",
+      "relativePath": "cmfccs.pdf",
+      "sha256Hash": "ce1f0c301749895776ae4c0256ca7c6abbc4d93d78b36d14bd352ebcf8f8418a",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Arunachal Pradesh HFW; up to ₹10L/yr free chemotherapy medicines + consultation/counseling at TRIHMS/TCC.",
+      "officialLinks": {},
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://vikaspedia.in",
+          "title": "TRIHMS / Arunachal HFW Helpline (0360-2244248)",
+          "verifiedInformation": "Confirmed ₹10L ceiling and TRIHMS Naharlagun implementation; no direct arunachalpradesh.gov.in scheme URL resolved.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "No official arunachalpradesh.gov.in scheme URL resolved; confirm whether APST non-government residents are eligible alongside State Govt employees."
+      ]
+    },
+    {
+      "schemeId": "H15",
+      "schemeName": "Delhi Arogya Kosh",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase3_1_needs_review (dak copy.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "dak copy.pdf",
+      "relativePath": "dak copy.pdf",
+      "sha256Hash": "d93ffbea256853a76ecb000b5757956110d890d61173f7c37cf0642794e7a115",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "GNCTD Health Dept; up to ₹5L treatment aid for 3-yr Delhi residents with family income <=₹3L.",
+      "officialLinks": {
+        "officialWebsite": "https://health.delhi.gov.in",
+        "applicationPortal": "https://health.delhi.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://health.delhi.gov.in",
+          "title": "Dept. of Health & Family Welfare, GNCTD",
+          "verifiedInformation": "Verified ₹5 lakh limit, 3-yr Delhi residency, <=₹3L family income criterion, and official portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H16",
+      "schemeName": "Financial Grants In Aid To SC/ST Patients Suffering From Cancer And Other Malignant Diseases",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase2_3_needs_review (grants-in-aid-to-scst-patients.pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "grants-in-aid-to-scst-patients.pdf",
+      "relativePath": "grants-in-aid-to-scst-patients.pdf",
+      "sha256Hash": "cf987908bd63c11ae57a716775ed73cf120314d3ccfd04d90a244bda7c6432c8",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Assam SC/ST Cancer Grant; ₹50,000 one-time aid for Assam SC/ST cancer patients; offline via SDWO/ITDP.",
+      "officialLinks": {},
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in",
+          "title": "myScheme Reference",
+          "verifiedInformation": "Confirmed ₹50,000 one-time grant and eligibility; PDF Note says online portal pending Directorate website activation.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "No dedicated Assam Directorate scheme URL found; verify whether online submission portal is live."
+      ]
+    },
+    {
+      "schemeId": "H17",
+      "schemeName": "Janani Suraksha Yojana (JSY)",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "backend_review_dataset (Janani Suraksha Yojana (JSY))",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Research Review + Official Source",
+      "pdfSupportedFacts": "Replaces superseded THASP. NHM institutional delivery cash incentive (₹1,400/₹1,000 LPS; ₹700/₹600 HPS; ₹500 BPL home delivery).",
+      "officialLinks": {
+        "officialWebsite": "https://nhm.gov.in",
+        "applicationPortal": "https://nhm.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://nhm.gov.in",
+          "title": "National Health Mission (MoHFW)",
+          "verifiedInformation": "Verified LPS/HPS rural/urban cash rates and eligibility framework.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "requiredDocuments is empty []; extract full document checklist (MCP card, Aadhaar, BPL/SC/ST cert, bank details) and verify launch date on live NHM/myScheme page."
+      ]
+    },
+    {
+      "schemeId": "H18",
+      "schemeName": "Chief Minister’s Comprehensive Health Insurance Scheme - Tamil Nadu",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (cmchis-tn.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "cmchis-tn.pdf",
+      "relativePath": "cmchis-tn.pdf",
+      "sha256Hash": "92648dbb2e4a7d4d3a6e1a4f0d8e9fdc4e5583f7f9f2b8c7acf1e3c456ad2224",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "TN CMCHIS (Differently Abled variant in PDF); universal coverage for PwDs & families without income cap; ₹5L/yr via cmchistn.com.",
+      "officialLinks": {
+        "officialWebsite": "https://www.cmchistn.com",
+        "applicationPortal": "https://www.cmchistn.com"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.cmchistn.com",
+          "title": "Chief Minister's Comprehensive Health Insurance Scheme (TN)",
+          "verifiedInformation": "Verified ₹5,00,000/family/yr coverage, 1,090+ procedures, AB-PMJAY integration, and official portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H19",
+      "schemeName": "Chief Minister’s Free Diagnostic Services",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (cmfds.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "cmfds.pdf",
+      "relativePath": "cmfds.pdf",
+      "sha256Hash": "fd9cefb7a816b7229aab8e577e1949f7a1b3a65dc9c201df31d1ae8612e4f8a5",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Assam NHM; free CT Scan, X-Ray, and Pathology Lab services at govt hospitals/PHCs/CHCs irrespective of APL/BPL.",
+      "officialLinks": {
+        "officialWebsite": "https://nhm.assam.gov.in",
+        "applicationPortal": "https://nhm.assam.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://nhm.assam.gov.in",
+          "title": "National Health Mission, Assam",
+          "verifiedInformation": "Verified free CT scan, X-ray, and laboratory services across Assam govt facilities regardless of APL/BPL.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "H20",
+      "schemeName": "Mahatma Jyotirao Phule Jan Arogya Yojana",
+      "targetBucket": "Health & Healthcare",
+      "originSource": "phase4_1_needs_review (mjpjay.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "mjpjay.pdf",
+      "relativePath": "mjpjay.pdf",
+      "sha256Hash": "9fdb9135c0286f79180f97b1d5335398e42213fa9b4ef59dc0d4e37b47f43969",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Maharashtra MJPJAY; ₹1.5L/family/yr (₹2.5L Renal Transplant), 996 procedures, 12-hr pre-auth; jeevandayee.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.jeevandayee.gov.in",
+        "applicationPortal": "https://www.jeevandayee.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.jeevandayee.gov.in",
+          "title": "Mahatma Jyotirao Phule Jan Arogya Yojana Official Portal",
+          "verifiedInformation": "Verified official portal, helplines (155388 / 1800 233 2200), network hospitals, and coverage framework.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A01",
+      "schemeName": "PM Kisan Samman Nidhi",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "mongodb_existing (PM Kisan Samman Nidhi)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Verified DB #1: ₹6,000/yr in 3 installments via DBT; landholding farmers; pmkisan.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://pmkisan.gov.in/",
+        "applicationPortal": "https://pmkisan.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmkisan.gov.in/",
+          "title": "PM-KISAN Official Portal",
+          "verifiedInformation": "Already verified in MongoDB & schemes.normalized.json.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A02",
+      "schemeName": "Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop (PMKSY-PDMC)",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "mongodb_existing (Pradhan Mantri Krishi Sinchayee Yojana: Per Drop More Crop (PMKSY-PDMC))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Verified DB #12: DBT micro-irrigation subsidy up to 5 hectares; BIS-marked systems required.",
+      "officialLinks": {
+        "officialWebsite": "https://www.myscheme.gov.in/schemes/pmksypdmc",
+        "applicationPortal": "https://www.myscheme.gov.in/schemes/pmksypdmc"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in/schemes/pmksypdmc",
+          "title": "PMKSY-PDMC (myScheme)",
+          "verifiedInformation": "Verified 5-ha ceiling & BIS mandate; exact % tier varies by state/farmer category.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Exact percentage subsidy tier (Small/Marginal vs Other) varies by state guidelines."
+      ]
+    },
+    {
+      "schemeId": "A03",
+      "schemeName": "Kisan Credit Card (KCC)",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "mongodb_existing (Kisan Credit Card (KCC))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Verified DB #13: Revolving crop/term agricultural credit; collateral above ₹1.60L/₹3.00L.",
+      "officialLinks": {
+        "officialWebsite": "https://www.myscheme.gov.in/schemes/kcc",
+        "applicationPortal": "https://www.myscheme.gov.in/schemes/kcc"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in/schemes/kcc",
+          "title": "Kisan Credit Card (myScheme)",
+          "verifiedInformation": "Verified eligibility (incl. tenant/sharecropper/SHG) & processing time.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Confirm current annual interest subvention / prompt repayment incentive rate each FY."
+      ]
+    },
+    {
+      "schemeId": "A04",
+      "schemeName": "Cluster Mei Bagwani Ki Yojana",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "mongodb_existing (Cluster Mei Bagwani Ki Yojana)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Verified DB #14: Bihar horticulture cluster subsidy ₹1L–₹2L/acre; 0.25–10 acres.",
+      "officialLinks": {
+        "officialWebsite": "https://www.myscheme.gov.in/schemes/cmbky",
+        "applicationPortal": "https://www.myscheme.gov.in/schemes/cmbky"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.myscheme.gov.in/schemes/cmbky",
+          "title": "Cluster Mei Bagwani Ki Yojana (myScheme)",
+          "verifiedInformation": "Verified Bihar crop rates, acreage bounds, and DBT workflow.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Confirm direct Bihar horticulture DBT portal URL alongside myScheme link."
+      ]
+    },
+    {
+      "schemeId": "A05",
+      "schemeName": "Kisan Parivahan Yojana (Gujarat)",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "mongodb_existing (Kisan Parivahan Yojana (Gujarat))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Verified DB #15: Gujarat 35%/25% vehicle subsidy up to ₹75,000/₹50,000; ikhedut.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://ikhedut.gujarat.gov.in/",
+        "applicationPortal": "https://ikhedut.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://ikhedut.gujarat.gov.in/",
+          "title": "i-Khedut Portal (Gujarat)",
+          "verifiedInformation": "Verified rates, 600–1,500 kg capacity rule, and i-Khedut portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A06",
+      "schemeName": "Assistance for Power Driven Chaff Cutter Scheme under Integrated Fodder Development Scheme (General Category)",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#5)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "apdccsifdsgc copy.pdf",
+      "relativePath": "apdccsifdsgc copy.pdf",
+      "sha256Hash": "728da8a3beb406395a0403009d365fd04fd008b544eca919f80fab42600fa51e",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat Animal Husbandry; 75% or ₹18,000 power-driven chaff cutter subsidy for General category dairy farmers (>=5 animals).",
+      "officialLinks": {
+        "officialWebsite": "https://ikhedut.gujarat.gov.in/",
+        "applicationPortal": "https://ikhedut.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A07",
+      "schemeName": "Assistance for Tools, Equipment, Shorting/Grading Equipment, PHM Equipment for General Category (HRT-2)",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#8)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "atesgephmgchrt2 copy.pdf",
+      "relativePath": "atesgephmgchrt2 copy.pdf",
+      "sha256Hash": "d3a2164505bb9ebd0542a5b2481a46b33d149fb00b2a950296d18c78c81640c4",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat Horticulture; 75%/₹3,750 (General farmers) or 90%/₹7,50,000 (groups PHM); ikhedut.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://ikhedut.gujarat.gov.in/",
+        "applicationPortal": "https://ikhedut.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A08",
+      "schemeName": "Green House",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#27)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "gh.pdf",
+      "relativePath": "gh.pdf",
+      "sha256Hash": "84ab666976e4b04f2d816e6f251f51cd598a3d13f07e5ab00a7a2971d6d380f3",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Rajasthan Horticulture; 50%/70% (+25%) Green House subsidy up to 4,000 sq m; sso.rajasthan.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sso.rajasthan.gov.in/register",
+        "applicationPortal": "https://sso.rajasthan.gov.in/register"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A09",
+      "schemeName": "Krishi Unnati Yojana - MOVCDNER",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (kuy-movcdner(1).pdf)",
+      "phase5Status": "PENDING_VERIFICATION",
+      "originalPdfFilename": "kuy-movcdner(1).pdf",
+      "relativePath": "kuy-movcdner(1).pdf",
+      "sha256Hash": "2db451b7ed43df8c6d92618dba70fbb3a16928e6e27da2b006a56d44f261233c",
+      "pdfPageCount": 3,
+      "pdfPagesCited": "Pages 1–3",
+      "pdfSupportedFacts": "Replaces phased-down Godhan Nyay Yojana. MoAFW MOVCDNER organic value chain scheme for 8 NE states.",
+      "officialLinks": {
+        "officialWebsite": "https://nconf.gov.in",
+        "applicationPortal": "https://www.jaivikkheti.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://nconf.gov.in",
+          "title": "National Centre for Organic and Natural Farming / Jaivik Kheti",
+          "verifiedInformation": "Confirmed active portals nconf.gov.in, jaivikkheti.in, apeda.gov.in/tracenet, and movcd.dac.gov.in reference.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "Confirm current FY 2026–27 active funding guidelines beyond 12th Plan text on movcd.dac.gov.in / State Lead Agencies."
+      ]
+    },
+    {
+      "schemeId": "A10",
+      "schemeName": "Mukhyamantri Krishi Utpadan Sanrakshan Yojana",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#49)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mkusy.pdf",
+      "relativePath": "mkusy.pdf",
+      "sha256Hash": "5c334ebdaa84d11d8548f916bcc128f0e4bb906e5891543d9f2cd0744a737509",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "HP Dept of Agriculture; Solar Fencing (80–85%), Anti-Hail Net (80%), Polyhouse Renovation (70%); agridbt.hp.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://agridbt.hp.gov.in/agri/#/Login",
+        "applicationPortal": "https://agridbt.hp.gov.in/agri/#/Login"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A11",
+      "schemeName": "Breed Multiplication Farm Entrepreneurship",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#10)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "bmfe.pdf",
+      "relativePath": "bmfe.pdf",
+      "sha256Hash": "322ff031a6a9a981ca6aba246abe4610646af445938671da22e1c16e817443c3",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "DAHD/NDDB pan-India; 50% capital subsidy up to ₹2.00 Cr for dairy breed multiplication farms (>=200 cattle, >=5 acres).",
+      "officialLinks": {
+        "officialWebsite": "https://www.nddb.coop/information/establishment-of-breed-multiplication-farms",
+        "applicationPortal": "https://www.nddb.coop/information/establishment-of-breed-multiplication-farms"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A12",
+      "schemeName": "MMKY-New Tank Excavation Under Brackish Water Aquaculture",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_structured (#50)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mmky-ntebwa.pdf",
+      "relativePath": "mmky-ntebwa.pdf",
+      "sha256Hash": "a690125b9c985895d6f12377dff8771ece076ab700c357848305f36abc84331b",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Odisha Fisheries & ARD Dept (coastal districts); 40%/60% brackish water pond subsidy (₹5.6L/₹8.4L per Ha, max 2 Ha); sugam.odisha.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sugam.odisha.gov.in/website/home",
+        "applicationPortal": "https://sugam.odisha.gov.in/website/home"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A13",
+      "schemeName": "National Agriculture Market",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase3_1_structured (e-nam.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "e-nam.pdf",
+      "relativePath": "e-nam.pdf",
+      "sha256Hash": "cad367776cbaabbc383839b12b9662d7c502c8ec686b47b29662a3843b1b750f",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "MoAFW e-NAM pan-India online agri trading portal; zero farmer fee; https://www.enam.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.enam.gov.in",
+        "applicationPortal": "https://www.enam.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.enam.gov.in",
+          "title": "e-NAM Official Portal (MoAFW)",
+          "verifiedInformation": "Verified official HTTPS portal, zero farmer registration fee, online/mobile/mandi registration, and 1800-270-0224 helpline.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A14",
+      "schemeName": "Agri-Clinics And Agri-Business Centres Scheme",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (acandabc copy.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "acandabc copy.pdf",
+      "relativePath": "acandabc copy.pdf",
+      "sha256Hash": "d64ea9f0f15cc96ac931efe09c2ea12d7fdbfd93a3710e7c67fe4d4c68d5a950",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Replaces concluded APEDA 15th FC scheme. MoAFW/NABARD/MANAGE Agri-Clinics & Agri-Business Centres; 45-day training + 36%/44% subsidy up to ₹20L–₹100L.",
+      "officialLinks": {
+        "officialWebsite": "https://www.agriclinics.net",
+        "applicationPortal": "https://acabcmis.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://acabcmis.gov.in",
+          "title": "AC&ABC Official Portal (MANAGE / NABARD / MoAFW)",
+          "verifiedInformation": "Verified 45-day training, 36%/44% NABARD back-end subsidy ceilings, eligibility, and official portals agriclinics.net & acabcmis.gov.in.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A15",
+      "schemeName": "Financial Assistance for Setting up Crab Culture Unit",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (fasuccu copy.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "fasuccu copy.pdf",
+      "relativePath": "fasuccu copy.pdf",
+      "sha256Hash": "385f0594ecd4e1dc2628f78e7ec338f0865f6d28978e9486c209f34451ee4696",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Goa Fisheries; Crab Culture 25% up to ₹1.5L/ha + Seed/Feed 50% up to ₹75k/ha (max 2 ha); 13 documents; fisheries.goa.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.fisheries.goa.gov.in",
+        "applicationPortal": "https://fisheries.goa.gov.in/wp-content/uploads/2020/08/Crab-Unit-1.pdf"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A16",
+      "schemeName": "Assistance to General Farmers for Installation of Submersible / Centrifugal Motor Pumpsets With Accessories",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (agfiscmpwa copy.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "agfiscmpwa copy.pdf",
+      "relativePath": "agfiscmpwa copy.pdf",
+      "sha256Hash": "1f4186872f2d8f5ef5f328ccae1a5ee1c7801846018520e05f0c6147f9373e2c",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Puducherry Dept of Agriculture; 65% subsidy max ₹50,000/- on motor pumpsets for General farmers (>=1.5 acres); agri.py.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://agri.py.gov.in",
+        "applicationPortal": "https://agri.py.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://agri.py.gov.in",
+          "title": "Dept. of Agriculture & Farmers Welfare, Puducherry",
+          "verifiedInformation": "Verified 65% / ₹50,000 ceiling, 1.5-acre/10-yr bond rules, ECS disbursement, and official portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A17",
+      "schemeName": "National Beekeeping & Honey Mission",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (nbhm.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "nbhm.pdf",
+      "relativePath": "nbhm.pdf",
+      "sha256Hash": "22750ce24c95f195f9a517c486ae22653a89b0ebb35a65959584ed5f21fcac2e",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "MoAFW / National Bee Board NBHM; scientific beekeeping, infra & ₹20k+₹50k women SHG support; nbb.gov.in & madhukranti.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.nbb.gov.in",
+        "applicationPortal": "https://madhukranti.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.nbb.gov.in",
+          "title": "National Bee Board & Madhukranti Portal",
+          "verifiedInformation": "Verified NBHM implementing agency (NBB), Mini Missions, Madhukranti registration, and official URLs.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A18",
+      "schemeName": "Financial Assistance to Mussel Culture and Oyster Farming in Goa",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (famcofg copy.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "famcofg copy.pdf",
+      "relativePath": "famcofg copy.pdf",
+      "sha256Hash": "f29ced9c88fa413d92329dd66b222746051f05844b9923009f3d683d256ceeba",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Goa Fisheries; Mussel/Oyster 50% subsidy ₹25k–₹40k/unit (max 2 units); 15-yr resident; fisheries.goa.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.fisheries.goa.gov.in",
+        "applicationPortal": "https://fisheries.goa.gov.in/wp-content/uploads/2020/08/Mussel-Oyster-1.pdf"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A19",
+      "schemeName": "Supply of Insulated Boxes",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (sib.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "sib.pdf",
+      "relativePath": "sib.pdf",
+      "sha256Hash": "9541742f7d9f1a2d39fa2f8c8f34995e09dcdf7851ede5b360bea8896f20d09a",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Goa Fisheries; 75% subsidy on insulated fish boxes (₹1.5k / ₹7k / ₹15k); fisheries.goa.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.fisheries.goa.gov.in",
+        "applicationPortal": "https://fisheries.goa.gov.in/schemes-services/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "A20",
+      "schemeName": "RKVY Soil Health and Fertility - Soil Health Card",
+      "targetBucket": "Agriculture & Farmers Welfare",
+      "originSource": "phase4_1_needs_review (rkvyshfshc copy.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "rkvyshfshc copy.pdf",
+      "relativePath": "rkvyshfshc copy.pdf",
+      "sha256Hash": "b8116f16e476785340f18ed8a7503e2b57738efefe097659d6d9c88b62762e17",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MoAFW RKVY Soil Health Card; free 12-parameter soil testing & fertilizer recommendations for all farmers; soilhealth.dac.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://soilhealth.dac.gov.in",
+        "applicationPortal": "https://soilhealth.dac.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://soilhealth.dac.gov.in",
+          "title": "Soil Health Card Portal (MoAFW)",
+          "verifiedInformation": "Verified official portal, free card download/search, and 12-parameter nutrient dashboard.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M01",
+      "schemeName": "Pradhan Mantri Mudra Yojana",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "mongodb_existing (Pradhan Mantri Mudra Yojana)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #6 verified with official Tarun Plus ₹20L expansion and mudra.org.in / jansamarth.in portals.",
+      "officialLinks": {
+        "officialWebsite": "https://www.mudra.org.in",
+        "applicationPortal": "https://www.jansamarth.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.mudra.org.in",
+          "title": "MUDRA / JanSamarth / PIB",
+          "verifiedInformation": "Verified Shishu/Kishor/Tarun/Tarun Plus (₹20L limit effective Oct 24, 2024) and official portals.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M02",
+      "schemeName": "PM SVANidhi",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "mongodb_existing (PM SVANidhi)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #7 verified with Union Cabinet extension to March 31, 2030 and enhanced ₹15k/₹25k/₹50k tranches.",
+      "officialLinks": {
+        "officialWebsite": "https://pmsvanidhi.mohua.gov.in",
+        "applicationPortal": "https://pmsvanidhi.mohua.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmsvanidhi.mohua.gov.in",
+          "title": "PM SVANidhi Portal / PIB",
+          "verifiedInformation": "Verified restructured extension up to March 31, 2030, ₹15k/₹25k/₹50k tranches, and RuPay Credit Card.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M03",
+      "schemeName": "SERB-Technology Translation Award",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#80)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "serb-tetra.pdf",
+      "relativePath": "serb-tetra.pdf",
+      "sha256Hash": "e5e88232132dee0e4b2e6a03c4fb0831a020b3a3315f51c8db5dff019fe67995",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Replaces closed AP SWLHPS. MoST (SERB); up to ₹15L/yr for 2 yrs for patent commercialization by PIs; serbonline.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.serbonline.in",
+        "applicationPortal": "https://www.serbonline.in"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M04",
+      "schemeName": "Special Credit Linked Capital Subsidy Scheme (SCLCSS) for Scheduled Caste/Scheduled Tribe",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_needs_review (sclcss.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "sclcss.pdf",
+      "relativePath": "sclcss.pdf",
+      "sha256Hash": "4cd92ff049c42e6731bfeda80da22cbf31e76f1840c24f4df350b4426fe7a75a",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Replaces superseded YSR Nethanna Nestham. Ministry of MSME (NSSH) SCLCSS; 25% capital subsidy up to ₹25L for SC/ST MSE plant & machinery.",
+      "officialLinks": {
+        "officialWebsite": "https://www.scsthub.in",
+        "applicationPortal": "https://sclcss.msme.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://sclcss.msme.gov.in",
+          "title": "SCLCSS Portal (Ministry of MSME)",
+          "verifiedInformation": "Verified 25% subsidy up to ₹25 lakh, Udyam MSE + PLI bank routing, and official portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M05",
+      "schemeName": "Coir Vikas Yojana- Export Market Promotion Scheme",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase2_3_structured (cvy-emps.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "cvy-emps.pdf",
+      "relativePath": "cvy-emps.pdf",
+      "sha256Hash": "5e2a05e4a075af27f1175576b7de6ab0c6d31f0743e1caa072b3ca73267d57fd",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "MoMSME Coir Board Export Market Promotion; ₹1.00L space rent, ₹1.50L airfare, ₹25k freight caps; coirservices.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.coirservices.gov.in",
+        "applicationPortal": "https://www.coirservices.gov.in"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M06",
+      "schemeName": "Telecom Technology Development Fund",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase3_1_structured (ttdf.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "ttdf.pdf",
+      "relativePath": "ttdf.pdf",
+      "sha256Hash": "c01fa7662e59f8a8d138a8818a168ed882536db7ca8f26e4a7d5955907e75464",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "DoT / USOF (Digital Bharat Nidhi) TTDF; milestone-based indigenous telecom R&D grants; usof.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://usof.gov.in/en/home",
+        "applicationPortal": "https://usof.gov.in/en/home"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://usof.gov.in/en/home",
+          "title": "USOF / Department of Telecommunications",
+          "verifiedInformation": "Verified no rigid fixed upper cap, 4-installment 2-year milestone structure, and official USOF portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M07",
+      "schemeName": "PM Vishwakarma Yojana",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "backend_review_dataset (PM Vishwakarma Yojana)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Research Review + Official Source",
+      "pdfSupportedFacts": "Verified artisan/craftsperson scheme across 18 trades: ₹500/day stipend, ₹15k toolkit, ₹3L loan; age >=18.",
+      "officialLinks": {
+        "officialWebsite": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme",
+        "applicationPortal": "https://rules.myscheme.gov.in/en/check-eligibility/pmv?source=myscheme"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmvishwakarma.gov.in",
+          "title": "PM Vishwakarma Portal / myScheme",
+          "verifiedInformation": "Verified benefits, 18 traditional trades, age >=18, and 2023–2028 outlay.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": [
+        "requiredDocuments is empty []; confirm Aadhaar, Ration Card, Bank Passbook checklist on pmvishwakarma.gov.in."
+      ]
+    },
+    {
+      "schemeId": "M08",
+      "schemeName": "Hathkargha Samvardhan Sahayata",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_needs_review (hss.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "hss.pdf",
+      "relativePath": "hss.pdf",
+      "sha256Hash": "4a09d2fd514dc543cc030bf18e42513490c09edacf1156079b5ede44d2d3341a",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Ministry of Textiles NHDP Hathkargha Samvardhan Sahayata; 90% GoI / 10% weaver share for looms & accessories; handlooms.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://handlooms.nic.in",
+        "applicationPortal": "https://myhandlooms.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://handlooms.nic.in",
+          "title": "DC Handlooms / Ministry of Textiles",
+          "verifiedInformation": "Verified 90%/10% funding share, WSC camp selection, and official portals handlooms.nic.in & myhandlooms.gov.in.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M09",
+      "schemeName": "Msme Skill Training And Employment Scheme",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase2_3_structured (msme-stes.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "msme-stes.pdf",
+      "relativePath": "msme-stes.pdf",
+      "sha256Hash": "d19db194721d51c39390ca841cb114d415db9d4bd9dfe45c81157988c30f325d",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "TN MSME Skill Training & Employment; ₹2,000/mo/trainee subsidy up to 6 mos + ₹5k stipend; msmeonline.tn.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://msmeonline.tn.gov.in/ammaskill/index.php",
+        "applicationPortal": "https://msmeonline.tn.gov.in/ammaskill/index.php"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M10",
+      "schemeName": "Loan Based Schemes For Safai Karamchari - Scheme For Pay And Use Community Toilets",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase3_1_structured (lbssk-spuct.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "lbssk-spuct.pdf",
+      "relativePath": "lbssk-spuct.pdf",
+      "sha256Hash": "38a2dcbeaf4e2b24442ca4369f12c1eb93ca1c7d19b8949d4562c521b8aaa89a",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MoSJ&E / NSKFDC Pay & Use Community Toilets; term loan up to ₹25L @ 4% (1% women rebate); offline via SCAs/banks; nskfdc.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://nskfdc.nic.in",
+        "applicationPortal": "https://nskfdc.nic.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://nskfdc.nic.in",
+          "title": "NSKFDC Official Portal",
+          "verifiedInformation": "Verified ₹25.00 lakh loan ceiling, 4% rate + rebates, offline SCA/PSB/RRB submission, and official nskfdc.nic.in domain.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M11",
+      "schemeName": "Subsidy for Asset Creation for Intellectual Property: Patent Registration",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase3_1_structured (sfacfippr.pdf)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "sfacfippr.pdf",
+      "relativePath": "sfacfippr.pdf",
+      "sha256Hash": "cccad0311a83cd7d61b8cdadcba4647607093417d7e710a6955ba6396bcfc78e",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "TN MSME Patent Registration IP Subsidy; 75% up to ₹3,00,000 per patent; msmeonline.tn.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.msmeonline.tn.gov.in/incentives/know_your_eligibility.php",
+        "applicationPortal": "https://www.msmeonline.tn.gov.in/incentives/app_track.php"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M12",
+      "schemeName": "Export Promotion Council Membership Reimbursement Scheme for Scheduled Caste/Scheduled Tribe",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#23)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "epcmrs copy.pdf",
+      "relativePath": "epcmrs copy.pdf",
+      "sha256Hash": "2ca29753e4a65b20a0253be347c87fb9ebe59aff247dee685fedc645e003fe78",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MoMSME NSSH EPC Membership Reimbursement; 80% or ₹20,000/FY for SC/ST MSEs; scsthub.in/nssh-schemes/.",
+      "officialLinks": {
+        "officialWebsite": "https://www.scsthub.in/nssh-schemes/",
+        "applicationPortal": "https://www.scsthub.in/nssh-schemes/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M13",
+      "schemeName": "Innovations for Defence Excellence",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#34)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "idex.pdf",
+      "relativePath": "idex.pdf",
+      "sha256Hash": "3ed038bb67481656a5536d4a5971f9502f57c299dadec7b113bc316c901f583d",
+      "pdfPageCount": 4,
+      "pdfPagesCited": "Pages 1–4",
+      "pdfSupportedFacts": "Ministry of Defence iDEX SPARK; ₹1.50 Cr / ₹10 Cr grants + incubator support; idex.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://idex.gov.in",
+        "applicationPortal": "https://idex.gov.in/challenge-categories"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M14",
+      "schemeName": "Loan Based Schemes For Safai Karamchari - Swachhta Udyami Yojana – Swachhta Se Sampannta Ki Aur",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#41)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "lbssk-suy.pdf",
+      "relativePath": "lbssk-suy.pdf",
+      "sha256Hash": "c89d0816b3c1e64dc6ac214b08571467f55b2a314c2a406fd6488afa8c75c8ea",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MoSJ&E / NSKFDC Swachhta Udyami Yojana; sanitation vehicle loan up to ₹50L @ 4% + up to ₹3.25L capital subsidy; nskfdc.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://nskfdc.nic.in",
+        "applicationPortal": "https://nskfdc.nic.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://nskfdc.nic.in",
+          "title": "NSKFDC Swachhta Udyami Yojana",
+          "verifiedInformation": "Verified ₹15L/₹50L loan limits, 4% rate + rebates, SCA/PSB/RRB offline application, and nskfdc.nic.in portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M15",
+      "schemeName": "Mukhya Mantri Yuva Udyami Yojana",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#53)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "myuy.pdf",
+      "relativePath": "myuy.pdf",
+      "sha256Hash": "c89283de2630f1c0c0941164918005bd7635cadf5f6efdf10a884379adea4a56",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "MP MSME Mukhya Mantri Yuva Udyami Yojana; ₹10L–₹2Cr loans, 15%/20% margin money, 5%/6% interest subsidy; age 18–40, 10th pass.",
+      "officialLinks": {
+        "officialWebsite": "https://msme.mponline.gov.in/",
+        "applicationPortal": "https://msme.mponline.gov.in/Portal/Services/msme2019/landing.html"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M16",
+      "schemeName": "Promotion of Energy Audit and Conservation of Energy (PEACE): Incentive for Implementing Energy Audit Recommendations",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#63)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "peaceifiear copy.pdf",
+      "relativePath": "peaceifiear copy.pdf",
+      "sha256Hash": "cc41f18700eb2943e627a44c1db160f48ecd2fd0568f838c0ac00adcc3bce604",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "TN MSME PEACE; 50% up to ₹10L for >=10% energy savings in manufacturing MSMEs; msmeonline.tn.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.msmeonline.tn.gov.in/incentives/know_your_eligibility.php",
+        "applicationPortal": "https://www.msmeonline.tn.gov.in/incentives/dea_sub.php?id=New%20Application"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M17",
+      "schemeName": "Scheme of Fund for Regeneration of Traditional Industries",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#82)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "sfurti.pdf",
+      "relativePath": "sfurti.pdf",
+      "sha256Hash": "92ffbb641fb2567123db9d2c763326d4a08f62714eb0b790e684cb2550767a2d",
+      "pdfPageCount": 3,
+      "pdfPagesCited": "Pages 1–3",
+      "pdfSupportedFacts": "MoMSME SFURTI; up to ₹8 Cr cluster grants for traditional industries; sfurti.msme.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sfurti.msme.gov.in/SFURTI/SignUp.aspx",
+        "applicationPortal": "https://sfurti.msme.gov.in/SFURTI/SignUp.aspx"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M18",
+      "schemeName": "Startup India Seed Fund Scheme- For Incubators",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#83)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "sisfs-fi.pdf",
+      "relativePath": "sisfs-fi.pdf",
+      "sha256Hash": "781689bae485fcaad7cb3a27b10b9c9fb8800c73d2504541aed53ca91fe96a63",
+      "pdfPageCount": 4,
+      "pdfPagesCited": "Pages 1–4",
+      "pdfSupportedFacts": "MoCI DPIIT Startup India Seed Fund (Incubators); up to ₹5 Cr grant + 5% mgmt fee; seedfund.startupindia.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.startupindia.gov.in",
+        "applicationPortal": "https://seedfund.startupindia.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M19",
+      "schemeName": "Tejaswini-the Radiant",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_structured (#92)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "ttr.pdf",
+      "relativePath": "ttr.pdf",
+      "sha256Hash": "9031a321ec06a3c1f41f47c8cb53d2bfc317c7e30d0fed55e3562b8dcc62603c",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Mission Youth J&K Tejaswini; women age 18–35, 10th pass; ₹5L loan + ₹50k subsidy + ₹0.60L interest subsidy; missionyouthjk.in.",
+      "officialLinks": {
+        "officialWebsite": "https://missionyouthjk.in/",
+        "applicationPortal": "https://missionyouthjk.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "M20",
+      "schemeName": "National Handloom Development Programme: Concessional Credit/Weaver MUDRA Scheme",
+      "targetBucket": "Entrepreneurship & MSME",
+      "originSource": "phase4_1_needs_review (nhdpccwms.pdf)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": "nhdpccwms.pdf",
+      "relativePath": "nhdpccwms.pdf",
+      "sha256Hash": "9a30bb84169d6899ca711b9a0a8e953bf8a33d077943deffe0eedadda115604b",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Ministry of Textiles NHDP Weaver MUDRA; 20% margin money up to ₹25k/₹20L + 6% interest + 3-yr credit guarantee; myhandlooms.gov.in & jansamarth.in.",
+      "officialLinks": {
+        "officialWebsite": "https://myhandlooms.gov.in",
+        "applicationPortal": "https://www.jansamarth.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://myhandlooms.gov.in",
+          "title": "DC Handlooms / JanSamarth",
+          "verifiedInformation": "Verified margin money caps, 6%/7% subvention, CGTMSE/NCGTC guarantee, and official portals.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S01",
+      "schemeName": "e-Shram",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "mongodb_existing (e-Shram)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #2 verified: age 16–59, unorganized workers, EPFO/ESIC/taxpayer exclusions, eshram.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://eshram.gov.in",
+        "applicationPortal": "https://eshram.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://eshram.gov.in",
+          "title": "Official e-Shram Portal (MoLE)",
+          "verifiedInformation": "Verified age 16–59, ₹2L/₹1L insurance, EPFO/ESIC/taxpayer exclusions, and official portal.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S02",
+      "schemeName": "Sukanya Samriddhi Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "mongodb_existing (Sukanya Samriddhi Yojana)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #8 verified via NSI/PIB: 8.2% p.a., ₹250–₹1.5L/FY, girl <10 yrs, nsiindia.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://www.nsiindia.gov.in",
+        "applicationPortal": "https://www.nsiindia.gov.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://www.nsiindia.gov.in",
+          "title": "National Savings Institute (Ministry of Finance)",
+          "verifiedInformation": "Verified 8.2% p.a. interest rate, ₹250/₹1.5L limits, age 0–10 eligibility, and 21-yr maturity.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S03",
+      "schemeName": "Atal Pension Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "mongodb_existing (Atal Pension Yojana)",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #9 verified via PFRDA/JanSuraksha: age 18–40, ₹1k–₹5k pension at 60, taxpayer exclusion.",
+      "officialLinks": {
+        "officialWebsite": "https://www.jansuraksha.gov.in",
+        "applicationPortal": "https://npscra.nsdl.co.in"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://jansuraksha.gov.in",
+          "title": "JanSuraksha / PFRDA",
+          "verifiedInformation": "Verified age 18–40, savings account requirement, Oct 1, 2022 income-tax exclusion, and official portals.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S04",
+      "schemeName": "Pradhan Mantri Awas Yojana - Urban 2.0 (PMAY-U 2.0)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "mongodb_existing (Pradhan Mantri Awas Yojana - Urban 2.0 (PMAY-U 2.0))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #16 enriched with verified MoHUA PMAY-U 2.0 document checklist.",
+      "officialLinks": {
+        "officialWebsite": "https://pmay-urban.gov.in/",
+        "applicationPortal": "https://pmaymis.gov.in/pmaymis2_2024/PMAY_SURVEY/EligiblityCheck.aspx"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://pmay-urban.gov.in/",
+          "title": "PMAY-U 2.0 Official Portal (MoHUA)",
+          "verifiedInformation": "Verified EWS/LIG/MIG guidelines and required document checklist.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S05",
+      "schemeName": "Mukhyamantri Jankalyan (Sambal 2.0) Yojana (Madhya Pradesh)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "mongodb_existing (Mukhyamantri Jankalyan (Sambal 2.0) Yojana (Madhya Pradesh))",
+      "phase5Status": "OFFICIALLY_VERIFIED",
+      "originalPdfFilename": null,
+      "relativePath": null,
+      "sha256Hash": null,
+      "pdfPageCount": null,
+      "pdfPagesCited": "Existing DB + Official Source",
+      "pdfSupportedFacts": "Existing DB #17 verified with MP Sambal 2.0 age bounds (18–60) & Aadhaar/Samagra DBT requirements.",
+      "officialLinks": {
+        "officialWebsite": "https://sambal.mp.gov.in/",
+        "applicationPortal": "https://sambal.mp.gov.in/"
+      },
+      "officiallyVerifiedSources": [
+        {
+          "url": "https://sambal.mp.gov.in/",
+          "title": "MP Sambal 2.0 Portal",
+          "verifiedInformation": "Verified 18–60 registration age bounds, MP domicile, unorganized worker category, and Samagra/Aadhaar DBT.",
+          "verificationDate": "2026-12-18"
+        }
+      ],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S06",
+      "schemeName": "Bicycle Scheme (HBOCWWB)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#11)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "bs-hbocwwb.pdf",
+      "relativePath": "bs-hbocwwb.pdf",
+      "sha256Hash": "336c45af2c0bbfef4d7def713993bd0e6b2a7b75b1de0d006d050814be5aa576",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Haryana HBOCWWB; ₹3,000 once in 3 yrs for bicycle; >=1 yr regular membership; 10 docs; saralharyana.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://hrylabour.gov.in/",
+        "applicationPortal": "https://saralharyana.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S07",
+      "schemeName": "Death Assistance For Registered Worker (HBOCWWB)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#13)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "darw-hbocwwb copy.pdf",
+      "relativePath": "darw-hbocwwb copy.pdf",
+      "sha256Hash": "8871dbb513a5d777eeaa316267c6f784ecd0ff41dddeb89da8c66800fc85e832",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Haryana HBOCWWB; ₹2,00,000 natural death assistance to legal heir/nominee; saralharyana.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://saralharyana.gov.in/",
+        "applicationPortal": "https://saralharyana.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S08",
+      "schemeName": "Kachara Binane Vaale Hetu Suraksha Upakaran Sahaayata Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#39)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "kbvhsusy.pdf",
+      "relativePath": "kbvhsusy.pdf",
+      "sha256Hash": "825c01563a0673039841b1e9b7b3dbfe711ba2d62023b330fd6c2f04236ddfa3",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Labor Dept; Gloves, Shoes & Rain Coat or CSID cash aid for registered waste pickers aged 18–60; cglabour.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S09",
+      "schemeName": "Asangathit Karmakaar Silai Machine Sahayata Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#3)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "aksmsy copy.pdf",
+      "relativePath": "aksmsy copy.pdf",
+      "sha256Hash": "b118faec8d04613a9f4e73940a8c4adaca640c3933cf4e9e29dbd27eaad990cb",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Silai Machine Sahayata; registered women workers age 18–50; cglabour.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/ShramAyuktHome.aspx",
+        "applicationPortal": "https://cglabour.nic.in/ShramAyuktHome.aspx"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S10",
+      "schemeName": "Disable Marriage Scheme (Divyang Lagna Sahay)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#16)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "dmadls copy.pdf",
+      "relativePath": "dmadls copy.pdf",
+      "sha256Hash": "fa7e61c55a48f1c7bc5c1776c9256efc8e6b0eedf4036861b57fc6793d8c0f8f",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat Social Defence; ₹1,00,000 / ₹50,000 PwD marriage incentive; esamajkalyan.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://esamajkalyan.gujarat.gov.in/",
+        "applicationPortal": "https://esamajkalyan.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S11",
+      "schemeName": "Disability Pension For Registered Worker (HBOCWWB)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#18)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "dprw-hbocwwb copy.pdf",
+      "relativePath": "dprw-hbocwwb copy.pdf",
+      "sha256Hash": "4d0e87016bafb42f20103056ace82584c005d867273488fb137e27f4b1973b0a",
+      "pdfPageCount": 2,
+      "pdfPagesCited": "Pages 1–2",
+      "pdfSupportedFacts": "Haryana HBOCWWB; ₹3,000/mo disability pension (70–100% disability, >=3 yrs membership); saralharyana.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://hrylabour.gov.in/",
+        "applicationPortal": "https://saralharyana.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S12",
+      "schemeName": "Grant Of Incentive For Marriage Between Differently Abled Person And Normal Persons",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#28)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "gimbdapnp.pdf",
+      "relativePath": "gimbdapnp.pdf",
+      "sha256Hash": "766242930c4c8ef9f4fa0afe8d9d86f3e1d5c1104a5f941127f712d7dcab793b",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Puducherry Social Welfare; ₹1,00,000 (₹20k cash + ₹80k NSC) marriage incentive; income <=₹75k; edistrict.py.gov.in tracker.",
+      "officialLinks": {
+        "officialWebsite": "https://socwelfare.py.gov.in/sub--office-social-welfare-department",
+        "applicationPortal": "https://edistrict.py.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S13",
+      "schemeName": "Home Loan Interest Subsidy Scheme- Gujarat Labour Welfare Board",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#33)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "hliss-glwb.pdf",
+      "relativePath": "hliss-glwb.pdf",
+      "sha256Hash": "127b42237d93f5a8ab9232656a02ab469f9f4c74d5d4a2a1e33d1da0a3049193",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat GLWB; 3% home loan interest subsidy (max ₹15L loan / ₹30L house) for organized sector workers; sanman.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sanman.gujarat.gov.in/",
+        "applicationPortal": "https://sanman.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S14",
+      "schemeName": "Manav Garima Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#48)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mgy.pdf",
+      "relativePath": "mgy.pdf",
+      "sha256Hash": "d9b29e5e552fbd473f84f728d6db324e7f0fb20808d6c192122801b174f8b061",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat SC Welfare Manav Garima Yojana; free toolkits across 28 trades, age 18–60, income <=₹6L; esamajkalyan.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://esamajkalyan.gujarat.gov.in/",
+        "applicationPortal": "https://esamajkalyan.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S15",
+      "schemeName": "Mukhyamantri Nirmaan Shramik Pension Sahayata",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#51)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mnsps.pdf",
+      "relativePath": "mnsps.pdf",
+      "sha256Hash": "88caf22a5e00bb3c0729c1dcad281fe42b907ebc779cdb34a2790599b3e4db5f",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Labor Dept; ₹1,500/mo pension (₹700/mo widow) for >=60-yr construction workers with 10 yrs registration; cglabour.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S16",
+      "schemeName": "Mukhyamantri Raut, Charavaaha Evan Doodh Duhane Vaale Saayakal Sahaayata Yojana",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#52)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "mrcddv.pdf",
+      "relativePath": "mrcddv.pdf",
+      "sha256Hash": "1cc1dd1b2a6278f5a91e1504b7569def0622cdc24b2265fbaa89f4cdd04e08be",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Chhattisgarh Labor Dept; ₹3,000/- or CSIDC rate for bicycle for registered Raut/Charavaaha/Doodh workers aged 18–60; cglabour.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://cglabour.nic.in/",
+        "applicationPortal": "https://cglabour.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S17",
+      "schemeName": "Old Age Assistance",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#60)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "oaa.pdf",
+      "relativePath": "oaa.pdf",
+      "sha256Hash": "73ae1ddb2dd1174fafb26838a4583bfd6c7ab1d28e675714136f2becfe6af6df",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Delhi Social Welfare Old Age Assistance; ₹2,000–₹2,500/mo (+₹500 SC/ST/Minority); >=60 yrs, 5-yr resident, income <₹1L; edistrict.delhigovt.nic.in.",
+      "officialLinks": {
+        "officialWebsite": "https://edistrict.delhigovt.nic.in/",
+        "applicationPortal": "https://edistrict.delhigovt.nic.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S18",
+      "schemeName": "Prosthetic Aid and Appliances for Person with Disabilities",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#61)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "paapwd copy.pdf",
+      "relativePath": "paapwd copy.pdf",
+      "sha256Hash": "a11fe5f6ce003f4f9b02c3bcada84c32bc5594f4dd414f01302ebcaffe3b1d41",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat Social Defence; assistive aids up to ₹20,000 once in 5 yrs for >=40% PwDs; esamajkalyan.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://esamajkalyan.gujarat.gov.in/",
+        "applicationPortal": "https://esamajkalyan.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S19",
+      "schemeName": "Pension Plan (MBOCWWB)",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#72)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "ppmbocwwb copy.pdf",
+      "relativePath": "ppmbocwwb copy.pdf",
+      "sha256Hash": "0af4d620873b3420f46bd2820d628ee0fbcc35e485c19d1fff59968687eb652c",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Meghalaya MBOCWWB; ₹1,000/month pension at age >=60 with >=1 yr membership; megbocwwb.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://megbocwwb.gov.in/bocw_services/login.htm",
+        "applicationPortal": "https://megbocwwb.gov.in/bocw_services/login.htm"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    },
+    {
+      "schemeId": "S20",
+      "schemeName": "Shramyogi Home Town Scheme- Gujarat Labour Welfare Board",
+      "targetBucket": "Social Welfare & Other Benefits",
+      "originSource": "phase4_1_structured (#87)",
+      "phase5Status": "PDF_SUPPORTED",
+      "originalPdfFilename": "smts-glwb.pdf",
+      "relativePath": "smts-glwb.pdf",
+      "sha256Hash": "26b90e324d5053e46350cc951f879a2a242f56dc8e9e91059202edc6922371d9",
+      "pdfPageCount": 1,
+      "pdfPagesCited": "Page 1",
+      "pdfSupportedFacts": "Gujarat GLWB Shramyogi Home Town Scheme; railway fare once in 2 yrs via DBT; sanman.gujarat.gov.in.",
+      "officialLinks": {
+        "officialWebsite": "https://sanman.gujarat.gov.in/",
+        "applicationPortal": "https://sanman.gujarat.gov.in/"
+      },
+      "officiallyVerifiedSources": [],
+      "unresolvedUncertainties": []
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "_id": {
+      "$oid": "6b1eb527281cd83d24903a87"
+    },
+    "user": {
+      "$oid": "6a84028c493693427c2f120d"
+    },
+    "claim": {
+      "$oid": "6adde83a6713495fb62b6681"
+    },
+    "scheme": {
+      "$oid": "6a7b750a757f923234242769"
+    },
+    "title": "Application Status Updated",
+    "message": "You confirmed that your application for Ayushman Bharat (PM-JAY) was rejected.",
+    "category": "Application Updates",
+    "priority": "High",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797174592812"
+      }
+    },
+    "actionUrl": "/my-claims/6adde83a6713495fb62b6681",
+    "actionLabel": "Track Application",
+    "dedupeKey": "status:6adde83a6713495fb62b6681:6b1eb527281cd83d24903a86",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797174567994"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797174592812"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1eb52e281cd83d24903a99"
+    },
+    "user": {
+      "$oid": "6a84028c493693427c2f120d"
+    },
+    "claim": {
+      "$oid": "6a9325974f3d2cf15b023647"
+    },
+    "scheme": {
+      "$oid": "6a7b750a757f92323424278c"
+    },
+    "title": "Application Status Updated",
+    "message": "Your application for Pradhan Mantri Mudra Yojana has been placed On Hold.",
+    "category": "Application Updates",
+    "priority": "Medium",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797174590989"
+      }
+    },
+    "actionUrl": "/my-claims/6a9325974f3d2cf15b023647",
+    "actionLabel": "Track Application",
+    "dedupeKey": "status:6a9325974f3d2cf15b023647:6b1eb52e281cd83d24903a98",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797174574231"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797174590990"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1ee392c0104e2345aaf788"
+    },
+    "user": {
+      "$oid": "6a84028c493693427c2f120d"
+    },
+    "claim": {
+      "$oid": "6a9325974f3d2cf15b023647"
+    },
+    "scheme": {
+      "$oid": "6a7b750a757f92323424278c"
+    },
+    "title": "Application Status Updated",
+    "message": "You marked Pradhan Mantri Mudra Yojana as Ready to Submit. Visit the official portal to submit your application.",
+    "category": "Application Updates",
+    "priority": "High",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797509839177"
+      }
+    },
+    "actionUrl": "/my-claims/6a9325974f3d2cf15b023647",
+    "actionLabel": "Track Application",
+    "dedupeKey": "status:6a9325974f3d2cf15b023647:6b1ee392c0104e2345aaf787",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797186450738"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797509839178"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1fdda8b2c455123fb6f568"
+    },
+    "user": {
+      "$oid": "6a84028c493693427c2f120d"
+    },
+    "claim": {
+      "$oid": "6a9325974f3d2cf15b023647"
+    },
+    "scheme": {
+      "$oid": "6a7b750a757f92323424278c"
+    },
+    "title": "Application Status Updated",
+    "message": "You confirmed that your application for Pradhan Mantri Mudra Yojana was approved.",
+    "category": "Application Updates",
+    "priority": "High",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797509837899"
+      }
+    },
+    "actionUrl": "/my-claims/6a9325974f3d2cf15b023647",
+    "actionLabel": "Track Application",
+    "dedupeKey": "status:6a9325974f3d2cf15b023647:6b1fdda8b2c455123fb6f567",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797250472325"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797509837904"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b23e263f2c184dd0017afe6"
+    },
+    "user": {
+      "$oid": "6b23e208f2c184dd0017afd9"
+    },
+    "claim": {
+      "$oid": "6b23e263f2c184dd0017afdd"
+    },
+    "scheme": {
+      "$oid": "6b1ee45ef19dfa0d3d70684f"
+    },
+    "title": "You're now tracking Kisan Parivahan Yojana (Gujarat)",
+    "message": "Application tracking has started with status Planning to Apply. Organize your required documents and monitor your steps here.",
+    "category": "Application Updates",
+    "priority": "Medium",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "actionUrl": "/my-claims/6b23e263f2c184dd0017afdd",
+    "actionLabel": "View My Application",
+    "dedupeKey": "claim-started:6b23e263f2c184dd0017afdd",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797513827740"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b23e263f2c184dd0017afe8"
+    },
+    "user": {
+      "$oid": "6b23e208f2c184dd0017afd9"
+    },
+    "claim": {
+      "$oid": "6b23e263f2c184dd0017afdd"
+    },
+    "scheme": {
+      "$oid": "6b1ee45ef19dfa0d3d70684f"
+    },
+    "title": "Documents Pending",
+    "message": "You still have 7 documents to prepare for Kisan Parivahan Yojana (Gujarat).",
+    "category": "Document Reminders",
+    "priority": "Medium",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "actionUrl": "/my-claims/6b23e263f2c184dd0017afdd",
+    "actionLabel": "View My Application",
+    "dedupeKey": "docs-pending:6b23e263f2c184dd0017afdd:7:2026-12-17",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797513827959"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b23e27cf2c184dd0017b06f"
+    },
+    "user": {
+      "$oid": "6b23e208f2c184dd0017afd9"
+    },
+    "claim": {
+      "$oid": "6b23e263f2c184dd0017afdd"
+    },
+    "scheme": {
+      "$oid": "6b1ee45ef19dfa0d3d70684f"
+    },
+    "title": "Application Status Updated",
+    "message": "You confirmed that your application for Kisan Parivahan Yojana (Gujarat) was approved.",
+    "category": "Application Updates",
+    "priority": "High",
+    "isRead": true,
+    "readAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "actionUrl": "/my-claims/6b23e263f2c184dd0017afdd",
+    "actionLabel": "Track Application",
+    "dedupeKey": "status:6b23e263f2c184dd0017afdd:6b23e27cf2c184dd0017b06e",
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1797513852240"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1797513860179"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

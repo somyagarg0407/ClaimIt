@@ -37,7 +37,7 @@ function AuthProvider({ children }) {
         });
 
         setUser(data.user);
-      } catch (error) {
+      } catch {
         /*
           If the token is invalid or expired, remove it so the
           frontend does not continue treating the user as logged in.
@@ -53,7 +53,7 @@ function AuthProvider({ children }) {
     restoreSession();
   }, [token]);
 
-  async function login(email, password, remember = false) {
+  async function login(email, password) {
     const data = await apiRequest("/auth/login", {
       method: "POST",
       body: JSON.stringify({
@@ -66,6 +66,20 @@ function AuthProvider({ children }) {
       Store the JWT so protected API requests can authenticate
       the current user.
     */
+    localStorage.setItem("claimit_token", data.token);
+
+    setToken(data.token);
+    setUser(data.user);
+
+    return data;
+  }
+
+  async function loginWithGoogle(credential) {
+    const data = await apiRequest("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    });
+
     localStorage.setItem("claimit_token", data.token);
 
     setToken(data.token);
@@ -114,6 +128,7 @@ function AuthProvider({ children }) {
     loading,
     isAuthenticated: Boolean(token && user),
     login,
+    loginWithGoogle,
     register,
     logout,
     refreshUser,
@@ -136,4 +151,5 @@ function useAuth() {
   return context;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export { AuthProvider, useAuth };

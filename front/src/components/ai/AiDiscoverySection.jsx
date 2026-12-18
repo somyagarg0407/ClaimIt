@@ -280,11 +280,14 @@ function AiDiscoverySection() {
                       </div>
 
                       {/* Benefit */}
-                      <div className="rounded-xl bg-gray-50/70 px-3.5 py-2.5 dark:bg-white/[0.04]">
-                        <span className="block text-[11px] font-medium text-gray-400 dark:text-[#8A8A8A]">
-                          Estimated Benefit
+                      <div className="min-w-0 rounded-xl bg-gray-50/70 px-3.5 py-2.5 dark:bg-white/[0.04]">
+                        <span className="block text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-[#8A8A8A]">
+                          Benefit
                         </span>
-                        <span className="text-sm font-semibold text-ink dark:text-white">
+                        <span
+                          title={item.estimatedBenefit}
+                          className="mt-0.5 line-clamp-2 break-words text-sm font-semibold text-ink dark:text-white"
+                        >
                           {item.estimatedBenefit}
                         </span>
                       </div>

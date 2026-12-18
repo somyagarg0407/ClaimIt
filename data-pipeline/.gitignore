@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+input/*.pdf
+input/**/*.pdf
+extracted/*.txt
+extracted/**/*.txt
+logs/*.log
+logs/*.json
+output/*.json

@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-17T11:10:55+00:00",
+  "pipeline_stage": "phase2_scheme_extraction",
+  "selection_strategy": "stratified_even",
+  "configured_batch_size": 100,
+  "excluded_sources": [
+    "E:/ClaimIt AG/data-pipeline/output/phase2_3"
+  ],
+  "excluded_unique_keys_loaded": 60,
+  "llm_used": false,
+  "summary": {
+    "documents_selected": 100,
+    "documents_processed": 100,
+    "schemes_identified": 100,
+    "records_successfully_structured": 35,
+    "records_requiring_review": 65,
+    "failed_records": 0,
+    "duplicate_candidates_detected": 0,
+    "extraction_duration_seconds": 1.815
+  },
+  "field_completeness": {
+    "total_evaluated": 100,
+    "with_scheme_name": 100,
+    "with_benefits": 100,
+    "with_eligibility_info": 100,
+    "with_required_documents": 95,
+    "with_department": 100,
+    "with_official_urls": 47,
+    "missing_official_urls": 53
+  },
+  "validation_metrics": {
+    "invalid_or_missing_url": 59,
+    "invalid_categories": 12
+  },
+  "eligibility_statistics": {
+    "with_age_limits": 21,
+    "with_income_limits": 25,
+    "with_gender_restriction": 8,
+    "with_state_restriction": 67,
+    "with_excluded_states": 0,
+    "with_occupations": 40,
+    "with_caste_categories": 16,
+    "with_education": 12,
+    "with_bpl_required": 6,
+    "with_disability_criteria": 7,
+    "with_mandatory_disability_criteria": 5,
+    "with_minority_criteria": 1,
+    "with_land_ownership": 3,
+    "with_exclusions": 30,
+    "with_or_branches": 1,
+    "with_additional_conditions": 99,
+    "with_unverified_conditions": 7
+  },
+  "application_mode_statistics": {
+    "Online": 46,
+    "Offline": 39,
+    "Both": 15,
+    "Unspecified": 0
+  },
+  "needs_review_blocker_breakdown": {
+    "INVALID_OR_MISSING_URL": 59,
+    "INVALID_CATEGORY": 12,
+    "MISSING_REQUIRED_DOCUMENTS": 2
+  },
+  "duplicate_candidates": [],
+  "outputs": {
+    "cleaned_text_dir": "output/phase3_1/cleaned_text",
+    "sample_schemes": "output/phase3_1/sample_schemes.json",
+    "needs_review": "output/phase3_1/needs_review.json",
+    "failed_records": "output/phase3_1/failed_records.json",
+    "extraction_report": "output/phase3_1/extraction_report.json"
+  }
+}

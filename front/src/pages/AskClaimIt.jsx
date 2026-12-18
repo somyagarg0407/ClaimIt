@@ -304,7 +304,7 @@ function AskClaimIt() {
                 className="fixed inset-0 bg-ink/40 backdrop-blur-sm dark:bg-black/70"
                 aria-hidden="true"
               />
-              <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-white p-4 shadow-lift dark:bg-[#0A0A0A]">
+              <div className="liquid-glass-surface relative z-10 m-3 flex h-[calc(100%-1.5rem)] w-80 max-w-[calc(100vw-1.5rem)] flex-col rounded-3xl p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-semibold text-ink dark:text-white">
                     Conversations
@@ -313,7 +313,7 @@ function AskClaimIt() {
                     type="button"
                     onClick={() => setMobileSidebarOpen(false)}
                     aria-label="Close conversations"
-                    className="rounded-full p-1.5 text-gray-400 hover:text-ink dark:hover:text-white"
+                    className="rounded-full p-1.5 text-gray-500 hover:bg-black/[0.04] hover:text-ink dark:text-[#A0A0A0] dark:hover:bg-white/[0.08] dark:hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -327,7 +327,7 @@ function AskClaimIt() {
                     onNewChat={handleNewChat}
                     onRename={handleRenameConversation}
                     onDelete={handleDeleteConversation}
-                    className="border-0 p-0 shadow-none"
+                    embedded
                   />
                 </div>
               </div>

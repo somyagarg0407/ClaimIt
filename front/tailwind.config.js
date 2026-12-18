@@ -9,9 +9,16 @@ export default {
     },
     extend: {
       colors: {
-        // Strict ClaimIt palette — do not introduce colors outside this scale.
+        // Strict ClaimIt palette — Warm Ivory (#F3EEE8) + Deep Teal Green (#17645F).
         ink: "#000000",
-        // Dark theme surface tokens
+        // Light theme Warm Ivory & complementary surface tokens
+        ivory: {
+          DEFAULT: "#F3EEE8",  // Warm Ivory — primary light canvas
+          subtle:  "#EAE3DA",  // Alternating subtle band on ivory
+          muted:   "#FAF7F3",  // Warm nested panel tint inside cards
+          border:  "#E4DDD3",  // Warm stone border on ivory
+        },
+        // Dark theme surface tokens (preserved unchanged)
         dark: {
           bg:       "#000000",  // OLED true black — base canvas
           surface:  "#0A0A0A",  // primary surface (cards, navbar)
@@ -22,17 +29,17 @@ export default {
           subtle:   "#8A8A8A",
         },
         brand: {
-          25:  "#F5FBFD",
-          50:  "#CAF0F8",
-          100: "#ADE8F4",
-          200: "#90E0EF",
-          300: "#48CAE4",
-          400: "#00B4D8",
-          500: "#0096C7",
-          600: "#0077B6",
-          700: "#023E8A",
-          800: "#0077B6",
-          900: "#0077B6",
+          25:  "#F2F8F7",
+          50:  "#DCEEEB",
+          100: "#BEE0DB",
+          200: "#8EC7C0",
+          300: "#58B0A7",
+          400: "#3AA69D",
+          500: "#1F7D76",
+          600: "#17645F",
+          700: "#114E4A",
+          800: "#17645F",
+          900: "#0D3D3A",
         },
       },
       fontFamily: {
@@ -59,14 +66,14 @@ export default {
         ],
       },
       boxShadow: {
-        soft:       "0 1px 2px rgba(3, 4, 94, 0.04), 0 8px 24px -12px rgba(3, 4, 94, 0.10)",
-        card:       "0 1px 1px rgba(3, 4, 94, 0.03), 0 12px 32px -16px rgba(3, 4, 94, 0.14)",
-        lift:       "0 20px 48px -18px rgba(3, 4, 94, 0.22)",
+        soft:       "0 1px 2px rgba(23, 100, 95, 0.04), 0 8px 24px -12px rgba(23, 100, 95, 0.10)",
+        card:       "0 1px 1px rgba(23, 100, 95, 0.03), 0 12px 32px -16px rgba(23, 100, 95, 0.14)",
+        lift:       "0 20px 48px -18px rgba(23, 100, 95, 0.22)",
         "soft-dark":     "0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.5)",
         "card-dark":     "0 1px 1px rgba(0,0,0,0.3), 0 12px 32px -16px rgba(0,0,0,0.6)",
         "lift-dark":     "0 20px 48px -18px rgba(0,0,0,0.7)",
         "glow-brand":
-          "0 0 0 1px rgba(0, 180, 216, 0.16), 0 16px 40px -16px rgba(0, 119, 182, 0.28)",
+          "0 0 0 1px rgba(58, 166, 157, 0.18), 0 16px 40px -16px rgba(23, 100, 95, 0.28)",
       },
       borderRadius: {
         xl:   "0.875rem",
@@ -75,11 +82,11 @@ export default {
       },
       backgroundImage: {
         "grid-faint":
-          "linear-gradient(to right, rgba(3,4,94,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(3,4,94,0.045) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(23,100,95,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(23,100,95,0.05) 1px, transparent 1px)",
         "grid-faint-dark":
           "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",
         "brand-gradient":
-          "linear-gradient(135deg, #0077B6 0%, #0077B6 55%, #00B4D8 100%)",
+          "linear-gradient(135deg, #17645F 0%, #17645F 55%, #24827B 100%)",
       },
       keyframes: {
         "fade-up": {

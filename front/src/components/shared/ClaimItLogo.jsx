@@ -8,17 +8,17 @@ import { useTheme } from "@/context/ThemeContext";
  * variant="icon"     → standalone C icon only
  *
  * h prop controls rendered height; width scales proportionally.
- * brandColor adapts automatically: #0077B6 in light, #00B4D8 in dark.
+ * brandColor adapts automatically: #17645F in light, #3AA69D in dark.
  */
 function ClaimItLogo({ variant = "wordmark", h = 32, className = "" }) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
-  const brand     = isDark ? "#00B4D8" : "#0077B6";
+  const brand     = isDark ? "#3AA69D" : "#17645F";
   const ink       = isDark ? "#FFFFFF" : "#111111";
   const bg        = isDark ? "#111111" : "#FFFFFF";
   const bgBorder  = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-  const trackBg   = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,119,182,0.10)";
+  const trackBg   = isDark ? "rgba(255,255,255,0.08)" : "rgba(23,100,95,0.10)";
 
   /* ─── ICON VARIANT ───────────────────────────────────────────────── */
   if (variant === "icon") {
