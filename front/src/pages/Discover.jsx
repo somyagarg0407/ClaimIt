@@ -185,7 +185,7 @@ function DiscoverSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="flex flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-6 dark:border-white/[0.06] dark:bg-[#0A0A0A]">
+        <div key={i} className="liquid-glass-card flex flex-col gap-5 rounded-2xl p-6">
           <div className="flex items-start gap-3.5">
             <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-gray-100 dark:bg-white/[0.06]" />
             <div className="flex flex-1 flex-col gap-2 pt-0.5">

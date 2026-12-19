@@ -6,6 +6,7 @@ const {
 } = require("./ai.schemeDiscovery.service");
 const {
   normalizeVerificationStatus,
+  isDiscoverableCatalogScheme,
   classifySchemeAvailability,
   evaluateSchemeEligibilityDetailed,
 } = require("./ai.eligibilityEvaluation.helper");
@@ -238,9 +239,12 @@ async function resolveTargetSchemes({
       _id: { $in: activeSchemeIds.slice(0, 3) },
     }).lean();
     if (activeSchemes.length > 0) {
-      // Only use active schemes if message didn't name a completely different topic
+      // Only use active schemes if message is a deictic follow-up or didn't name a completely different topic
       const detIntent = extractIntentDeterministic(message);
-      if (detIntent.categories.length === 0 && detIntent.keywords.length <= 3) {
+      if (
+        hasDeicticReference ||
+        (detIntent.categories.length === 0 && detIntent.keywords.length <= 4)
+      ) {
         return {
           schemes: activeSchemes,
           unmatchedSchemeNames: [],
@@ -271,8 +275,18 @@ async function resolveTargetSchemes({
     "compare",
     "which",
     "what",
+    "get",
+    "can",
   ]);
   const det = extractIntentDeterministic(message);
+  if (det.isGovernmentSchemeQuery === false && intent !== INTENTS.MY_CLAIMS_QUERY) {
+    return {
+      schemes: [],
+      unmatchedSchemeNames: [],
+      hasExplicitTarget: false,
+      isOffTopic: true,
+    };
+  }
   const meaningfulKeywords = det.keywords.filter((kw) => !FILLER_WORDS.has(kw));
   const orConditions = [];
 
@@ -338,7 +352,7 @@ async function resolveTargetSchemes({
     };
   }
 
-  const candidates = await Scheme.find({ $or: orConditions }).limit(20).lean();
+  const candidates = await Scheme.find({ $or: orConditions }).limit(100).lean();
   // Named scheme inquiry (e.g., "Explain <scheme name>") matches by name -> treat as explicit target only if name actually matches meaningful keywords
   const hasExplicitNameMatch =
     intent === INTENTS.GENERAL_SCHEME_INFORMATION &&
@@ -353,22 +367,63 @@ async function resolveTargetSchemes({
   };
 }
 
+function buildHypotheticalIncomeNotes(selectedItems, safeProfile) {
+  const notes = [];
+  for (const item of selectedItems.slice(0, 3)) {
+    const e = item.scheme.eligibility || {};
+    const maxInc = e.maxAnnualIncome;
+    const minInc = e.minAnnualIncome;
+    const otherFailures = (item.evaluation.unmatchedCriteria || []).filter(
+      (u) => !/income/i.test(u)
+    );
+    if (typeof maxInc === "number") {
+      const wouldFix =
+        item.evaluation.eligibilityCompatibility === "Not Eligible" &&
+        otherFailures.length === 0;
+      const limitStr = `₹${maxInc.toLocaleString("en-IN")}`;
+      if (typeof safeProfile.annualIncome === "number" && safeProfile.annualIncome > maxInc) {
+        notes.push(
+          wouldFix
+            ? `${item.scheme.name}: Has a mandatory income ceiling of ${limitStr}. If annual household income were at or below ${limitStr}, the income condition would pass (remaining checks still apply).`
+            : `${item.scheme.name}: Has an income ceiling of ${limitStr}. Lowering income to or below ${limitStr} would satisfy the income rule, though other unmet conditions still prevent eligibility (${otherFailures.join("; ")}).`
+        );
+      } else {
+        notes.push(
+          `${item.scheme.name}: Requires annual income at or below ${limitStr}. Lowering income does not change other rules (${otherFailures.join("; ") || item.evaluation.eligibilityCompatibility}).`
+        );
+      }
+    } else if (typeof minInc === "number") {
+      notes.push(
+        `${item.scheme.name}: Requires minimum annual income of ₹${minInc.toLocaleString("en-IN")}.`
+      );
+    } else {
+      notes.push(
+        `${item.scheme.name}: Has no numeric maximum annual income cap recorded in ClaimIt; other criteria determine eligibility (${otherFailures.join("; ") || item.evaluation.eligibilityCompatibility}).`
+      );
+    }
+  }
+  return notes;
+}
+
 async function retrieveChatContext({
   message,
   intent,
   comparisonTargets = [],
   hasDeicticReference = false,
+  isHypothetical = false,
   explicitSchemeId = null,
   activeSchemeIds = [],
   safeProfile = {},
   claimsContext = { claims: [] },
 }) {
+  const det = extractIntentDeterministic(message);
   const {
     schemes: rawSchemes,
     unmatchedSchemeNames,
     hasExplicitTarget = false,
     ambiguousReference = false,
     ambiguousComparison = false,
+    isOffTopic = false,
   } = await resolveTargetSchemes({
     message,
     intent,
@@ -390,10 +445,11 @@ async function retrieveChatContext({
     const evaluation = evaluateSchemeEligibilityDetailed(safeProfile, scheme);
     const verifStatus = normalizeVerificationStatus(scheme);
     const isNonVerified = verifStatus !== "verified";
+    const isDiscoverable = isDiscoverableCatalogScheme(scheme);
 
     const trackedClaim = claimsBySchemeId.get(String(scheme._id)) || null;
 
-    // Score for ranking discovery results
+    // Score for ranking discovery results using both verification/eligibility and query match
     let rankScore = 0;
     if (!isNonVerified) rankScore += 50;
     if (availability.isOpen) rankScore += 30;
@@ -402,6 +458,38 @@ async function retrieveChatContext({
       rankScore += 20;
     else if (evaluation.eligibilityCompatibility === "Insufficient Information")
       rankScore += 10;
+    else rankScore -= 25;
+
+    const schemeCats = Array.isArray(scheme.category)
+      ? scheme.category
+      : [scheme.category].filter(Boolean);
+    for (const cat of det.categories || []) {
+      if (schemeCats.includes(cat)) rankScore += 35;
+    }
+
+    const nameLower = String(scheme.name || "").toLowerCase();
+    const textLower = [
+      nameLower,
+      scheme.description?.shortDescription || "",
+      ...(scheme.tags || []),
+    ]
+      .join(" ")
+      .toLowerCase();
+    for (const kw of det.keywords || []) {
+      const k = kw.toLowerCase();
+      if (nameLower.includes(k)) rankScore += 20;
+      else if (textLower.includes(k)) rankScore += 10;
+    }
+
+    if (
+      safeProfile.state &&
+      Array.isArray(scheme.eligibility?.states) &&
+      scheme.eligibility.states.some(
+        (s) => String(s).toLowerCase() === String(safeProfile.state).toLowerCase()
+      )
+    ) {
+      rankScore += 25;
+    }
 
     return {
       scheme,
@@ -409,6 +497,7 @@ async function retrieveChatContext({
       evaluation,
       verificationStatus: verifStatus,
       isNonVerified,
+      isDiscoverable,
       trackedClaim,
       rankScore,
     };
@@ -416,23 +505,38 @@ async function retrieveChatContext({
 
   evaluatedAll.sort((a, b) => b.rankScore - a.rankScore);
 
-  // Strict verification policy: open recommendations ONLY include explicitly
-  // verified & open schemes. Non-verified (unverified/needs_review/incomplete) or
-  // closed/expired records surface only for explicit named-scheme/ID queries.
-  const openVerified = evaluatedAll.filter(
-    (item) => !item.isNonVerified && item.availability.isOpen
+  // Exclude unflagged drafts, needs_review, incomplete, and closed records from open recommendations.
+  // Prefer compatible open schemes ahead of Not Eligible ones, and include curated PDF-supported
+  // schemes cleanly when fewer than 4 compatible verified matches exist.
+  const openDiscoverable = evaluatedAll.filter(
+    (item) => item.isDiscoverable && item.availability.isOpen
   );
+  const openCompatible = openDiscoverable.filter(
+    (item) => item.evaluation.eligibilityCompatibility !== "Not Eligible"
+  );
+  const openCompatibleVerified = openCompatible.filter((item) => !item.isNonVerified);
 
-  const selectedItems = hasExplicitTarget
-    ? evaluatedAll.slice(0, 4)
-    : openVerified.slice(0, 4);
+  let selectedItems;
+  if (hasExplicitTarget) {
+    selectedItems = evaluatedAll.slice(0, 4);
+  } else if (openCompatibleVerified.length >= 4) {
+    selectedItems = openCompatibleVerified.slice(0, 4);
+  } else if (openCompatible.length > 0) {
+    selectedItems = openCompatible.slice(0, 4);
+  } else {
+    selectedItems = openDiscoverable.slice(0, 4);
+  }
+
+  const hypotheticalNotes = isHypothetical
+    ? buildHypotheticalIncomeNotes(selectedItems, safeProfile)
+    : [];
 
   const closedOrUnverifiedNotes = [];
   if (!hasExplicitTarget) {
     for (const item of evaluatedAll) {
-      if (item.isNonVerified) {
+      if (!item.isDiscoverable) {
         closedOrUnverifiedNotes.push(
-          `${item.scheme.name} was excluded from verified recommendations because its verification status is "${item.verificationStatus}".`
+          `${item.scheme.name} was excluded from recommendations because its verification status is "${item.verificationStatus}".`
         );
       } else if (!item.availability.isOpen) {
         closedOrUnverifiedNotes.push(
@@ -545,6 +649,8 @@ async function retrieveChatContext({
     unmatchedSchemeNames,
     ambiguousReference,
     ambiguousComparison,
+    isOffTopic,
+    hypotheticalNotes,
     closedOrUnverifiedNotes: closedOrUnverifiedNotes.slice(0, 3),
   };
 }

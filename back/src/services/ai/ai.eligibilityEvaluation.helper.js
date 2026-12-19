@@ -23,6 +23,27 @@ function normalizeVerificationStatus(scheme) {
   return VALID_VERIFICATION_STATUSES.has(raw) ? raw : "unverified";
 }
 
+function isDiscoverableCatalogScheme(scheme) {
+  const status = normalizeVerificationStatus(scheme);
+  if (status === "verified") return true;
+  if (status === "unverified") {
+    return Boolean(String(scheme?.sourceVerification?.auditNotes || "").trim());
+  }
+  return false;
+}
+
+function buildDiscoverableSchemeMongoFilter() {
+  return {
+    $or: [
+      { "sourceVerification.verificationStatus": "verified" },
+      {
+        "sourceVerification.verificationStatus": "unverified",
+        "sourceVerification.auditNotes": { $exists: true, $ne: "" },
+      },
+    ],
+  };
+}
+
 const AI_DISCLAIMER =
   "AI-generated explanations are informational only. Final eligibility and application decisions are determined by the relevant government department.";
 
@@ -292,6 +313,8 @@ module.exports = {
   ELIGIBILITY_LABELS,
   AI_DISCLAIMER,
   normalizeVerificationStatus,
+  isDiscoverableCatalogScheme,
+  buildDiscoverableSchemeMongoFilter,
   classifySchemeAvailability,
   evaluateSchemeEligibilityDetailed,
   extractManualVerificationConditions,

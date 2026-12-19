@@ -10,8 +10,8 @@ import {
   LogIn,
   SearchX,
   ShieldAlert,
-  Sparkles,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -81,7 +81,7 @@ function AiDiscoverySection() {
       {/* Header */}
       <div className="flex flex-col gap-2">
         <Badge variant="soft" className="w-fit">
-          <Sparkles className="h-3.5 w-3.5" />
+          <ClaimItAiIcon className="h-3.5 w-3.5" />
           ClaimIt AI Discovery
         </Badge>
         <h2 className="font-display text-xl font-bold text-ink sm:text-2xl dark:text-white">
@@ -125,7 +125,7 @@ function AiDiscoverySection() {
               disabled={status === "loading" || query.trim().length < 3}
               className="shrink-0 sm:h-auto sm:px-6"
             >
-              <Sparkles className="h-4 w-4" />
+              <ClaimItAiIcon className="h-4 w-4" />
               {status === "loading" ? "Searching..." : "Discover Schemes with AI"}
             </Button>
           </div>
@@ -155,7 +155,7 @@ function AiDiscoverySection() {
       {status === "loading" && (
         <div className="flex flex-col gap-4 rounded-xl border border-gray-100 bg-gray-50/50 p-5 dark:border-white/[0.06] dark:bg-white/[0.02]">
           <div className="flex items-center gap-2 text-xs font-medium text-brand-700 dark:text-brand-400">
-            <Sparkles className="h-4 w-4 animate-pulse" />
+            <ClaimItAiIcon className="h-4 w-4 animate-pulse" />
             Analyzing your requirements and checking eligibility rules...
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -201,6 +201,11 @@ function AiDiscoverySection() {
 
           {/* Summary & Extracted Context */}
           <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={result.aiUsed ? "soft" : "outline"} size="sm">
+                {result.aiUsed ? "AI Assisted" : "Deterministic Fallback"}
+              </Badge>
+            </div>
             <p className="text-sm font-medium leading-relaxed text-ink dark:text-white">
               {result.summary}
             </p>
@@ -259,6 +264,11 @@ function AiDiscoverySection() {
                                 {cat}
                               </Badge>
                             ))}
+                            {item.verificationStatus === "unverified" && (
+                              <Badge variant="outline" size="sm">
+                                PDF-Supported · Verify Officially
+                              </Badge>
+                            )}
                           </div>
                           <h3 className="font-display text-base font-semibold text-ink dark:text-white">
                             {item.name}

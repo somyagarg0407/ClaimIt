@@ -7,8 +7,8 @@ import {
   CheckCircle2,
   Info,
   Search,
-  Sparkles,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -121,7 +121,7 @@ function DiscoveryShowcase() {
             className="flex flex-col items-start gap-5"
           >
             <Badge variant="soft">
-              <Sparkles className="h-3.5 w-3.5" />
+              <ClaimItAiIcon className="h-3.5 w-3.5" />
               AI-Powered Scheme Discovery
             </Badge>
 
@@ -170,7 +170,7 @@ function DiscoveryShowcase() {
               {/* Top window bar */}
               <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
                 <span className="flex items-center gap-2 text-xs font-semibold text-ink dark:text-white">
-                  <Sparkles className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+                  <ClaimItAiIcon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                   ClaimIt AI Discovery
                 </span>
                 <span className="tabular-mono text-[11px] text-gray-400 dark:text-[#8A8A8A]">

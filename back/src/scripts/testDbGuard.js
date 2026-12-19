@@ -11,6 +11,14 @@ function resolveSafeTestMongoUri(defaultTestUri) {
     throw new Error(`Database Test Safety Error: Invalid MongoDB URI "${candidate}".`);
   }
 
+  const host = (parsed.hostname || "").toLowerCase();
+  const isLocalHost = host === "127.0.0.1" || host === "localhost" || host === "::1";
+  if (parsed.protocol === "mongodb+srv:" || !isLocalHost) {
+    throw new Error(
+      `Database Test Safety Error: Refusing non-local or SRV MongoDB URI ("${parsed.protocol}//${host}") for destructive tests.`
+    );
+  }
+
   const dbName = parsed.pathname.replace(/^\/+/, "");
   if (!dbName || !/(test|tmp|scratch)/i.test(dbName)) {
     throw new Error(

@@ -67,8 +67,15 @@ function classifyIntent({
     lower
   );
 
+  const isHypothetical = /\bwhat\s+if\b/i.test(lower);
+  const isWhyNotEligibleFollowUp =
+    /\b(why\s+(?:am\s+i\s+not|not|was\s+i\s+not|wasn'?t\s+i)|which\s+criteria|failed\s+(?:criteria|conditions?))\b/i.test(
+      lower
+    ) ||
+    (isHypothetical && /\b(income|age|state|category|eligib|qualify|lower|higher)\b/i.test(lower));
+
   const isFollowUpReference =
-    hasDeicticReference &&
+    (hasDeicticReference || isWhyNotEligibleFollowUp) &&
     (activeSchemeIds.length > 0 || recentMessages.length > 0);
 
   // 1. Scheme Comparison
@@ -112,6 +119,17 @@ function classifyIntent({
     };
   }
 
+  // 3b. Conversational why-not-eligible or "what if" follow-up on active schemes
+  if (isWhyNotEligibleFollowUp && activeSchemeIds.length > 0) {
+    return {
+      intent: INTENTS.ELIGIBILITY_QUESTION,
+      comparisonTargets: [],
+      isFollowUp: true,
+      hasDeicticReference: true,
+      isHypothetical,
+    };
+  }
+
   // 4. Eligibility Question
   if (
     /\b(am\s+i\s+eligible|eligib(?:le|ility)|qualify|criteria|conditions?\s+for|can\s+i\s+apply\s+for)\b/i.test(
@@ -123,6 +141,7 @@ function classifyIntent({
       comparisonTargets: [],
       isFollowUp: isFollowUpReference,
       hasDeicticReference,
+      isHypothetical,
     };
   }
 
@@ -152,7 +171,7 @@ function classifyIntent({
 
   // 7. Scheme Discovery (looking for schemes matching profile, category, state, benefit)
   if (
-    /\b(find|discover|recommend|suggest|available|which\s+schemes?|what\s+(?:government\s+)?schemes?|suitable\s+for\s+(?:me|my)|scholarships?|subsid(?:y|ies)|loans?|pensions?|insurance|financial\s+assistance|housing)\b/i.test(
+    /\b(find|discover|recommend|suggest|available|which\s+(?:government\s+)?(?:schemes?|benefits?)|what\s+(?:government\s+)?(?:schemes?|benefits?)|suitable\s+for\s+(?:me|my)|scholarships?|subsid(?:y|ies)|loans?|pensions?|insurance|financial\s+assistance|housing)\b/i.test(
       lower
     )
   ) {
@@ -161,12 +180,13 @@ function classifyIntent({
       comparisonTargets: [],
       isFollowUp: false,
       hasDeicticReference: false,
+      isHypothetical: false,
     };
   }
 
   // 8. General Scheme Information (asking to explain a specific scheme)
   if (
-    /\b(explain|what\s+is|tell\s+me\s+about|details?\s+(?:of|about)|overview\s+of|pm[-\s]?kisan|ayushman|pm[-\s]?jay|pmay|pmay[-\s]?u|awas|sukanya|atal\s+pension|ujjwala|svanidhi|mudra|skill\s+india|e[-\s]?shram|pmksy|per\s+drop\s+more\s+crop|kisan\s+credit\s+card|kcc|bagwani|parivahan|sambal)\b/i.test(
+    /\b(explain|what\s+is|tell\s+me\s+about|details?\s+(?:of|about)|overview\s+of|pm[-\s]?kisan|ayushman|pm[-\s]?jay|pmay|pmay[-\s]?u|awas|sukanya|atal\s+pension|ujjwala|svanidhi|mudra|skill\s+india|e[-\s]?shram|pmksy|per\s+drop\s+more\s+crop|kisan\s+credit\s+card|kcc|bagwani|parivahan|sambal|yasasvi|stand[-\s]?up\s*india|pmegp|kusum)\b/i.test(
       lower
     )
   ) {
@@ -175,6 +195,7 @@ function classifyIntent({
       comparisonTargets: [],
       isFollowUp: false,
       hasDeicticReference: false,
+      isHypothetical: false,
     };
   }
 

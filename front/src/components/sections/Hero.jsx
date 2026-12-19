@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Compass, Sparkles, Layers } from "lucide-react";
+import { ArrowRight, Compass, Layers } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
@@ -8,7 +9,7 @@ import { EligibilityDashboard } from "@/components/shared/EligibilityDashboard";
 
 const TRUST_INDICATORS = [
   { icon: Layers, label: "Central & State Schemes" },
-  { icon: Sparkles, label: "AI Powered Matching" },
+  { icon: ClaimItAiIcon, label: "AI Powered Matching" },
 ];
 
 const fadeUp = {

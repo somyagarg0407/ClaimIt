@@ -10,12 +10,12 @@ import {
   Info,
   Scale,
   ShieldAlert,
-  Sparkles,
   XCircle,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { COMPATIBILITY_META } from "@/lib/ai";
+import { COMPATIBILITY_META, getFallbackNotice } from "@/lib/ai";
 import { cn } from "@/lib/utils";
 
 function ChatMessageCard({ message, onFollowUpClick }) {
@@ -39,24 +39,28 @@ function ChatMessageCard({ message, onFollowUpClick }) {
   const claimsSummary = meta.claimsSummary || null;
   const followUpSuggestions = meta.followUpSuggestions || [];
 
+  const fallbackNotice = meta.fallbackUsed
+    ? getFallbackNotice(meta.fallbackReason || "ai_unavailable", "guidance")
+    : null;
+
   return (
     <div className="flex items-start gap-3">
       <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
-        <Sparkles className="h-4 w-4" strokeWidth={2} />
+        <ClaimItAiIcon className="h-4 w-4" strokeWidth={2} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3.5 rounded-2xl rounded-tl-md border border-gray-100 bg-white p-4 shadow-soft sm:p-5 dark:border-white/[0.06] dark:bg-[#0A0A0A] dark:shadow-soft-dark">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant={meta.aiUsed ? "soft" : "outline"} size="sm">
+            {meta.aiUsed ? "AI Assisted" : "Deterministic Guidance"}
+          </Badge>
+        </div>
+
         {/* Fallback / Status Notice */}
-        {meta.fallbackUsed && meta.fallbackReason && (
+        {fallbackNotice && (
           <div className="flex items-start gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#B5B5B5]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-700 dark:text-brand-400" />
-            <span>
-              {meta.fallbackReason === "quota_exhausted"
-                ? "AI free-tier quota is temporarily exhausted. Showing database-verified deterministic guidance."
-                : meta.fallbackReason === "prompt_injection_blocked"
-                ? "Request restricted to verified ClaimIt scheme guidance."
-                : "AI model temporarily unavailable. Showing database-verified deterministic guidance."}
-            </span>
+            <span>{fallbackNotice}</span>
           </div>
         )}
 

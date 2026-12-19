@@ -18,9 +18,9 @@ import {
   Layers,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   XCircle,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -355,7 +355,7 @@ function SchemeEligibilitySection({
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:bg-white/[0.03]">
         <div className="flex flex-col gap-1">
           <span className="flex items-center gap-1.5 text-sm font-semibold text-ink dark:text-white">
-            <Sparkles className="h-4 w-4 text-brand-700 dark:text-brand-400" />
+            <ClaimItAiIcon className="h-4 w-4 text-brand-700 dark:text-brand-400" />
             Understand Your Eligibility
           </span>
           <span className="text-xs text-gray-500 dark:text-[#8A8A8A]">
@@ -370,7 +370,7 @@ function SchemeEligibilitySection({
           onClick={onExplainEligibility}
           className="shrink-0"
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <ClaimItAiIcon className="h-3.5 w-3.5" />
           {explainingAi
             ? "Analyzing..."
             : aiExplanation
@@ -713,7 +713,7 @@ function SchemeSidebar({
             disabled={explainingAi}
             onClick={onExplainEligibility}
           >
-            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+            <ClaimItAiIcon className="h-4 w-4 text-brand-600 dark:text-brand-400" />
             {explainingAi ? "Analyzing Eligibility..." : "Explain My Eligibility with AI"}
           </Button>
         </div>

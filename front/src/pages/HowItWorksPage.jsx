@@ -11,9 +11,9 @@ import {
   Info,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   UserRoundPen,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -150,7 +150,7 @@ const JOURNEY_STEPS = [
   {
     id: "step-ai",
     number: "06",
-    icon: Sparkles,
+    icon: ClaimItAiIcon,
     title: "Get Assistance Through Ask ClaimIt AI",
     summary:
       "Use conversational guidance grounded in verified database records, your profile, and your claims.",

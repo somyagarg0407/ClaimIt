@@ -31,6 +31,13 @@ const QUERY_EXTRACTION_SCHEMA = {
     occupation: { type: "STRING", nullable: true },
     category: { type: "STRING", nullable: true },
     education: { type: "STRING", nullable: true },
+    ruralUrban: { type: "STRING", nullable: true },
+    hasDisability: { type: "BOOLEAN", nullable: true },
+    isMinority: { type: "BOOLEAN", nullable: true },
+    isBpl: { type: "BOOLEAN", nullable: true },
+    hasAgriculturalLand: { type: "BOOLEAN", nullable: true },
+    isGovernmentSchemeQuery: { type: "BOOLEAN" },
+    intentTopic: { type: "STRING", nullable: true },
     categories: {
       type: "ARRAY",
       items: { type: "STRING" },
@@ -44,7 +51,7 @@ const QUERY_EXTRACTION_SCHEMA = {
       items: { type: "STRING" },
     },
   },
-  required: ["categories", "keywords", "missingContext"],
+  required: ["isGovernmentSchemeQuery", "categories", "keywords", "missingContext"],
 };
 
 const DISCOVERY_EXPLANATION_SCHEMA = {
@@ -98,8 +105,12 @@ Existing saved profile summary (only non-empty fields): ${JSON.stringify(profile
 Preferred response language: ${language}
 
 Return JSON with:
-- age, gender, state, annualIncome (number in INR), occupation, category, education (only if stated in query, else null)
-- categories: matching allowed scheme categories (array)
+- isGovernmentSchemeQuery: boolean (true if the user is asking about Indian government schemes, scholarships, loans, subsidies, healthcare, pensions, farming support, welfare, or eligibility; false ONLY if clearly unrelated like general coding tutorials, entertainment, weather, math, etc.)
+- intentTopic: short phrase describing the user's actual goal (e.g. "college scholarship", "farmer direct income support", "small business loan", "health insurance", or null if off-topic)
+- age, gender, state, annualIncome (exact integer number in INR — convert Indian units accurately: 1 lakh = 100000, 1.5 lakh = 150000, 99.5 lakh = 9950000, 1 crore = 10000000, ₹99,50,000 = 9950000), occupation, category, education (only if stated in query, else null)
+- ruralUrban: "Rural" or "Urban" if stated, else null
+- hasDisability, isMinority, isBpl, hasAgriculturalLand: true/false ONLY if explicitly stated in query, else null
+- categories: matching allowed scheme categories (array; empty if isGovernmentSchemeQuery is false)
 - keywords: 2-6 short search terms from the query (e.g. "scholarship", "farmer", "health insurance", "business loan")
 - missingContext: short list of missing profile attributes that would help narrow results (e.g. "State", "Annual income")`,
     responseSchema: QUERY_EXTRACTION_SCHEMA,
@@ -118,6 +129,7 @@ function buildDiscoveryExplanationPrompt({
     estimatedBenefit: c.scheme.estimatedBenefit,
     category: c.scheme.category,
     department: c.scheme.department,
+    verificationStatus: c.evaluation.verificationStatus,
     eligibilityCompatibility: c.evaluation.eligibilityCompatibility,
     matchedCriteria: c.evaluation.matchedCriteria,
     unmatchedCriteria: c.evaluation.unmatchedCriteria,
@@ -128,7 +140,7 @@ function buildDiscoveryExplanationPrompt({
 
   return {
     systemInstruction:
-      "You are ClaimIt's scheme discovery assistant. Explain ONLY the provided database schemes accurately in simple language. NEVER invent scheme names, benefit amounts, departments, URLs, or alter eligibilityCompatibility labels. NEVER claim government approval.",
+      "You are ClaimIt's scheme discovery assistant. Explain ONLY the provided database schemes accurately in simple language. NEVER invent scheme names, benefit amounts, departments, URLs, or alter eligibilityCompatibility labels. If verificationStatus is unverified, mention that official portal verification is still recommended. NEVER claim government approval.",
     prompt: `User request: "${query}"
 Evaluated profile summary: ${JSON.stringify(effectiveProfile)}
 Response language: ${language}

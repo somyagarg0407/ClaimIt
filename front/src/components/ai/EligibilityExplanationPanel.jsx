@@ -5,9 +5,9 @@ import {
   CheckCircle2,
   Info,
   ShieldAlert,
-  Sparkles,
   XCircle,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Badge } from "@/components/ui/Badge";
 import { COMPATIBILITY_META, getFallbackNotice } from "@/lib/ai";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ function EligibilityExplanationPanel({ explanation }) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-brand-800 dark:text-brand-300">
-          <Sparkles className="h-4 w-4" strokeWidth={2} />
+          <ClaimItAiIcon className="h-4 w-4" strokeWidth={2} />
           <span>
             {explanation.aiUsed
               ? "AI Eligibility Explanation"

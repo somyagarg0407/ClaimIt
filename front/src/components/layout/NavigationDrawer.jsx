@@ -12,10 +12,10 @@ import {
   LogOut,
   Search,
   Settings,
-  Sparkles,
   User,
   X,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { DrawerItem } from "@/components/ui/DrawerItem";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
@@ -28,7 +28,7 @@ const PRIMARY_ITEMS = [
   { icon: Home,         label: "Home",           to: "/" },
   { icon: Search,       label: "Discover",       to: "/discover" },
   { icon: CheckCircle2, label: "Eligibility",    to: "/eligibility" },
-  { icon: Sparkles,     label: "Ask ClaimIt AI", to: "/ask-claimit" },
+  { icon: ClaimItAiIcon, label: "Ask ClaimIt AI", to: "/ask-claimit" },
   { icon: BookOpen,     label: "How It Works",   to: "/how-it-works" },
 ];
 
@@ -109,8 +109,8 @@ function NavigationDrawer({ open, onClose }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="pointer-events-auto fixed inset-0 z-[60] bg-ink/25 backdrop-blur-sm dark:bg-black/60"
+            transition={{ duration: 0.24, ease: "easeOut" }}
+            className="pointer-events-auto fixed inset-0 z-[60] bg-[#102624]/20 backdrop-blur-[6px] dark:bg-black/65"
             onClick={onClose}
             aria-hidden="true"
           />
@@ -120,13 +120,13 @@ function NavigationDrawer({ open, onClose }) {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            initial={{ x: "-104%", opacity: 0.9 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "-104%", opacity: 0.9 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto liquid-glass-surface no-scrollbar fixed inset-y-3 left-3 z-[70] flex w-[300px] max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-3xl p-5 sm:w-[320px]"
+            initial={{ x: "-106%", opacity: 0.85, scale: 0.99 }}
+            animate={{ x: 0, opacity: 1, scale: 1 }}
+            exit={{ x: "-106%", opacity: 0.85, scale: 0.99 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-auto liquid-glass-surface no-scrollbar fixed inset-y-3 left-3 z-[70] flex w-[304px] max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-[28px] p-5 sm:w-[324px]"
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between px-1">
               <Link to="/" onClick={onClose} aria-label="ClaimIt home" className="flex items-center">
                 <ClaimItLogo variant="wordmark" h={26} />
               </Link>
@@ -134,26 +134,26 @@ function NavigationDrawer({ open, onClose }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close menu"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors duration-200 hover:bg-black/[0.05] hover:text-ink dark:text-[#A0A0A0] dark:hover:bg-white/[0.08] dark:hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-transparent text-gray-500 transition-all duration-200 hover:border-brand-800/10 hover:bg-white/60 hover:text-ink dark:text-[#A0A0A0] dark:hover:border-white/[0.1] dark:hover:bg-white/[0.08] dark:hover:text-white"
               >
-                <X className="h-[18px] w-[18px]" strokeWidth={2} />
+                <X className="h-[17px] w-[17px]" strokeWidth={2} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-1 border-t border-gray-900/[0.06] pt-3 dark:border-white/[0.08]">
+            <div className="flex flex-col gap-1 border-t border-brand-800/[0.08] pt-3.5 dark:border-white/[0.08]">
               {PRIMARY_ITEMS.map((item) => (
                 <DrawerItem key={item.to} {...item} active={isActive(item.to)} onClick={onClose} />
               ))}
             </div>
 
-            <div className="mt-4 flex flex-col gap-1 border-t border-gray-900/[0.06] pt-4 dark:border-white/[0.08]">
+            <div className="mt-4 flex flex-col gap-1 border-t border-brand-800/[0.08] pt-4 dark:border-white/[0.08]">
               <SectionHeading>My Activity</SectionHeading>
               {ACTIVITY_ITEMS.map((item) => (
                 <DrawerItem key={item.to} {...item} active={isActive(item.to)} onClick={onClose} />
               ))}
             </div>
 
-            <div className="mt-4 flex flex-col gap-1 border-t border-gray-900/[0.06] pt-4 dark:border-white/[0.08]">
+            <div className="mt-4 flex flex-col gap-1 border-t border-brand-800/[0.08] pt-4 dark:border-white/[0.08]">
               <SectionHeading>Account</SectionHeading>
               {ACCOUNT_ITEMS.map((item) => (
                 <DrawerItem
@@ -172,7 +172,7 @@ function NavigationDrawer({ open, onClose }) {
               ))}
             </div>
 
-            <div className="mt-4 flex flex-col gap-1 border-t border-gray-900/[0.06] pt-4 dark:border-white/[0.08]">
+            <div className="mt-4 flex flex-col gap-1 border-t border-brand-800/[0.08] pt-4 dark:border-white/[0.08]">
               <DrawerItem
                 icon={HelpCircle}
                 label="Help"
@@ -195,8 +195,8 @@ function NavigationDrawer({ open, onClose }) {
             </div>
 
             {isAuthenticated ? (
-              <div className="mt-3 flex items-center gap-3 border-t border-gray-900/[0.06] pt-4 dark:border-white/[0.08]">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-300">
+              <div className="mt-3 flex items-center gap-3 rounded-2xl border border-brand-800/[0.08] bg-white/55 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-none">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-600/15 bg-brand-50/90 text-brand-700 dark:border-brand-400/20 dark:bg-brand-600/15 dark:text-brand-300">
                   <User className="h-4 w-4" strokeWidth={2} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -211,7 +211,7 @@ function NavigationDrawer({ open, onClose }) {
                 </div>
               </div>
             ) : (
-              <div className="mt-3 flex flex-col gap-2 border-t border-gray-900/[0.06] pt-4 dark:border-white/[0.08]">
+              <div className="mt-3 flex flex-col gap-2 border-t border-brand-800/[0.08] pt-4 dark:border-white/[0.08]">
                 <Button as={Link} to="/login" variant="outline" size="sm" onClick={onClose} className="w-full rounded-full">
                   Login
                 </Button>

@@ -5,9 +5,9 @@ import {
   Menu,
   Plus,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -258,7 +258,7 @@ function AskClaimIt() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-2">
             <Badge variant="soft" className="w-fit">
-              <Sparkles className="h-3.5 w-3.5" />
+              <ClaimItAiIcon className="h-3.5 w-3.5" />
               Ask ClaimIt AI
             </Badge>
             <h1 className="text-balance font-display text-2xl font-bold text-ink sm:text-3xl dark:text-white">
@@ -384,7 +384,7 @@ function AskClaimIt() {
               ) : messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-8 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
-                    <Sparkles className="h-6 w-6" strokeWidth={2} />
+                    <ClaimItAiIcon className="h-6 w-6" strokeWidth={2} />
                   </div>
 
                   <div className="space-y-2">
@@ -426,7 +426,7 @@ function AskClaimIt() {
               {sending && (
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
-                    <Sparkles className="h-4 w-4 animate-pulse" />
+                    <ClaimItAiIcon className="h-4 w-4 animate-pulse" />
                   </div>
                   <div className="rounded-2xl border border-gray-100 bg-white px-4 py-3 text-xs font-medium text-gray-500 dark:border-white/[0.06] dark:bg-[#0A0A0A] dark:text-[#B5B5B5]">
                     Checking ClaimIt schemes, eligibility rules, and your context...

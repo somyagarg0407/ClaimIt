@@ -6,8 +6,8 @@ import {
   CheckCircle2,
   FileCheck2,
   Scale,
-  Sparkles,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -97,7 +97,7 @@ function AskAiShowcase() {
             <Card className="overflow-hidden p-0 shadow-card dark:shadow-card-dark">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/70 px-5 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
                 <span className="flex items-center gap-2 text-xs font-semibold text-ink dark:text-white">
-                  <Sparkles className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
+                  <ClaimItAiIcon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                   Ask ClaimIt AI
                 </span>
                 <span className="text-[11px] text-gray-400 dark:text-[#8A8A8A]">
@@ -135,7 +135,7 @@ function AskAiShowcase() {
                 {/* Assistant Bubble */}
                 <div className="flex items-start gap-3">
                   <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
-                    <Sparkles className="h-4 w-4" />
+                    <ClaimItAiIcon className="h-4 w-4" />
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl rounded-tl-md border border-gray-100 bg-gray-50/50 p-4 dark:border-white/[0.06] dark:bg-white/[0.03]">
                     <p className="text-xs leading-relaxed text-ink sm:text-sm dark:text-white">

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Compass, FileCheck2, ClipboardList, Sparkles } from "lucide-react";
+import { Compass, FileCheck2, ClipboardList, FileText } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -19,7 +19,7 @@ const PILLARS = [
       "Evaluate your profile directly against published age, income, location, and category conditions with clear pass/fail reasons.",
   },
   {
-    icon: Sparkles,
+    icon: FileText,
     title: "Document & Process Clarity",
     description:
       "See mandatory and conditional documents, online or offline steps, and official government links in one standardized layout.",

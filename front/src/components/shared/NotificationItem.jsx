@@ -4,14 +4,14 @@ import {
   CheckCircle2,
   Clock,
   Megaphone,
-  Sparkles,
 } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { cn } from "@/lib/utils";
 
 // Every type stays within the existing blue/black/gray palette — icon
 // shape carries the meaning, not color.
 const TYPE_META = {
-  scheme_recommendation: { icon: Sparkles,     label: "New Match" },
+  scheme_recommendation: { icon: ClaimItAiIcon, label: "New Match" },
   claim_approved:        { icon: CheckCircle2, label: "Claim Approved" },
   claim_updated:         { icon: Clock,        label: "Claim Updated" },
   documents_required:    { icon: AlertCircle,  label: "Action Needed" },

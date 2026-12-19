@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, Circle, RotateCcw, Sparkles, AlertCircle, FileText, ArrowRight } from "lucide-react";
+import { CheckCircle2, Circle, RotateCcw, AlertCircle, FileText, ArrowRight } from "lucide-react";
+import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -101,7 +102,7 @@ function Eligibility() {
       <Container className="flex flex-col gap-10">
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
           <Badge variant="soft">
-            <Sparkles className="h-3.5 w-3.5" />
+            <ClaimItAiIcon className="h-3.5 w-3.5" />
             Eligibility Check
           </Badge>
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">
@@ -234,7 +235,7 @@ function Eligibility() {
                           disabled={explainingId === scheme.schemeId}
                           onClick={() => handleExplainScheme(scheme.schemeId)}
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <ClaimItAiIcon className="h-3.5 w-3.5" />
                           {explainingId === scheme.schemeId
                             ? "Explaining..."
                             : explanations[scheme.schemeId]

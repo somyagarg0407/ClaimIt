@@ -43,10 +43,10 @@ function DrawerItem({ icon: Icon, label, to, active = false, disabled = false, b
   }
 
   const itemClass = cn(
-    "flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-medium transition-all duration-200",
+    "flex w-full items-center gap-3 rounded-full px-3.5 py-2.5 text-left text-sm font-medium transition-all duration-200 ease-out",
     active
-      ? "liquid-glass-pill-active text-brand-800 dark:text-white"
-      : "border border-transparent text-gray-600 hover:bg-black/[0.04] hover:text-ink dark:text-[#B5B5B5] dark:hover:bg-white/[0.06] dark:hover:text-white"
+      ? "liquid-glass-pill-active text-brand-800 font-semibold dark:text-white"
+      : "border border-transparent text-gray-600 hover:border-brand-800/[0.08] hover:bg-white/60 hover:text-ink dark:text-[#B5B5B5] dark:hover:border-white/[0.08] dark:hover:bg-white/[0.06] dark:hover:text-white"
   );
 
   if (!to) {

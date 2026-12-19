@@ -124,10 +124,18 @@ async function explainEligibilityWithAi({
     if (explanationText) {
       aiUsed = true;
     } else {
+      console.warn(
+        "[AI Eligibility] Model output failed schema validation; using deterministic fallback."
+      );
       fallbackUsed = true;
       fallbackReason = "invalid_ai_output";
     }
   } else {
+    console.warn(
+      `[AI Eligibility] Provider fallback (${aiRes.reason || "ai_unavailable"}): ${
+        aiRes.error || "no error detail"
+      }`
+    );
     fallbackUsed = true;
     fallbackReason = aiRes.reason || "ai_unavailable";
   }

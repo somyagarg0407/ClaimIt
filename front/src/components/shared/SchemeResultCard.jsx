@@ -66,16 +66,20 @@ function SchemeResultCard({
   const benefitText = benefit ? String(benefit).trim() : "See scheme details";
 
   return (
-    <Card hover className="flex h-full flex-col gap-4 p-6">
+    <Card className="group liquid-glass-card liquid-glass-card-hover flex h-full flex-col gap-4 rounded-2xl border-0 bg-transparent p-6 shadow-none dark:border-0 dark:bg-transparent dark:shadow-none">
       {/* Header: Icon, Category, Title, Bookmark */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/10 dark:text-brand-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand-600/12 bg-brand-50/85 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors duration-200 group-hover:border-brand-600/25 group-hover:bg-brand-50 dark:border-brand-400/20 dark:bg-brand-600/15 dark:text-brand-300 dark:shadow-none">
             <Icon className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5 pt-0.5">
             {displayCategory && (
-              <Badge variant="outline" size="sm" className="w-fit max-w-full truncate">
+              <Badge
+                variant="outline"
+                size="sm"
+                className="w-fit max-w-full truncate border-brand-800/10 bg-white/75 text-gray-700 backdrop-blur-sm dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#D4D4D4]"
+              >
                 {displayCategory}
               </Badge>
             )}
@@ -95,10 +99,10 @@ function SchemeResultCard({
           aria-label={bookmarked ? "Remove bookmark" : "Bookmark this scheme"}
           aria-pressed={bookmarked}
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 backdrop-blur-sm",
             bookmarked
-              ? "border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-600/30 dark:bg-brand-600/10 dark:text-brand-400"
-              : "border-gray-100 text-gray-300 hover:border-brand-200 hover:text-brand-600 dark:border-white/[0.06] dark:text-white/20 dark:hover:border-brand-500/30 dark:hover:text-brand-400"
+              ? "border-brand-600/25 bg-brand-50/90 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-brand-400/30 dark:bg-brand-600/20 dark:text-brand-300 dark:shadow-none"
+              : "border-brand-800/10 bg-white/70 text-gray-400 hover:border-brand-600/25 hover:bg-brand-25 hover:text-brand-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/35 dark:hover:border-brand-400/35 dark:hover:bg-brand-600/10 dark:hover:text-brand-300"
           )}
         >
           <Bookmark className="h-4 w-4" strokeWidth={2} fill={bookmarked ? "currentColor" : "none"} />
@@ -112,8 +116,8 @@ function SchemeResultCard({
 
       {/* Benefit block + CTA anchored to bottom */}
       <div className="mt-auto flex flex-col gap-4 pt-1">
-        <div className="flex min-h-[4.75rem] min-w-0 flex-col justify-center gap-1 rounded-xl border border-gray-100 bg-gray-50/70 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.04]">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-[#8A8A8A]">
+        <div className="flex min-h-[4.75rem] min-w-0 flex-col justify-center gap-1 rounded-xl border border-brand-800/[0.07] bg-ivory-muted/75 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-sm dark:border-white/[0.07] dark:bg-white/[0.035] dark:shadow-none">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand-700/75 dark:text-brand-300/80">
             Benefit
           </span>
           <p
@@ -124,9 +128,14 @@ function SchemeResultCard({
           </p>
         </div>
 
-        <Button as={Link} to={detailPath} variant="secondary" className="w-full">
+        <Button
+          as={Link}
+          to={detailPath}
+          variant="secondary"
+          className="w-full border-brand-800/12 bg-white/80 backdrop-blur-sm transition-all duration-200 group-hover:border-brand-600/35 group-hover:bg-brand-25/90 dark:border-white/[0.1] dark:bg-white/[0.05] dark:group-hover:border-brand-400/35 dark:group-hover:bg-brand-600/15"
+        >
           View Details
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </Button>
       </div>
     </Card>
