@@ -38,4 +38,4 @@ const Button = forwardRef(({ className, variant, size, as: Comp = "button", ...p
 });
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button };

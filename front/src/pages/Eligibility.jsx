@@ -1,39 +1,37 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, Circle, RotateCcw, AlertCircle, FileText, ArrowRight } from "lucide-react";
+import { CheckCircle2, Circle, RotateCcw, AlertCircle, ArrowRight } from "lucide-react";
 import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { CountUp } from "@/components/ui/CountUp";
 import { usePageTitle } from "@/lib/usePageTitle";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { apiRequest } from "@/lib/api";
-import { EligibilityExplanationPanel } from "@/components/ai/EligibilityExplanationPanel";
+import { SmartRecommendationsSection } from "@/components/eligibility/SmartRecommendationsSection";
 
 function Eligibility() {
   usePageTitle("Eligibility");
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  
+
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState(null);
+  const [eligibilityVersion, setEligibilityVersion] = useState(0);
   const [apiError, setApiError] = useState("");
   const [explanations, setExplanations] = useState({});
   const [explainingId, setExplainingId] = useState(null);
 
-  useEffect(() => {
+  const fetchEligibility = useCallback(async () => {
     if (!token) {
       setLoading(false);
       return;
     }
-    fetchEligibility();
-  }, [token]);
-
-  async function fetchEligibility() {
     setLoading(true);
     setApiError("");
     try {
@@ -41,12 +39,17 @@ function Eligibility() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setResult(data);
+      setEligibilityVersion((prev) => prev + 1);
     } catch (err) {
       setApiError(err.message || "Failed to check eligibility. Please try again.");
     } finally {
       setLoading(false);
     }
-  }
+  }, [token]);
+
+  useEffect(() => {
+    fetchEligibility();
+  }, [fetchEligibility]);
 
   async function handleExplainScheme(schemeId) {
     if (!token || !schemeId) return;
@@ -128,7 +131,7 @@ function Eligibility() {
           )}
 
           {result && result.status === "incomplete_profile" && (
-            <Card className="flex flex-col gap-5 p-8 border-amber-200 dark:border-amber-900/50">
+            <Card className="flex flex-col gap-5 p-5 sm:p-8 border-amber-200 dark:border-amber-900/50">
               <div className="flex items-center gap-3">
                 <AlertCircle className="h-6 w-6 text-amber-500" />
                 <h2 className="font-display text-lg font-semibold text-ink dark:text-white">Profile Incomplete</h2>
@@ -144,11 +147,11 @@ function Eligibility() {
                   </li>
                 ))}
               </ul>
-              <div className="flex gap-3 mt-2">
-                <Button as={Link} to="/profile" className="flex-1">
+              <div className="flex flex-col sm:flex-row gap-3 mt-2">
+                <Button as={Link} to="/profile" className="w-full sm:flex-1">
                   Complete Profile <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button type="button" variant="ghost" onClick={fetchEligibility}>
+                <Button type="button" variant="ghost" onClick={fetchEligibility} className="w-full sm:w-auto">
                   <RotateCcw className="h-4 w-4" /> Refresh
                 </Button>
               </div>
@@ -162,7 +165,7 @@ function Eligibility() {
                 Based on your current saved profile, no active schemes matched all criteria perfectly. 
                 Eligibility rules are strict (exact matches for age, gender, state, income, etc.).
               </p>
-              <div className="flex justify-center gap-3 mt-4">
+              <div className="flex flex-col sm:flex-row justify-center gap-3 mt-4">
                 <Button as={Link} to="/profile" variant="secondary">Update Profile</Button>
                 <Button as={Link} to="/discover" variant="outline">Browse All Schemes</Button>
               </div>
@@ -172,11 +175,11 @@ function Eligibility() {
           {result && result.status === "eligible" && (
             <>
               <Card className="flex flex-col gap-4 p-6 bg-brand-50/50 dark:bg-brand-900/10 border-brand-100 dark:border-brand-800/30">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-5 w-5 text-brand-600 dark:text-brand-400" />
                     <h2 className="font-display text-lg font-semibold text-brand-900 dark:text-brand-300">
-                      {result.data?.length || 0} Eligible Scheme{result.data?.length !== 1 ? "s" : ""}
+                      <CountUp to={result.data?.length || 0} className="tabular-mono" /> Eligible Scheme{result.data?.length !== 1 ? "s" : ""}
                     </h2>
                   </div>
                   <Button type="button" variant="ghost" size="sm" onClick={fetchEligibility}>
@@ -188,74 +191,17 @@ function Eligibility() {
                 </p>
               </Card>
 
-              <div className="grid grid-cols-1 gap-6 mt-2">
-                {(result.data || []).map((scheme) => (
-                  <Card key={scheme.schemeId} className="flex flex-col gap-4 p-6">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">
-                        <FileText className="h-5 w-5" />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <h3 className="font-display text-base font-semibold text-ink dark:text-white">{scheme.name}</h3>
-                        <p className="text-xs font-medium text-gray-400 dark:text-[#8A8A8A]">{scheme.department}</p>
-                      </div>
-                    </div>
-
-                    {scheme.shortDescription && (
-                      <p className="text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{scheme.shortDescription}</p>
-                    )}
-
-                    {scheme.reasons && scheme.reasons.length > 0 && (
-                      <ul className="flex flex-col gap-1.5 bg-gray-50/50 dark:bg-white/[0.02] p-4 rounded-xl">
-                        <p className="text-xs font-semibold text-ink dark:text-white mb-1">Why you qualify:</p>
-                        {scheme.reasons.map((reason, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" />
-                            {reason}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 mt-2 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
-                      <div className="flex min-w-0 flex-col">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Benefit</span>
-                        <span
-                          title={scheme.estimatedBenefit}
-                          className="line-clamp-2 break-words text-sm font-semibold text-ink dark:text-white"
-                        >
-                          {scheme.estimatedBenefit}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={explainingId === scheme.schemeId}
-                          onClick={() => handleExplainScheme(scheme.schemeId)}
-                        >
-                          <ClaimItAiIcon className="h-3.5 w-3.5" />
-                          {explainingId === scheme.schemeId
-                            ? "Explaining..."
-                            : explanations[scheme.schemeId]
-                            ? "Hide AI Explanation"
-                            : "Explain My Eligibility with AI"}
-                        </Button>
-                        <Button as={Link} to={`/schemes/${scheme.schemeId}`} variant="secondary" size="sm" className="shrink-0">
-                          View Details <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {explanations[scheme.schemeId] && (
-                      <EligibilityExplanationPanel
-                        explanation={explanations[scheme.schemeId]}
-                      />
-                    )}
-                  </Card>
-                ))}
-              </div>
+              <SmartRecommendationsSection
+                eligibleSchemes={result.data || []}
+                userProfile={{
+                  ...(user || {}),
+                  ...(result.userState ? { state: result.userState } : {}),
+                }}
+                explanations={explanations}
+                explainingId={explainingId}
+                onExplainScheme={handleExplainScheme}
+                eligibilityVersion={eligibilityVersion}
+              />
             </>
           )}
         </div>

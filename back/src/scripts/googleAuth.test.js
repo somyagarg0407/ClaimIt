@@ -26,6 +26,8 @@ const jwt = require("jsonwebtoken");
 const { resolveSafeTestMongoUri } = require("./testDbGuard");
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "claimit_test_jwt_secret";
+process.env.OTP_HASH_SECRET =
+  process.env.OTP_HASH_SECRET || "claimit_test_otp_hmac_secret_32_bytes_ok";
 const TEST_CLIENT_ID = "test-google-client-id.apps.googleusercontent.com";
 process.env.GOOGLE_CLIENT_ID = TEST_CLIENT_ID;
 
@@ -34,9 +36,11 @@ const TEST_MONGO_URI = resolveSafeTestMongoUri(
 );
 
 const User = require("../models/User.model");
+const emailService = require("../services/email.service");
 const { verifyGoogleCredential } = require("../services/googleAuth.service");
 const {
   registerUser,
+  verifyRegistrationOtp,
   loginUser,
   _internal: { createGoogleAuthHandler },
 } = require("../controllers/auth.controller");
@@ -105,6 +109,7 @@ function buildTestServer(tokenClaimsMap) {
   });
 
   testApp.post("/api/auth/register", registerUser);
+  testApp.post("/api/auth/verify-otp", verifyRegistrationOtp);
   testApp.post("/api/auth/login", loginUser);
   testApp.post("/api/auth/google", googleHandler);
   testApp.get("/api/auth/me", authMiddleware, (req, res) => {
@@ -258,6 +263,15 @@ async function run() {
     });
 
     await test("TEST 8 & 9 & 3: Local register/login work, and Google login links existing local account without duplicate", async () => {
+      let capturedOtp = null;
+      emailService.setTransporterForTesting({
+        async sendMail(opts) {
+          const m = String(opts.text || "").match(/\b(\d{6})\b/);
+          if (m) capturedOtp = m[1];
+          return { messageId: "google-local-otp", accepted: [opts.to] };
+        },
+      });
+
       const regRes = await api(baseUrl, "/auth/register", {
         method: "POST",
         body: {
@@ -267,7 +281,14 @@ async function run() {
         },
       });
       assert.strictEqual(regRes.status, 201);
+      assert.ok(capturedOtp);
       const localId = String(regRes.data.user._id);
+
+      const verifyRes = await api(baseUrl, "/auth/verify-otp", {
+        method: "POST",
+        body: { email: "priya.local@example.com", otp: capturedOtp },
+      });
+      assert.strictEqual(verifyRes.status, 200);
 
       const loginRes = await api(baseUrl, "/auth/login", {
         method: "POST",
@@ -403,6 +424,7 @@ async function run() {
       assert.strictEqual(count, 1);
     });
   } finally {
+    emailService.resetTransporter();
     await new Promise((resolve) => server.close(resolve));
     await mongoose.connection.dropDatabase();
     await mongoose.connection.close();

@@ -74,7 +74,7 @@ function resetTransporter() {
   cachedTransporter = null;
 }
 
-async function sendMail({ to, subject, html, text }) {
+async function sendMail({ to, subject, html, text, replyTo }) {
   const cleanTo = sanitizeHeaderText(to).toLowerCase();
   if (!cleanTo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanTo)) {
     throw new Error("Invalid recipient email address.");
@@ -83,6 +83,14 @@ async function sendMail({ to, subject, html, text }) {
   const cleanSubject = sanitizeHeaderText(subject);
   if (!cleanSubject) {
     throw new Error("Email subject is required.");
+  }
+
+  let cleanReplyTo;
+  if (replyTo) {
+    const candidateReply = sanitizeHeaderText(replyTo).toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidateReply)) {
+      cleanReplyTo = candidateReply;
+    }
   }
 
   const transporter = getTransporter();
@@ -101,6 +109,7 @@ async function sendMail({ to, subject, html, text }) {
   const info = await transporter.sendMail({
     from: fromHeader,
     to: cleanTo,
+    ...(cleanReplyTo ? { replyTo: cleanReplyTo } : {}),
     subject: cleanSubject,
     html,
     text,

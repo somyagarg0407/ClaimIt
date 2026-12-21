@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * Used by FilterPanel and the Eligibility form; reusable for any future
  * form (Register, Profile settings, etc).
  */
-const Select = forwardRef(({ className, label, error, id, options = [], ...props }, ref) => {
+const Select = forwardRef(({ className, label, error, id, options = [], style, ...props }, ref) => {
   const selectId = id || props.name;
 
   return (
@@ -18,6 +18,12 @@ const Select = forwardRef(({ className, label, error, id, options = [], ...props
         <select
           ref={ref}
           id={selectId}
+          style={{
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            appearance: "none",
+            ...style,
+          }}
           className={cn(
             "h-11 w-full appearance-none rounded-xl border border-gray-200 bg-white pl-3.5 pr-9 text-sm font-medium text-ink transition-colors duration-200 hover:border-brand-300 focus:border-brand-400 focus:outline-none",
             "dark:border-white/[0.08] dark:bg-[#111111] dark:text-white dark:hover:border-brand-500/40 dark:focus:border-brand-500",

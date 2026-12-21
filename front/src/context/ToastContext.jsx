@@ -19,9 +19,12 @@ function ToastProvider({ children }) {
   }, []);
 
   const showToast = useCallback(
-    ({ title, description, variant = "success", duration = 4000 }) => {
+    ({ title, description, variant = "success", duration = 4000, action = null }) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, title, description, variant }]);
+      setToasts((prev) => [
+        ...prev.slice(-3),
+        { id, title, description, variant, action },
+      ]);
 
       if (duration > 0) {
         window.setTimeout(() => {
@@ -38,12 +41,12 @@ function ToastProvider({ children }) {
     () => ({
       showToast,
       dismiss,
-      success: (title, description) =>
-        showToast({ title, description, variant: "success" }),
-      error: (title, description) =>
-        showToast({ title, description, variant: "error" }),
-      info: (title, description) =>
-        showToast({ title, description, variant: "info" }),
+      success: (title, description, opts) =>
+        showToast({ title, description, variant: "success", ...opts }),
+      error: (title, description, opts) =>
+        showToast({ title, description, variant: "error", ...opts }),
+      info: (title, description, opts) =>
+        showToast({ title, description, variant: "info", ...opts }),
     }),
     [showToast, dismiss]
   );
@@ -93,6 +96,18 @@ function ToastProvider({ children }) {
                     <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
                       {toast.description}
                     </p>
+                  )}
+                  {toast.action && toast.action.label && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toast.action.onClick?.();
+                        dismiss(toast.id);
+                      }}
+                      className="mt-2 inline-flex items-center rounded-full border border-brand-600/25 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 dark:border-brand-400/30 dark:bg-brand-600/15 dark:text-brand-300 dark:hover:bg-brand-600/25"
+                    >
+                      {toast.action.label}
+                    </button>
                   )}
                 </div>
                 <button

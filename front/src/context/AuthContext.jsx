@@ -1,59 +1,160 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { apiRequest } from "@/lib/api";
+import {
+  AUTH_EXPIRED_EVENT,
+  AUTH_TOKEN_KEY,
+  getStoredToken,
+  isAuthRejectionError,
+  setStoredToken,
+} from "@/lib/authHelpers";
 
 const AuthContext = createContext(null);
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => {
-    return localStorage.getItem("claimit_token");
-  });
-  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(() => getStoredToken());
+  const [loading, setLoading] = useState(() => Boolean(getStoredToken()));
+  const [authError, setAuthError] = useState(null);
 
-  /*
-    Restore the authentication state when the application starts.
+  // Tracks which token already has a verified user object in memory so
+  // login/googleLogin do not trigger a redundant /users/me round-trip.
+  const verifiedTokenRef = useRef(null);
+  const mountedRef = useRef(true);
 
-    If a token exists, verify it with the backend before considering
-    the user authenticated.
-  */
   useEffect(() => {
-    async function restoreSession() {
-      if (!token) {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const clearSession = useCallback(() => {
+    verifiedTokenRef.current = null;
+    setStoredToken(null);
+    if (!mountedRef.current) return;
+    setToken(null);
+    setUser(null);
+    setAuthError(null);
+    setLoading(false);
+  }, []);
+
+  const restoreSession = useCallback(async (activeToken) => {
+    const targetToken = activeToken ?? getStoredToken();
+
+    if (!targetToken) {
+      verifiedTokenRef.current = null;
+      if (mountedRef.current) {
+        setUser(null);
+        setAuthError(null);
         setLoading(false);
-        return;
       }
+      return null;
+    }
 
-      try {
-        /*
-          Fetch the complete authenticated user profile.
+    if (mountedRef.current) {
+      setLoading(true);
+      setAuthError(null);
+    }
 
-          /users/me returns the user's profile data without
-          exposing the password hash.
-        */
-        const data = await apiRequest("/users/me", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+    try {
+      const data = await apiRequest("/users/me", {
+        headers: {
+          Authorization: `Bearer ${targetToken}`,
+        },
+      });
 
+      verifiedTokenRef.current = targetToken;
+      if (mountedRef.current) {
         setUser(data.user);
-      } catch {
-        /*
-          If the token is invalid or expired, remove it so the
-          frontend does not continue treating the user as logged in.
-        */
-        localStorage.removeItem("claimit_token");
+        setAuthError(null);
+      }
+      return data.user;
+    } catch (error) {
+      if (!mountedRef.current) return null;
+
+      if (isAuthRejectionError(error)) {
+        // Genuine 401/403/404 invalidation — clear stored credentials.
+        verifiedTokenRef.current = null;
+        setStoredToken(null);
         setToken(null);
         setUser(null);
-      } finally {
+        setAuthError(null);
+      } else {
+        // Transient network/server failure — preserve stored token so the user
+        // is not logged out and can retry restoration cleanly.
+        verifiedTokenRef.current = null;
+        setUser(null);
+        setAuthError(
+          error?.message ||
+            "Unable to verify your session right now. Please check your connection and try again."
+        );
+      }
+      return null;
+    } finally {
+      if (mountedRef.current) {
         setLoading(false);
       }
     }
+  }, []);
 
-    restoreSession();
-  }, [token]);
+  /*
+    Restore authentication on app startup / browser refresh when a stored
+    token is present. Skip if the current token was just verified via login.
+  */
+  useEffect(() => {
+    if (!token) {
+      verifiedTokenRef.current = null;
+      setUser(null);
+      setAuthError(null);
+      setLoading(false);
+      return;
+    }
 
-  async function login(email, password) {
+    if (verifiedTokenRef.current === token && user) {
+      setLoading(false);
+      return;
+    }
+
+    restoreSession(token);
+  }, [token, user, restoreSession]);
+
+  /*
+    Keep auth state synchronized across explicit session expiration events
+    and browser tabs.
+  */
+  useEffect(() => {
+    function handleAuthExpired() {
+      clearSession();
+    }
+
+    function handleStorage(event) {
+      if (event.key !== AUTH_TOKEN_KEY) return;
+      const nextToken = getStoredToken();
+      if (!nextToken) {
+        clearSession();
+      } else if (nextToken !== token) {
+        verifiedTokenRef.current = null;
+        setToken(nextToken);
+      }
+    }
+
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [clearSession, token]);
+
+  const login = useCallback(async (email, password, remember = false) => {
     const data = await apiRequest("/auth/login", {
       method: "POST",
       body: JSON.stringify({
@@ -62,33 +163,37 @@ function AuthProvider({ children }) {
       }),
     });
 
-    /*
-      Store the JWT so protected API requests can authenticate
-      the current user.
-    */
-    localStorage.setItem("claimit_token", data.token);
-
-    setToken(data.token);
-    setUser(data.user);
+    verifiedTokenRef.current = data.token;
+    setStoredToken(data.token, { remember: Boolean(remember) });
+    if (mountedRef.current) {
+      setAuthError(null);
+      setToken(data.token);
+      setUser(data.user);
+      setLoading(false);
+    }
 
     return data;
-  }
+  }, []);
 
-  async function loginWithGoogle(credential) {
+  const loginWithGoogle = useCallback(async (credential) => {
     const data = await apiRequest("/auth/google", {
       method: "POST",
       body: JSON.stringify({ credential }),
     });
 
-    localStorage.setItem("claimit_token", data.token);
-
-    setToken(data.token);
-    setUser(data.user);
+    verifiedTokenRef.current = data.token;
+    setStoredToken(data.token, { remember: true });
+    if (mountedRef.current) {
+      setAuthError(null);
+      setToken(data.token);
+      setUser(data.user);
+      setLoading(false);
+    }
 
     return data;
-  }
+  }, []);
 
-  async function register(fullName, email, password) {
+  const register = useCallback(async (fullName, email, password) => {
     const data = await apiRequest("/auth/register", {
       method: "POST",
       body: JSON.stringify({
@@ -99,9 +204,9 @@ function AuthProvider({ children }) {
     });
 
     return data;
-  }
+  }, []);
 
-  async function refreshUser() {
+  const refreshUser = useCallback(async () => {
     if (!token) return null;
     try {
       const data = await apiRequest("/users/me", {
@@ -109,30 +214,68 @@ function AuthProvider({ children }) {
           Authorization: `Bearer ${token}`,
         },
       });
-      setUser(data.user);
+      verifiedTokenRef.current = token;
+      if (mountedRef.current) {
+        setUser(data.user);
+        setAuthError(null);
+      }
       return data.user;
-    } catch {
+    } catch (error) {
+      if (isAuthRejectionError(error)) {
+        clearSession();
+      }
       return null;
     }
-  }
+  }, [token, clearSession]);
 
-  function logout() {
-    localStorage.removeItem("claimit_token");
-    setToken(null);
-    setUser(null);
-  }
+  const logout = useCallback(() => {
+    clearSession();
+  }, [clearSession]);
 
-  const value = {
-    user,
-    token,
-    loading,
-    isAuthenticated: Boolean(token && user),
-    login,
-    loginWithGoogle,
-    register,
-    logout,
-    refreshUser,
-  };
+  const retrySessionRestore = useCallback(() => {
+    const activeToken = token || getStoredToken();
+    if (!activeToken) {
+      clearSession();
+      return Promise.resolve(null);
+    }
+    return restoreSession(activeToken);
+  }, [token, clearSession, restoreSession]);
+
+  const authStatus = loading
+    ? "initializing"
+    : token && user
+      ? "authenticated"
+      : "unauthenticated";
+
+  const value = useMemo(
+    () => ({
+      user,
+      token,
+      loading,
+      authStatus,
+      authError,
+      isAuthenticated: Boolean(token && user),
+      login,
+      loginWithGoogle,
+      register,
+      logout,
+      refreshUser,
+      retrySessionRestore,
+    }),
+    [
+      user,
+      token,
+      loading,
+      authStatus,
+      authError,
+      login,
+      loginWithGoogle,
+      register,
+      logout,
+      refreshUser,
+      retrySessionRestore,
+    ]
+  );
 
   return (
     <AuthContext.Provider value={value}>

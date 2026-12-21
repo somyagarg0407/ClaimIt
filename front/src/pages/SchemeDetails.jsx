@@ -144,7 +144,26 @@ function SchemeDetails() {
           headers: { Authorization: `Bearer ${token}` },
         });
         setBookmarked(false);
-        toast.info("Removed from My Schemes");
+        toast.info("Removed from My Schemes", scheme?.name, {
+          duration: 6000,
+          action: {
+            label: "Undo",
+            onClick: async () => {
+              try {
+                await apiRequest("/saved-schemes", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${token}` },
+                  body: JSON.stringify({ schemeId: id }),
+                });
+                setBookmarked(true);
+                toast.success("Saved back to My Schemes", scheme?.name);
+              } catch (undoErr) {
+                if (undoErr.status === 409) setBookmarked(true);
+                else toast.error("Could not restore bookmark", undoErr.message);
+              }
+            },
+          },
+        });
       } else {
         await apiRequest("/saved-schemes", {
           method: "POST",

@@ -48,7 +48,7 @@ const SECTIONS = [
   },
   {
     title: "11. Contact",
-    body: `For questions about these Terms, contact us at somyagarg0407@gmail.com.`,
+    body: `For questions about these Terms, contact us at claimit.india@gmail.com.`,
   },
 ];
 

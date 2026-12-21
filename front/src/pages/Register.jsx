@@ -29,6 +29,7 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState({});
+  const [cooldownEmail, setCooldownEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleInFlightRef = useRef(false);
@@ -78,27 +79,33 @@ function Register() {
 
     try {
       setLoading(true);
+      setCooldownEmail("");
 
-      /*
-        Connect to the real backend registration API.
+      const data = await register(name.trim(), email.trim(), password);
 
-        The backend expects:
-        fullName, email and password.
-      */
-      await register(name.trim(), email.trim(), password);
+      if (data?.requiresOtpVerification) {
+        toast.info(
+          "Verification code sent",
+          "Enter the 6-digit OTP sent to your email."
+        );
+        navigate(
+          `/verify-otp?email=${encodeURIComponent(data.email || email.trim().toLowerCase())}`,
+          {
+            state: {
+              email: data.email || email.trim().toLowerCase(),
+              cooldownSeconds: data.cooldownSeconds || 60,
+              expiresInSeconds: data.expiresInSeconds || 600,
+            },
+          }
+        );
+        return;
+      }
 
-      /*
-        Registration is successful.
-
-        The backend currently creates the account but does not
-        automatically log the user in, so send the user to Login.
-      */
       navigate("/login");
     } catch (error) {
-      /*
-        Display the backend error, for example when the email
-        is already registered.
-      */
+      if (error.data?.code === "OTP_COOLDOWN") {
+        setCooldownEmail(error.data?.email || email.trim().toLowerCase());
+      }
       setErrors({
         general:
           error.message || "Unable to create your account. Please try again.",
@@ -138,7 +145,7 @@ function Register() {
   const isBusy = loading || googleLoading;
 
   return (
-    <Section className="relative overflow-hidden pt-10 pb-20 lg:pt-14 lg:pb-24">
+    <Section className="relative flex min-h-[calc(100dvh-78px)] items-center overflow-x-hidden py-2 sm:py-2.5 lg:py-2.5 2xl:py-5">
       {/* Liquid glass background */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(23,100,95,0.15)_0%,transparent_65%),linear-gradient(175deg,#e4efec_0%,#efe9e1_45%,#F3EEE8_100%)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(58,166,157,0.14)_0%,transparent_65%),linear-gradient(175deg,#060d0c_0%,#080e0d_40%,#0A0A0A_100%)]" />
 
@@ -146,24 +153,24 @@ function Register() {
       <div className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-400/[0.08] blur-[80px] dark:bg-brand-400/[0.06]" />
 
       <Container>
-        <div className="mx-auto flex w-full max-w-md flex-col items-center gap-8">
-          <div className="flex flex-col items-center gap-4 text-center">
-            {/* Official ClaimIt icon — large, centred above the form */}
-            <ClaimItLogo variant="icon" h={52} />
+        <div className="mx-auto flex w-full max-w-md flex-col items-center gap-2 2xl:gap-3.5">
+          <div className="flex flex-col items-center gap-1 text-center">
+            {/* Official ClaimIt icon */}
+            <ClaimItLogo variant="icon" h={28} />
 
-            <div className="flex flex-col gap-2">
-              <h1 className="text-balance font-display text-display-sm font-bold text-ink dark:text-white sm:text-display-md">
+            <div className="flex flex-col gap-0.5">
+              <h1 className="text-balance font-display text-[1.375rem] font-bold leading-tight tracking-tight text-ink dark:text-white sm:text-2xl 2xl:text-[1.75rem]">
                 Create Your Account
               </h1>
 
-              <p className="max-w-xs text-[0.9375rem] leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
+              <p className="max-w-md text-xs leading-snug text-gray-500 dark:text-[#B5B5B5] sm:text-[0.8125rem]">
                 Join ClaimIt to discover, save, and track the benefits you&apos;re eligible for.
               </p>
             </div>
           </div>
 
           <AuthCard
-            className="w-full
+            className="w-full gap-2 px-5 py-3.5 sm:px-6 sm:py-4 2xl:gap-3 2xl:p-6
             border-white/70 bg-white/[0.60] backdrop-blur-xl
             [background-image:linear-gradient(145deg,rgba(255,255,255,0.80)_0%,rgba(255,255,255,0.35)_100%)]
             [box-shadow:0_8px_32px_rgba(23,100,95,0.08),0_1px_0_rgba(255,255,255,0.9)_inset,0_-1px_0_rgba(0,0,0,0.04)_inset]
@@ -174,15 +181,23 @@ function Register() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="flex flex-col gap-5"
+              className="flex flex-col gap-2 2xl:gap-3"
             >
               {errors.general && (
-                <p
+                <div
                   role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-400"
+                  className="flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm text-red-600 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-400"
                 >
-                  {errors.general}
-                </p>
+                  <p>{errors.general}</p>
+                  {cooldownEmail && (
+                    <Link
+                      to={`/verify-otp?email=${encodeURIComponent(cooldownEmail)}`}
+                      className="text-xs font-semibold text-brand-700 underline dark:text-brand-400"
+                    >
+                      Enter your existing 6-digit OTP code →
+                    </Link>
+                  )}
+                </div>
               )}
 
               <Input
@@ -200,6 +215,7 @@ function Register() {
                   }));
                 }}
                 error={errors.name}
+                className="h-10"
               />
 
               <Input
@@ -218,13 +234,14 @@ function Register() {
                   }));
                 }}
                 error={errors.email}
+                className="h-10"
               />
 
               <PasswordInput
                 label="Password"
                 name="password"
                 autoComplete="new-password"
-                placeholder="At least 8 characters"
+                placeholder="Min. 8 chars (A-Z & 0-9)"
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -235,13 +252,14 @@ function Register() {
                   }));
                 }}
                 error={errors.password}
+                className="h-10"
               />
 
               <PasswordInput
                 label="Confirm Password"
                 name="confirmPassword"
                 autoComplete="new-password"
-                placeholder="Re-enter your password"
+                placeholder="Re-enter password"
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
@@ -252,10 +270,11 @@ function Register() {
                   }));
                 }}
                 error={errors.confirmPassword}
+                className="h-10"
               />
 
-              <div className="flex flex-col gap-1.5">
-                <label className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-[#B5B5B5]">
+              <div className="flex flex-col gap-1 pt-0.5">
+                <label className="flex items-start gap-2 text-xs text-gray-600 sm:items-center sm:text-[0.8125rem] dark:text-[#B5B5B5]">
                   <input
                     type="checkbox"
                     checked={agreed}
@@ -267,21 +286,21 @@ function Register() {
                         general: undefined,
                       }));
                     }}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-brand-800"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-brand-800 sm:mt-0"
                   />
 
                   <span>
                     I agree to the{" "}
                     <Link
                       to="/terms"
-                      className="font-medium text-brand-600 hover:text-brand-700"
+                      className="font-medium text-brand-700 hover:text-brand-800 dark:text-brand-400"
                     >
                       Terms of Service
                     </Link>{" "}
                     and{" "}
                     <Link
                       to="/privacy"
-                      className="font-medium text-brand-600 hover:text-brand-700"
+                      className="font-medium text-brand-700 hover:text-brand-800 dark:text-brand-400"
                     >
                       Privacy Policy
                     </Link>
@@ -290,7 +309,7 @@ function Register() {
                 </label>
 
                 {errors.agreed && (
-                  <span className="flex items-center gap-1 pl-6 text-xs font-medium text-ink dark:text-white">
+                  <span className="flex items-center gap-1 pl-6 text-xs font-medium text-ink dark:text-red-400">
                     {errors.agreed}
                   </span>
                 )}
@@ -298,7 +317,7 @@ function Register() {
 
               <Button
                 type="submit"
-                size="lg"
+                size="default"
                 className="w-full"
                 disabled={isBusy}
               >
@@ -312,13 +331,14 @@ function Register() {
             <SocialLoginButton
               provider="google"
               label="Sign up with Google"
+              size="default"
               loading={googleLoading}
               disabled={isBusy}
               onCredential={handleGoogleCredential}
               onError={handleGoogleError}
             />
 
-            <p className="text-center text-sm text-gray-500 dark:text-[#B5B5B5]">
+            <p className="text-center text-xs text-gray-500 sm:text-sm dark:text-[#B5B5B5]">
               Already have an account?{" "}
               <Link
                 to="/login"

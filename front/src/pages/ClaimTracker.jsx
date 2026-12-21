@@ -62,6 +62,7 @@ function ClaimTracker() {
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [applicationIdInput, setApplicationIdInput] = useState("");
   const [savingAppId, setSavingAppId] = useState(false);
@@ -228,15 +229,19 @@ function ClaimTracker() {
 
   async function handleDeleteClaim() {
     setDeleting(true);
+    setDeleteError("");
     try {
       await apiRequest(`/claims/${claimId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      setDeleteModalOpen(false);
       toast.success("Removed from My Claims", "Application tracking stopped.");
       navigate("/my-claims");
     } catch (err) {
-      toast.error("Could not remove claim", err.message || "Please try again.");
+      const msg = err.message || "Could not remove claim. Please try again.";
+      setDeleteError(msg);
+      toast.error("Could not remove claim", msg);
       setDeleting(false);
     }
   }
@@ -770,7 +775,11 @@ function ClaimTracker() {
         open={deleteModalOpen}
         schemeName={scheme.name}
         loading={deleting}
-        onClose={() => setDeleteModalOpen(false)}
+        error={deleteError}
+        onClose={() => {
+          setDeleteError("");
+          setDeleteModalOpen(false);
+        }}
         onConfirm={handleDeleteClaim}
       />
     </Section>

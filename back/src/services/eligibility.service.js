@@ -1081,6 +1081,7 @@ const getEligibleSchemes = async (userId) => {
       schemes: [],
       profileComplete: false,
       missingProfileFields,
+      userState: user.state || null,
       status: "incomplete_profile",
     };
   }
@@ -1103,6 +1104,18 @@ const getEligibleSchemes = async (userId) => {
         department: scheme.department,
         requiredDocuments: scheme.requiredDocuments,
         applicationPortal: scheme.officialLinks?.applicationPortal,
+        application: scheme.application
+          ? {
+              status: scheme.application.status || null,
+              startDate: scheme.application.startDate || null,
+              endDate: scheme.application.endDate || null,
+              processingTime: scheme.application.processingTime || null,
+            }
+          : null,
+        applicableStates: Array.isArray(scheme.eligibility?.states)
+          ? scheme.eligibility.states
+          : [],
+        tags: Array.isArray(scheme.tags) ? scheme.tags : [],
         reasons: result.reasons,
       });
     }
@@ -1112,6 +1125,7 @@ const getEligibleSchemes = async (userId) => {
     schemes: eligibleSchemes,
     profileComplete: true,
     missingProfileFields: [],
+    userState: user.state || null,
     status: eligibleSchemes.length > 0 ? "eligible" : "not_eligible",
   };
 };

@@ -64,12 +64,12 @@ function Navbar() {
         <Container className="px-0">
           <div
             className={cn(
-              "pointer-events-auto liquid-glass-bar flex h-[62px] items-center justify-between gap-2 rounded-full px-2.5 transition-shadow duration-300 sm:px-3.5",
+              "pointer-events-auto liquid-glass-bar flex h-[62px] items-center justify-between gap-1.5 rounded-full px-2 transition-shadow duration-300 sm:px-3 xl:gap-2 xl:px-3.5",
               scrolled && "shadow-lift dark:shadow-lift-dark"
             )}
           >
           {/* Left: Drawer Trigger + Logo */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             <button
               type="button"
               aria-label="Open navigation menu"
@@ -81,7 +81,7 @@ function Navbar() {
 
             <Link
               to="/"
-              className="flex shrink-0 items-center pr-1"
+              className="flex shrink-0 items-center pr-0.5 xl:pr-1"
               aria-label="ClaimIt home"
             >
               <ClaimItLogo variant="wordmark" h={26} />
@@ -101,7 +101,7 @@ function Navbar() {
                   to={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-200 xl:px-3.5 xl:text-sm",
+                    "relative whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs font-medium transition-colors duration-200 xl:px-3.5 xl:text-sm",
                     active
                       ? "text-brand-800 dark:text-white"
                       : "text-gray-600 hover:text-ink dark:text-[#B5B5B5] dark:hover:text-white"
@@ -133,13 +133,13 @@ function Navbar() {
 
             <NotificationBell />
 
-            <ThemeToggle className="mx-1" />
+            <ThemeToggle className="mx-0.5 xl:mx-1" />
 
-            <div className="mx-1 h-5 w-px bg-gray-900/10 dark:bg-white/10" />
+            <div className="mx-0.5 h-5 w-px bg-gray-900/10 xl:mx-1 dark:bg-white/10" />
 
             {isAuthenticated ? (
               <>
-                <span className="max-w-[96px] truncate px-1.5 text-sm font-medium text-gray-700 xl:max-w-[124px] xl:px-2 dark:text-[#D4D4D4]">
+                <span className="hidden max-w-[124px] truncate px-2 text-sm font-medium text-gray-700 xl:inline-block dark:text-[#D4D4D4]">
                   {user?.fullName || "User"}
                 </span>
 
@@ -148,7 +148,7 @@ function Navbar() {
                   variant="ghost"
                   size="sm"
                   onClick={handleLogout}
-                  className="rounded-full px-2.5 xl:px-3.5"
+                  className="rounded-full px-2 text-xs xl:px-3.5 xl:text-sm"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout
@@ -156,11 +156,11 @@ function Navbar() {
               </>
             ) : (
               <>
-                <Button as={Link} to="/login" variant="ghost" size="sm" className="rounded-full">
+                <Button as={Link} to="/login" variant="ghost" size="sm" className="rounded-full px-2 text-xs xl:px-4 xl:text-sm">
                   Login
                 </Button>
 
-                <Button as={Link} to="/register" variant="outline" size="sm" className="rounded-full">
+                <Button as={Link} to="/register" variant="outline" size="sm" className="rounded-full px-2.5 text-xs xl:px-4 xl:text-sm">
                   Register
                 </Button>
               </>

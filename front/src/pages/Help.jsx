@@ -116,7 +116,7 @@ function Help() {
         <SearchBar
           value={search}
           onChange={setSearch}
-          placeholder="Search help articles, e.g. \u201celigibility score\u201d..."
+          placeholder="Search help articles, e.g. “eligibility score”..."
         />
 
         <div className="flex flex-col gap-5">
@@ -148,11 +148,11 @@ function Help() {
             <div className="flex flex-col gap-1.5">
               <h3 className="font-display text-base font-semibold text-ink dark:text-white">Contact Support</h3>
               <p className="text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-                Can't find what you're looking for? Our team typically replies within one business
+                Can&apos;t find what you&apos;re looking for? Our team typically replies within one business
                 day.
               </p>
             </div>
-            <Button variant="secondary" className="w-fit">
+            <Button as="a" href="mailto:claimit.india@gmail.com" variant="secondary" className="w-fit">
               Email Support
               <ArrowRight className="h-4 w-4" />
             </Button>
@@ -165,10 +165,10 @@ function Help() {
             <div className="flex flex-col gap-1.5">
               <h3 className="font-display text-base font-semibold text-ink dark:text-white">Report an Issue</h3>
               <p className="text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-                Spotted incorrect scheme information or a bug? Let us know and we'll look into it.
+                Spotted incorrect scheme information or a bug? Let us know and we&apos;ll look into it.
               </p>
             </div>
-            <Button variant="secondary" className="w-fit">
+            <Button as={Link} to="/contact" variant="secondary" className="w-fit">
               Report an Issue
               <ArrowRight className="h-4 w-4" />
             </Button>

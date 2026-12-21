@@ -46,7 +46,7 @@ const SECTIONS = [
   },
   {
     title: "Contact",
-    body: "Questions? Email us at somyagarg0407@gmail.com.",
+    body: "Questions? Email us at claimit.india@gmail.com.",
   },
 ];
 
@@ -65,7 +65,7 @@ function CookiePolicy() {
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">Cookie Policy</h1>
           <p className="text-gray-500 dark:text-[#B5B5B5]">Last updated: July 2026</p>
           <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
-            ClaimIt uses a minimal number of cookies. Here's exactly what we use and why.
+            ClaimIt uses a minimal number of cookies. Here&apos;s exactly what we use and why.
           </p>
         </motion.div>
 

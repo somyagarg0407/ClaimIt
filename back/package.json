@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node src/scripts/eligibility.test.js && node src/scripts/claim.test.js && node src/scripts/notification.test.js && node src/scripts/ai.test.js && node src/scripts/ai.chat.test.js && node src/scripts/schemeIntegration.test.js && node src/scripts/googleAuth.test.js",
+    "test": "node src/scripts/eligibility.test.js && node src/scripts/claim.test.js && node src/scripts/notification.test.js && node src/scripts/ai.test.js && node src/scripts/ai.chat.test.js && node src/scripts/schemeIntegration.test.js && node src/scripts/googleAuth.test.js && node src/scripts/passwordReset.test.js && node src/scripts/mobileCorsAndHealth.test.js && node src/scripts/securityAndIntegrity.test.js && node src/scripts/otpAndAccountDelete.test.js",
+    "test:otp-delete": "node src/scripts/otpAndAccountDelete.test.js",
+    "test:security": "node src/scripts/securityAndIntegrity.test.js",
+    "test:password-reset": "node src/scripts/passwordReset.test.js",
     "test:google": "node src/scripts/googleAuth.test.js",
     "test:ai": "node src/scripts/ai.test.js",
     "test:chat": "node src/scripts/ai.chat.test.js",

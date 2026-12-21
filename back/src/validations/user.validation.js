@@ -65,15 +65,18 @@ const validateUserProfile = (req, res, next) => {
 
   if (
     email !== undefined &&
-    (typeof email !== "string" || !email.includes("@"))
+    (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
   ) {
     return res.status(400).json({
       success: false,
-      message: "Email must be a valid string",
+      message: "Email must be a valid email address",
     });
   }
 
-  if (age !== undefined && (typeof age !== "number" || age < 0 || age > 120)) {
+  if (
+    age !== undefined &&
+    (typeof age !== "number" || Number.isNaN(age) || age < 0 || age > 120)
+  ) {
     return res.status(400).json({
       success: false,
       message: "Age must be a number between 0 and 120",
@@ -102,6 +105,7 @@ const validateUserProfile = (req, res, next) => {
   };
 
   for (const [field, value] of Object.entries(stringFields)) {
+    if (field === "residenceType" && value === null) continue;
     if (value !== undefined && typeof value !== "string") {
       return res.status(400).json({
         success: false,
@@ -112,6 +116,7 @@ const validateUserProfile = (req, res, next) => {
 
   if (
     residenceType !== undefined &&
+    residenceType !== null &&
     residenceType !== "" &&
     !["Rural", "Urban"].includes(residenceType)
   ) {
@@ -132,6 +137,7 @@ const validateUserProfile = (req, res, next) => {
 
   if (
     disabilityPercentage !== undefined &&
+    disabilityPercentage !== null &&
     (typeof disabilityPercentage !== "number" ||
       Number.isNaN(disabilityPercentage) ||
       disabilityPercentage < 0 ||

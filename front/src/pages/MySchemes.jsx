@@ -119,15 +119,49 @@ function MySchemes() {
   function handleSearchChange(value) { setSearch(value); setPage(1); }
   function handleCategoryChange(label) { setActiveCategory(label); setPage(1); }
 
+  async function handleUndoRemove(record) {
+    if (!record || !token) return;
+    try {
+      await apiRequest("/saved-schemes", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ schemeId: record.slug }),
+      });
+      await fetchSavedSchemes();
+      toast.success("Restored to My Schemes", record.title);
+    } catch (err) {
+      if (err.status === 409) {
+        await fetchSavedSchemes();
+      } else {
+        toast.error("Could not restore scheme", err.message || "Please try again.");
+      }
+    }
+  }
+
   async function handleRemove(schemeId) {
+    const removedRecord = savedRecords.find((r) => r.slug === schemeId);
     setSavedRecords((prev) => prev.filter((r) => r.slug !== schemeId));
     try {
       await apiRequest(`/saved-schemes/${schemeId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      toast.info("Removed from My Schemes");
-    } catch { fetchSavedSchemes(); }
+      toast.info(
+        "Removed from My Schemes",
+        removedRecord?.title,
+        removedRecord
+          ? {
+              duration: 6000,
+              action: {
+                label: "Undo",
+                onClick: () => handleUndoRemove(removedRecord),
+              },
+            }
+          : undefined
+      );
+    } catch {
+      fetchSavedSchemes();
+    }
   }
 
   async function handleConfirmTrack() {

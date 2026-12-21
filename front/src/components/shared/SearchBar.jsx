@@ -1,10 +1,8 @@
-import { Search, Mic } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Large search input used at the top of Discover. Kept generic (no scheme
- * knowledge inside) so it can be reused wherever the product needs a
- * prominent search moment.
+ * Large search input used across Discover, My Schemes, My Claims, and Help.
  */
 function SearchBar({
   value,
@@ -12,6 +10,8 @@ function SearchBar({
   placeholder = "Search schemes, scholarships, pensions...",
   className,
 }) {
+  const hasValue = typeof value === "string" && value.length > 0;
+
   return (
     <div
       className={cn(
@@ -20,22 +20,29 @@ function SearchBar({
         className
       )}
     >
-      <Search className="h-5 w-5 shrink-0 text-gray-400 dark:text-[#8A8A8A]" strokeWidth={2} />
+      <Search
+        aria-hidden="true"
+        className="h-5 w-5 shrink-0 text-gray-400 dark:text-[#8A8A8A]"
+        strokeWidth={2}
+      />
       <input
         type="text"
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
-        aria-label="Search schemes, scholarships and pensions"
+        aria-label={placeholder}
         className="h-full flex-1 bg-transparent text-[0.9375rem] text-ink placeholder:text-gray-400 focus:outline-none dark:text-white dark:placeholder:text-[#8A8A8A]"
       />
-      <button
-        type="button"
-        aria-label="Search by voice"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-400 transition-colors duration-200 hover:bg-brand-25 hover:text-brand-600 dark:text-[#8A8A8A] dark:hover:bg-brand-600/10 dark:hover:text-brand-400"
-      >
-        <Mic className="h-[18px] w-[18px]" strokeWidth={2} />
-      </button>
+      {hasValue && (
+        <button
+          type="button"
+          onClick={() => onChange?.("")}
+          aria-label="Clear search"
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors duration-150 hover:bg-gray-100 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.08] dark:hover:text-white"
+        >
+          <X className="h-4 w-4" strokeWidth={2} />
+        </button>
+      )}
     </div>
   );
 }

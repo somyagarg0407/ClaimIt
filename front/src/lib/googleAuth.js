@@ -3,7 +3,35 @@ const GIS_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 let scriptLoadPromise = null;
 
 function getGoogleClientId() {
-  return String(import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
+  return String(import.meta.env?.VITE_GOOGLE_CLIENT_ID || "").trim();
+}
+
+function isLocalhostOrigin(hostname) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+/**
+ * Checks browser context for common mobile Google OAuth blockers:
+ * 1. Non-localhost HTTP origins (e.g., http://192.168.x.x:5173), which
+ *    Google Identity Services rejects unless served over HTTPS or localhost.
+ * 2. Embedded social-app WebViews (Instagram, Facebook, LinkedIn, etc.)
+ *    where Google blocks OAuth popups.
+ */
+function getGoogleOriginContextWarning({ locationObj, userAgent } = {}) {
+  const loc =
+    locationObj || (typeof window !== "undefined" ? window.location : null);
+  const ua =
+    userAgent || (typeof navigator !== "undefined" ? navigator.userAgent || "" : "");
+
+  if (loc && loc.protocol === "http:" && !isLocalhostOrigin(loc.hostname)) {
+    return "Google Sign-In requires HTTPS (or localhost for local development). Please open ClaimIt via HTTPS or sign in with email and password.";
+  }
+
+  if (/\b(FBAN|FBAV|Instagram|Line\/|LinkedInApp)\b/i.test(ua)) {
+    return "Google Sign-In may be blocked inside in-app browsers. Tap the menu and open ClaimIt in Chrome or Safari, or sign in with email.";
+  }
+
+  return null;
 }
 
 /**
@@ -76,4 +104,9 @@ function loadGoogleIdentityScript() {
   return scriptLoadPromise;
 }
 
-export { GIS_SCRIPT_SRC, getGoogleClientId, loadGoogleIdentityScript };
+export {
+  GIS_SCRIPT_SRC,
+  getGoogleClientId,
+  getGoogleOriginContextWarning,
+  loadGoogleIdentityScript,
+};

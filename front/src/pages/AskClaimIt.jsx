@@ -13,6 +13,7 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ChatSidebar } from "@/components/ai/chat/ChatSidebar";
 import { ChatMessageCard } from "@/components/ai/chat/ChatMessageCard";
 import { usePageTitle } from "@/lib/usePageTitle";
@@ -43,6 +44,9 @@ function AskClaimIt() {
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
 
   const messagesContainerRef = useRef(null);
   const pendingClientMessageRef = useRef(null);
@@ -105,23 +109,18 @@ function AskClaimIt() {
     setMobileSidebarOpen(false);
   }
 
-  async function handleClearConversation() {
+  function requestClearConversation() {
     if (!activeConversationId) {
       setMessages([]);
       return;
     }
-
-    try {
-      await apiRequest(`/ai/conversations/${activeConversationId}`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action: "clear" }),
-      });
-      setMessages([]);
-      toast.info("Conversation cleared");
-    } catch (err) {
-      toast.error("Could not clear conversation", err.message);
-    }
+    const activeConv = conversations.find((c) => c._id === activeConversationId);
+    setConfirmError("");
+    setDeleteDialog({
+      mode: "clear",
+      convId: activeConversationId,
+      title: activeConv?.title || "Current conversation",
+    });
   }
 
   async function handleRenameConversation(convId, title) {
@@ -140,20 +139,55 @@ function AskClaimIt() {
     }
   }
 
-  async function handleDeleteConversation(convId) {
+  function requestDeleteConversation(convId) {
+    const conv = conversations.find((c) => c._id === convId);
+    setConfirmError("");
+    setDeleteDialog({
+      mode: "delete",
+      convId,
+      title: conv?.title || "Conversation",
+    });
+  }
+
+  async function handleConfirmChatAction() {
+    if (!deleteDialog) return;
+    setConfirmBusy(true);
+    setConfirmError("");
     try {
-      await apiRequest(`/ai/conversations/${convId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setConversations((prev) => prev.filter((c) => c._id !== convId));
-      if (activeConversationId === convId) {
-        setActiveConversationId(null);
+      if (deleteDialog.mode === "clear") {
+        await apiRequest(`/ai/conversations/${deleteDialog.convId}`, {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action: "clear" }),
+        });
         setMessages([]);
+        setDeleteDialog(null);
+        toast.info("Conversation cleared");
+      } else {
+        await apiRequest(`/ai/conversations/${deleteDialog.convId}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setConversations((prev) =>
+          prev.filter((c) => c._id !== deleteDialog.convId)
+        );
+        if (activeConversationId === deleteDialog.convId) {
+          setActiveConversationId(null);
+          setMessages([]);
+        }
+        setDeleteDialog(null);
+        toast.info("Conversation deleted");
       }
-      toast.info("Conversation deleted");
     } catch (err) {
-      toast.error("Could not delete conversation", err.message);
+      const msg =
+        err.message ||
+        (deleteDialog.mode === "clear"
+          ? "Could not clear conversation."
+          : "Could not delete conversation.");
+      setConfirmError(msg);
+      toast.error("Action failed", msg);
+    } finally {
+      setConfirmBusy(false);
     }
   }
 
@@ -292,7 +326,7 @@ function AskClaimIt() {
               onSelect={selectConversation}
               onNewChat={handleNewChat}
               onRename={handleRenameConversation}
-              onDelete={handleDeleteConversation}
+              onDelete={requestDeleteConversation}
             />
           </div>
 
@@ -326,7 +360,7 @@ function AskClaimIt() {
                     onSelect={selectConversation}
                     onNewChat={handleNewChat}
                     onRename={handleRenameConversation}
-                    onDelete={handleDeleteConversation}
+                    onDelete={requestDeleteConversation}
                     embedded
                   />
                 </div>
@@ -353,7 +387,7 @@ function AskClaimIt() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={handleClearConversation}
+                    onClick={requestClearConversation}
                   >
                     <Eraser className="h-3.5 w-3.5" />
                     Clear Chat
@@ -428,8 +462,13 @@ function AskClaimIt() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
                     <ClaimItAiIcon className="h-4 w-4 animate-pulse" />
                   </div>
-                  <div className="rounded-2xl border border-gray-100 bg-white px-4 py-3 text-xs font-medium text-gray-500 dark:border-white/[0.06] dark:bg-[#0A0A0A] dark:text-[#B5B5B5]">
-                    Checking ClaimIt schemes, eligibility rules, and your context...
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 bg-white px-4 py-3 text-xs font-medium text-gray-500 dark:border-white/[0.06] dark:bg-[#0A0A0A] dark:text-[#B5B5B5]">
+                    <span>Checking ClaimIt schemes, eligibility rules, and your context</span>
+                    <span className="inline-flex items-center gap-1" aria-hidden="true">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-600" />
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-600 [animation-delay:150ms]" />
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-600 [animation-delay:300ms]" />
+                    </span>
                   </div>
                 </div>
               )}
@@ -487,6 +526,35 @@ function AskClaimIt() {
           </Card>
         </div>
       </Container>
+
+      <ConfirmDialog
+        open={Boolean(deleteDialog)}
+        onClose={() => {
+          setConfirmError("");
+          setDeleteDialog(null);
+        }}
+        onConfirm={handleConfirmChatAction}
+        title={
+          deleteDialog?.mode === "clear"
+            ? "Clear chat messages?"
+            : "Delete conversation?"
+        }
+        description={
+          deleteDialog?.mode === "clear"
+            ? "All messages in this chat will be permanently cleared, while the conversation remains in your sidebar."
+            : "This will permanently delete this conversation and all of its messages."
+        }
+        itemLabel={deleteDialog?.title}
+        confirmLabel={
+          deleteDialog?.mode === "clear" ? "Clear Chat" : "Delete Conversation"
+        }
+        loadingLabel={
+          deleteDialog?.mode === "clear" ? "Clearing..." : "Deleting..."
+        }
+        loading={confirmBusy}
+        error={confirmError}
+        icon={deleteDialog?.mode === "clear" ? Eraser : undefined}
+      />
     </Section>
   );
 }

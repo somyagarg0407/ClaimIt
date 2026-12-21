@@ -41,6 +41,11 @@ function ThemeProvider({ children }) {
   }, [theme]);
 
   function toggleTheme() {
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
+    window.setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, 240);
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   }
 

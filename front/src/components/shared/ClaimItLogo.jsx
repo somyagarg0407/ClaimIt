@@ -18,7 +18,6 @@ function ClaimItLogo({ variant = "wordmark", h = 32, className = "" }) {
   const ink       = isDark ? "#FFFFFF" : "#111111";
   const bg        = isDark ? "#111111" : "#FFFFFF";
   const bgBorder  = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-  const trackBg   = isDark ? "rgba(255,255,255,0.08)" : "rgba(23,100,95,0.10)";
 
   /* ─── ICON VARIANT ───────────────────────────────────────────────── */
   if (variant === "icon") {

@@ -28,7 +28,7 @@ const SECTIONS = [
   },
   {
     title: "Your Rights",
-    body: `You have the right to access, correct, or delete the personal information we hold about you. To exercise any of these rights, email us at somyagarg0407@gmail.com. We will respond within 30 days.`,
+    body: `You have the right to access, correct, or delete the personal information we hold about you. To exercise any of these rights, email us at claimit.india@gmail.com. We will respond within 30 days.`,
   },
   {
     title: "Children's Privacy",
@@ -40,7 +40,7 @@ const SECTIONS = [
   },
   {
     title: "Contact",
-    body: `Questions or concerns about this Privacy Policy? Reach us at somyagarg0407@gmail.com.`,
+    body: `Questions or concerns about this Privacy Policy? Reach us at claimit.india@gmail.com.`,
   },
 ];
 

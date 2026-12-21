@@ -120,6 +120,32 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    registrationOtpPending: {
+      type: Boolean,
+      default: false,
+    },
+
+    registrationOtpHash: {
+      type: String,
+      select: false,
+    },
+
+    registrationOtpExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    registrationOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+
+    registrationOtpLastSentAt: {
+      type: Date,
+      select: false,
+    },
+
     emailVerificationTokenHash: {
       type: String,
       select: false,
@@ -128,6 +154,26 @@ const userSchema = new mongoose.Schema(
     emailVerificationExpiresAt: {
       type: Date,
       select: false,
+    },
+
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+    },
+
+    passwordResetExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    passwordChangedAt: {
+      type: Date,
+      select: false,
+    },
+
+    tokenVersion: {
+      type: Number,
+      default: 0,
     },
 
     notificationPreferences: {

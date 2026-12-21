@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { getGoogleClientId, loadGoogleIdentityScript } from "@/lib/googleAuth";
+import {
+  getGoogleClientId,
+  getGoogleOriginContextWarning,
+  loadGoogleIdentityScript,
+} from "@/lib/googleAuth";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,6 +44,7 @@ const PROVIDER_MARKS = {
 function SocialLoginButton({
   provider = "google",
   label,
+  size = "lg",
   onCredential,
   onError,
   loading = false,
@@ -59,6 +64,8 @@ function SocialLoginButton({
 
   const [gisReady, setGisReady] = useState(false);
   const [gisLoadError, setGisLoadError] = useState("");
+  const contextWarning =
+    provider === "google" ? getGoogleOriginContextWarning() : null;
 
   useEffect(() => {
     onCredentialRef.current = onCredential;
@@ -111,6 +118,21 @@ function SocialLoginButton({
               );
             }
           },
+          error_callback: (err) => {
+            if (err?.type === "popup_failed_to_open") {
+              onErrorRef.current?.(
+                "Google Sign-In popup was blocked by your browser. Allow popups or sign in with email and password."
+              );
+            } else if (err?.type === "popup_closed") {
+              onErrorRef.current?.(
+                "Google Sign-In window was closed before completing sign-in."
+              );
+            } else {
+              onErrorRef.current?.(
+                "Google Sign-In could not complete on this origin. Check authorized origins or sign in with email."
+              );
+            }
+          },
           ux_mode: "popup",
           cancel_on_tap_outside: true,
         });
@@ -153,6 +175,11 @@ function SocialLoginButton({
       return;
     }
 
+    if (contextWarning) {
+      onErrorRef.current?.(contextWarning);
+      return;
+    }
+
     if (gisLoadError) {
       onErrorRef.current?.(gisLoadError);
       return;
@@ -168,7 +195,7 @@ function SocialLoginButton({
       <Button
         type="button"
         variant="outline"
-        size="lg"
+        size={size}
         disabled={isBlocked}
         onClick={handleFallbackClick}
         className="w-full"
@@ -183,7 +210,7 @@ function SocialLoginButton({
       </Button>
 
       {/* Official Google Identity Services button overlay for reliable ID-token popup */}
-      {provider === "google" && clientId && (
+      {provider === "google" && clientId && !contextWarning && (
         <div
           ref={gisHostRef}
           aria-hidden={isBlocked || !gisReady}
@@ -192,6 +219,13 @@ function SocialLoginButton({
             isBlocked || !gisReady ? "pointer-events-none" : "pointer-events-auto"
           )}
         />
+      )}
+
+      {/* Clear inline note only when accessed via HTTP LAN IP or blocked WebView */}
+      {contextWarning && (
+        <p className="mt-2 text-center text-xs leading-relaxed text-amber-700 dark:text-amber-300">
+          {contextWarning}
+        </p>
       )}
     </div>
   );

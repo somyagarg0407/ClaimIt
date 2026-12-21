@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -23,11 +24,16 @@ function ChatMessageCard({ message, onFollowUpClick }) {
 
   if (isUser) {
     return (
-      <div className="flex justify-end">
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="flex justify-end"
+      >
         <div className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-800 px-4 py-3 text-sm leading-relaxed text-white shadow-soft sm:max-w-[75%]">
           <p className="whitespace-pre-wrap">{message.content}</p>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -44,7 +50,12 @@ function ChatMessageCard({ message, onFollowUpClick }) {
     : null;
 
   return (
-    <div className="flex items-start gap-3">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+      className="flex items-start gap-3"
+    >
       <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400">
         <ClaimItAiIcon className="h-4 w-4" strokeWidth={2} />
       </div>
@@ -527,7 +538,7 @@ function ChatMessageCard({ message, onFollowUpClick }) {
             "ClaimIt AI provides informational guidance only. Final eligibility and application decisions are determined by the relevant government department."}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

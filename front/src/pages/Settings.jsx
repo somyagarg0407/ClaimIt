@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Bell,
@@ -8,11 +9,15 @@ import {
   Mail,
   Send,
   Settings as SettingsIcon,
+  Trash2,
 } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { SocialLoginButton } from "@/components/shared/SocialLoginButton";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { AccountTabs } from "@/components/shared/AccountTabs";
@@ -41,12 +46,19 @@ const LANGUAGE_OPTIONS = [
 
 function Settings() {
   usePageTitle("Settings");
-  const { token, user, refreshUser } = useAuth();
+  const navigate = useNavigate();
+  const { token, user, refreshUser, logout } = useAuth();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
+
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteGoogleCredential, setDeleteGoogleCredential] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState("");
 
   const [email, setEmail] = useState(user?.email || "");
   const [emailVerified, setEmailVerified] = useState(Boolean(user?.emailVerified));
@@ -191,11 +203,11 @@ function Settings() {
             description="Application emails are sent only to your verified registered email address."
           >
             <div className="flex flex-col gap-3 rounded-xl border border-gray-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06]">
-              <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 text-gray-400" strokeWidth={2} />
-                <div className="flex flex-col gap-1">
+              <div className="flex min-w-0 items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} />
+                <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-ink dark:text-white">
+                    <span className="break-all text-sm font-medium text-ink dark:text-white">
                       {email || "No email set"}
                     </span>
                     {emailVerified ? (
@@ -235,10 +247,10 @@ function Settings() {
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 px-4 py-3.5 dark:border-white/[0.06]">
-              <div className="flex items-center gap-3">
-                <Lock className="h-4 w-4 text-gray-400" strokeWidth={2} />
-                <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-3 rounded-xl border border-gray-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-white/[0.06]">
+              <div className="flex min-w-0 items-center gap-3">
+                <Lock className="h-4 w-4 shrink-0 text-gray-400" strokeWidth={2} />
+                <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-medium text-ink dark:text-white">
                     Password
                   </span>
@@ -247,7 +259,7 @@ function Settings() {
                   </span>
                 </div>
               </div>
-              <Button variant="outline" size="sm" disabled>
+              <Button variant="outline" size="sm" disabled className="self-start sm:self-auto shrink-0">
                 Managed on Login
               </Button>
             </div>
@@ -359,8 +371,141 @@ function Settings() {
               {saving ? "Saving..." : "Save Changes"}
             </Button>
           </div>
+
+          {/* Danger Zone: Permanent Account Deletion */}
+          <FormSection
+            title="Danger Zone"
+            description="Permanently delete your ClaimIt account and all associated records."
+          >
+            <div className="flex flex-col gap-3 rounded-xl border border-red-200/80 bg-red-50/40 px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-red-900/40 dark:bg-red-950/15">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-semibold text-ink dark:text-white">
+                  Delete Account
+                </span>
+                <span className="text-xs leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
+                  Deletes your profile, saved schemes, tracked claims, notifications, and chat history permanently.
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setDeletePassword("");
+                  setDeleteGoogleCredential("");
+                  setDeleteAccountError("");
+                  setDeleteAccountOpen(true);
+                }}
+                className="shrink-0 self-start border-red-300 text-red-700 hover:bg-red-50 sm:self-auto dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-950/40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete Account
+              </Button>
+            </div>
+          </FormSection>
         </div>
       </Container>
+
+      <ConfirmDialog
+        open={deleteAccountOpen}
+        onClose={() => {
+          setDeleteGoogleCredential("");
+          setDeleteAccountError("");
+          setDeleteAccountOpen(false);
+        }}
+        onConfirm={async () => {
+          setDeletingAccount(true);
+          setDeleteAccountError("");
+          try {
+            await apiRequest("/users/me", {
+              method: "DELETE",
+              headers: { Authorization: `Bearer ${token}` },
+              body: JSON.stringify({
+                confirmText: "DELETE",
+                password: deletePassword,
+                googleCredential: deleteGoogleCredential,
+              }),
+            });
+            setDeleteAccountOpen(false);
+            logout();
+            toast.info("Account deleted", "Your ClaimIt account has been permanently removed.");
+            navigate("/", { replace: true });
+          } catch (err) {
+            if (user?.hasPassword === false) {
+              setDeleteGoogleCredential("");
+            }
+            setDeleteAccountError(
+              err.message || "Could not verify deletion request. Please try again."
+            );
+          } finally {
+            setDeletingAccount(false);
+          }
+        }}
+        title="Permanently delete your account?"
+        description="This action cannot be undone. All of your ClaimIt data—including profile details, saved schemes, tracked claims, notifications, and AI chats—will be permanently deleted."
+        itemLabel={email || user?.email}
+        confirmLabel="Delete Account Permanently"
+        loadingLabel="Deleting Account..."
+        loading={deletingAccount}
+        error={deleteAccountError}
+        requireTypedText="DELETE"
+        confirmDisabled={
+          user?.hasPassword === false
+            ? !deleteGoogleCredential
+            : !deletePassword
+        }
+        variant="destructive"
+      >
+        {user?.hasPassword === false ? (
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-medium text-gray-600 dark:text-[#B5B5B5]">
+              Re-authenticate with your Google account
+            </span>
+            {deleteGoogleCredential ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs font-semibold text-brand-800 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-brand-300">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  Fresh Google verification complete
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDeleteGoogleCredential("")}
+                  disabled={deletingAccount}
+                  className="text-brand-700 underline dark:text-brand-300"
+                >
+                  Change
+                </button>
+              </div>
+            ) : (
+              <SocialLoginButton
+                provider="google"
+                label="Confirm with Google"
+                loading={false}
+                disabled={deletingAccount}
+                onCredential={(cred) => {
+                  setDeleteGoogleCredential(cred);
+                  setDeleteAccountError("");
+                }}
+                onError={(msg) =>
+                  setDeleteAccountError(
+                    msg || "Google verification failed. Please try again."
+                  )
+                }
+              />
+            )}
+          </div>
+        ) : (
+          <PasswordInput
+            label="Re-enter your current password"
+            name="deleteAccountPassword"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            value={deletePassword}
+            onChange={(e) => setDeletePassword(e.target.value)}
+            disabled={deletingAccount}
+          />
+        )}
+      </ConfirmDialog>
     </Section>
   );
 }

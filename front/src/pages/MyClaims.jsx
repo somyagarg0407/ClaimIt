@@ -13,6 +13,7 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { CountUp } from "@/components/ui/CountUp";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { CategoryChip } from "@/components/shared/CategoryChip";
 import { ClaimCard } from "@/components/shared/ClaimCard";
@@ -53,7 +54,7 @@ function SummaryStatCard({ label, value, highlight = false, active = false, onCl
             : "text-ink dark:text-white"
         )}
       >
-        {value}
+        <CountUp to={value} />
       </span>
       <span className="text-xs font-medium text-gray-500 dark:text-[#8A8A8A]">
         {label}

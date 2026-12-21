@@ -14,6 +14,7 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AccountTabs } from "@/components/shared/AccountTabs";
 import { CategoryChip } from "@/components/shared/CategoryChip";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -43,6 +44,9 @@ function Notifications() {
   const [fetchState, setFetchState] = useState("loading");
   const [notifications, setNotifications] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
   const [unreadTotal, setUnreadTotal] = useState(0);
   const [activeFilter, setActiveFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -128,23 +132,9 @@ function Notifications() {
     navigate(item.actionUrl || "/my-claims");
   }
 
-  async function handleDelete(item) {
-    setBusyId(item._id);
-    try {
-      const data = await apiRequest(`/notifications/${item._id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setUnreadTotal(Number(data.unreadCount || 0));
-      setUnreadCount(Number(data.unreadCount || 0));
-      toast.info("Notification deleted");
-      await fetchNotifications();
-      refreshRecent();
-    } catch (err) {
-      toast.error("Could not delete notification", err.message);
-    } finally {
-      setBusyId(null);
-    }
+  function requestDeleteNotification(item) {
+    setConfirmError("");
+    setDeleteConfirm({ mode: "single", item });
   }
 
   async function handleMarkAllRead() {
@@ -167,13 +157,48 @@ function Notifications() {
     }
   }
 
-  async function handleClearRead() {
+  function requestClearRead() {
+    if (readCount === 0) return;
+    setConfirmError("");
+    setDeleteConfirm({ mode: "bulk", count: readCount });
+  }
+
+  async function handleConfirmDeleteAction() {
+    if (!deleteConfirm) return;
+    setConfirmBusy(true);
+    setConfirmError("");
+
+    if (deleteConfirm.mode === "single" && deleteConfirm.item) {
+      const item = deleteConfirm.item;
+      setBusyId(item._id);
+      try {
+        const data = await apiRequest(`/notifications/${item._id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setUnreadTotal(Number(data.unreadCount || 0));
+        setUnreadCount(Number(data.unreadCount || 0));
+        setDeleteConfirm(null);
+        toast.info("Notification deleted");
+        await fetchNotifications();
+        refreshRecent();
+      } catch (err) {
+        setConfirmError(err.message || "Could not delete notification.");
+        toast.error("Could not delete notification", err.message);
+      } finally {
+        setBusyId(null);
+        setConfirmBusy(false);
+      }
+      return;
+    }
+
     setBulkBusy(true);
     try {
       const data = await apiRequest("/notifications/clear-read", {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      setDeleteConfirm(null);
       toast.success(
         "Read notifications cleared",
         `${data.deletedCount || 0} notification${
@@ -184,9 +209,11 @@ function Notifications() {
       await fetchNotifications();
       refreshRecent();
     } catch (err) {
+      setConfirmError(err.message || "Could not clear read notifications.");
       toast.error("Could not clear read notifications", err.message);
     } finally {
       setBulkBusy(false);
+      setConfirmBusy(false);
     }
   }
 
@@ -250,7 +277,7 @@ function Notifications() {
               variant="outline"
               size="sm"
               disabled={bulkBusy || readCount === 0}
-              onClick={handleClearRead}
+              onClick={requestClearRead}
             >
               <Trash2 className="h-4 w-4" />
               Clear read
@@ -421,7 +448,7 @@ function Notifications() {
                         <button
                           type="button"
                           disabled={isBusy}
-                          onClick={() => handleDelete(item)}
+                          onClick={() => requestDeleteNotification(item)}
                           aria-label="Delete notification"
                           className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-gray-100 hover:text-ink dark:text-[#8A8A8A] dark:hover:bg-white/[0.06] dark:hover:text-white"
                         >
@@ -442,6 +469,44 @@ function Notifications() {
           </div>
         )}
       </Container>
+
+      <ConfirmDialog
+        open={Boolean(deleteConfirm)}
+        onClose={() => {
+          setConfirmError("");
+          setDeleteConfirm(null);
+        }}
+        onConfirm={handleConfirmDeleteAction}
+        title={
+          deleteConfirm?.mode === "bulk"
+            ? `Clear ${deleteConfirm.count} read notification${
+                deleteConfirm.count === 1 ? "" : "s"
+              }?`
+            : "Delete notification?"
+        }
+        description={
+          deleteConfirm?.mode === "bulk"
+            ? `This will permanently delete ${deleteConfirm.count} read notification${
+                deleteConfirm.count === 1 ? "" : "s"
+              }. Unread notifications will stay in your inbox.`
+            : "This notification will be permanently removed from your inbox."
+        }
+        itemLabel={
+          deleteConfirm?.mode === "single"
+            ? deleteConfirm.item?.title || "Notification"
+            : undefined
+        }
+        confirmLabel={
+          deleteConfirm?.mode === "bulk"
+            ? `Clear ${deleteConfirm.count} Read`
+            : "Delete Notification"
+        }
+        loadingLabel={
+          deleteConfirm?.mode === "bulk" ? "Clearing..." : "Deleting..."
+        }
+        loading={confirmBusy}
+        error={confirmError}
+      />
     </Section>
   );
 }

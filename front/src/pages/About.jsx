@@ -223,6 +223,10 @@ function About() {
                     <img
                       src="/founder.jpg?v=2"
                       alt="Somya Garg — Founder & Developer of ClaimIt"
+                      width={340}
+                      height={420}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-[42%_22%]"
                       draggable={false}
                     />
@@ -278,11 +282,11 @@ function About() {
 
                     <div className="flex flex-wrap items-center gap-3 border-t border-brand-800/[0.08] pt-5 dark:border-white/[0.08]">
                       <a
-                        href="mailto:somyagarg0407@gmail.com"
+                        href="mailto:claimit.india@gmail.com"
                         className="inline-flex items-center gap-2 rounded-xl border border-brand-800/12 bg-white/75 px-4 py-2.5 text-sm font-medium text-gray-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-200 hover:border-brand-600/35 hover:bg-brand-25 hover:text-brand-800 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#D0D0D0] dark:shadow-none dark:hover:border-brand-400/35 dark:hover:bg-brand-600/15 dark:hover:text-brand-300"
                       >
                         <Mail className="h-4 w-4 text-brand-700 dark:text-brand-400" strokeWidth={2} />
-                        somyagarg0407@gmail.com
+                        claimit.india@gmail.com
                       </a>
                     </div>
                   </div>

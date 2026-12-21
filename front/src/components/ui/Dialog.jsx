@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,8 +11,27 @@ function Dialog({
   children,
   maxWidthClass = "max-w-md",
 }) {
+  const panelRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!open) return undefined;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusable = panel.querySelector(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable instanceof HTMLElement) {
+        focusable.focus({ preventScroll: true });
+      } else {
+        panel.focus({ preventScroll: true });
+      }
+    }, 20);
 
     function handleKeyDown(e) {
       if (e.key === "Escape") onClose?.();
@@ -23,8 +42,13 @@ function Dialog({
     document.body.style.overflow = "hidden";
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
+      const prev = previousFocusRef.current;
+      if (prev && typeof prev.focus === "function" && prev.isConnected) {
+        prev.focus({ preventScroll: true });
+      }
     };
   }, [open, onClose]);
 
@@ -44,6 +68,8 @@ function Dialog({
           />
 
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             key="dialog-panel"
             role="dialog"
             aria-modal="true"

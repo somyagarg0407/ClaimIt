@@ -1,16 +1,17 @@
+const mongoose = require("mongoose");
 const SavedScheme = require("../models/savedScheme.model");
 const Scheme = require("../models/Scheme.model");
 
 const saveScheme = async (req, res) => {
-  const { schemeId } = req.body;
+  const { schemeId } = req.body || {};
   const userId = req.user._id;
 
   try {
     // 1. Validate request
-    if (!schemeId) {
+    if (!schemeId || !mongoose.isValidObjectId(schemeId)) {
       return res.status(400).json({
         success: false,
-        message: "Scheme ID is required.",
+        message: "A valid Scheme ID is required.",
       });
     }
 
@@ -83,6 +84,13 @@ const getSavedSchemes = async (req, res) => {
 const deleteSavedScheme = async (req, res) => {
   const { schemeId } = req.params;
   const userId = req.user._id;
+
+  if (!schemeId || !mongoose.isValidObjectId(schemeId)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid Scheme ID.",
+    });
+  }
 
   try {
     const deletedScheme = await SavedScheme.findOneAndDelete({

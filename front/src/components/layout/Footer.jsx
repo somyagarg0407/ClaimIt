@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Container } from "@/components/ui/Container";
 import { ClaimItLogo } from "@/components/shared/ClaimItLogo";
-import { Twitter, Linkedin, Instagram } from "lucide-react";
 
 const FOOTER_LINKS = {
   Product: [
@@ -35,18 +34,6 @@ function Footer() {
               Empowering citizens to discover and claim the government benefits
               they&apos;ve already earned — free, and built on verified public data.
             </p>
-            <div className="flex items-center gap-2 pt-2">
-              {[Twitter, Linkedin, Instagram].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  aria-label="Social link"
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-brand-25 hover:text-brand-700 dark:text-[#8A8A8A] dark:hover:bg-brand-600/10 dark:hover:text-brand-400"
-                >
-                  <Icon className="h-4 w-4" strokeWidth={2} />
-                </a>
-              ))}
-            </div>
           </div>
 
           {Object.entries(FOOTER_LINKS).map(([heading, links]) => (

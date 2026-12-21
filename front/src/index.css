@@ -9,17 +9,24 @@
   }
 
   /*
-   * Global theme transition — fires when the `dark` class is toggled on
-   * <html>. Kept lightweight (background-color, border-color, color, fill,
-   * stroke) without box-shadow on `*` so theme switches stay smooth with
-   * zero paint lag.
+   * Scoped theme transition — active only briefly when `toggleTheme()` runs
+   * so mid-range mobile devices avoid paying universal `*` style-recalc
+   * costs during every scroll frame.
    */
-  *,
-  *::before,
-  *::after {
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
     transition-property: background-color, border-color, color, fill, stroke;
     transition-duration: 200ms;
     transition-timing-function: ease-out;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
 
   :root {
@@ -311,6 +318,26 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.14),
       0 10px 28px -12px rgba(0, 0, 0, 0.65);
   }
+
+  /* Reduce GPU overdraw & compositing blur radius on mobile viewports */
+  @media (max-width: 767px) {
+    .liquid-glass-bar,
+    .liquid-glass-surface,
+    .liquid-glass-card,
+    .liquid-glass-panel,
+    .liquid-glass-input {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .liquid-glass-card,
+    .liquid-glass-panel {
+      background-color: rgba(255, 253, 250, 0.92);
+    }
+    .dark .liquid-glass-card,
+    .dark .liquid-glass-panel {
+      background-color: rgba(16, 17, 21, 0.88);
+    }
+  }
 }
 
 @layer utilities {
@@ -330,6 +357,33 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .claimit-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(23, 100, 95, 0.28) transparent;
+  }
+  .claimit-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .claimit-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .claimit-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(23, 100, 95, 0.22);
+    border-radius: 9999px;
+  }
+  .claimit-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(23, 100, 95, 0.38);
+  }
+  .dark .claimit-scrollbar {
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  }
+  .dark .claimit-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.20);
+  }
+  .dark .claimit-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.34);
   }
 }
 

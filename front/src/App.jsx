@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
@@ -6,37 +7,48 @@ import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 import Home from "@/pages/Home";
-import Discover from "@/pages/Discover";
-import HowItWorksPage from "@/pages/HowItWorksPage";
-import SchemeDetails from "@/pages/SchemeDetails";
-import Login from "@/pages/Login";
-import Register from "@/pages/Register";
-import Eligibility from "@/pages/Eligibility";
-import MySchemes from "@/pages/MySchemes";
-import MyClaims from "@/pages/MyClaims";
-import ClaimTracker from "@/pages/ClaimTracker";
-import Profile from "@/pages/Profile";
-import Notifications from "@/pages/Notifications";
-import Settings from "@/pages/Settings";
-import VerifyEmail from "@/pages/VerifyEmail";
-import AskClaimIt from "@/pages/AskClaimIt";
-import Help from "@/pages/Help";
-import About from "@/pages/About";
-import Contact from "@/pages/Contact";
-import PrivacyPolicy from "@/pages/PrivacyPolicy";
-import TermsOfService from "@/pages/TermsOfService";
-import CookiePolicy from "@/pages/CookiePolicy";
-import NotFound from "@/pages/NotFound";
-import ComingSoon from "@/pages/ComingSoon";
+
+const Discover = lazy(() => import("@/pages/Discover"));
+const HowItWorksPage = lazy(() => import("@/pages/HowItWorksPage"));
+const SchemeDetails = lazy(() => import("@/pages/SchemeDetails"));
+const Login = lazy(() => import("@/pages/Login"));
+const Register = lazy(() => import("@/pages/Register"));
+const Eligibility = lazy(() => import("@/pages/Eligibility"));
+const MySchemes = lazy(() => import("@/pages/MySchemes"));
+const MyClaims = lazy(() => import("@/pages/MyClaims"));
+const ClaimTracker = lazy(() => import("@/pages/ClaimTracker"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const Notifications = lazy(() => import("@/pages/Notifications"));
+const Settings = lazy(() => import("@/pages/Settings"));
+const VerifyEmail = lazy(() => import("@/pages/VerifyEmail"));
+const VerifyOtp = lazy(() => import("@/pages/VerifyOtp"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const AskClaimIt = lazy(() => import("@/pages/AskClaimIt"));
+const Help = lazy(() => import("@/pages/Help"));
+const About = lazy(() => import("@/pages/About"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("@/pages/TermsOfService"));
+const CookiePolicy = lazy(() => import("@/pages/CookiePolicy"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto flex min-h-[50vh] w-full max-w-[1200px] items-center justify-center px-6 py-16">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-9 w-9 animate-pulse rounded-full bg-brand-100 dark:bg-brand-600/20" />
+        <span className="text-xs font-medium text-gray-500 dark:text-[#8A8A8A]">
+          Loading…
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
- * Route map for the app. Add new pages here as they're built — Navbar and
- * Footer already link out to these paths (see NAV_LINKS / FOOTER_LINKS),
- * so wiring a new page is a one-line change once the component exists.
- *
- * "My Schemes" moved from /claims to /my-schemes to sit alongside
- * /my-claims (two distinct concepts: saved schemes vs. actual submitted
- * applications). /claims redirects so no old link 404s.
+ * Route map for the app. Home stays eager for fast initial LCP while
+ * secondary and authenticated routes are code-split via React.lazy.
  */
 function App() {
   return (
@@ -47,96 +59,72 @@ function App() {
         <Navbar />
 
         <main className="flex-1">
-          <Routes>
-            {/* ==================== PUBLIC ROUTES ==================== */}
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              {/* ==================== PUBLIC ROUTES ==================== */}
 
-            <Route path="/" element={<Home />} />
+              <Route path="/" element={<Home />} />
 
-            <Route path="/discover" element={<Discover />} />
+              <Route path="/discover" element={<Discover />} />
 
-            <Route path="/how-it-works" element={<HowItWorksPage />} />
+              <Route path="/how-it-works" element={<HowItWorksPage />} />
 
-            <Route
-              path="/schemes/:slug"
-              element={<SchemeDetails />}
-            />
+              <Route path="/schemes/:slug" element={<SchemeDetails />} />
 
-          <Route path="/login" element={<Login />} />
+              <Route path="/login" element={<Login />} />
 
-          <Route path="/register" element={<Register />} />
+              <Route path="/register" element={<Register />} />
 
-          <Route path="/verify-email" element={<VerifyEmail />} />
+              <Route path="/verify-otp" element={<VerifyOtp />} />
 
-          <Route
-            path="/forgot-password"
-            element={<ComingSoon title="Password Reset" />}
-          />
+              <Route path="/verify-email" element={<VerifyEmail />} />
 
-          <Route path="/help" element={<Help />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
 
-          <Route path="/about" element={<About />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-          <Route path="/contact" element={<Contact />} />
+              <Route path="/help" element={<Help />} />
 
-          <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/about" element={<About />} />
 
-          <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/contact" element={<Contact />} />
 
-          <Route path="/cookies" element={<CookiePolicy />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
 
-          {/* ==================== PROTECTED ROUTES ==================== */}
+              <Route path="/terms" element={<TermsOfService />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route
-              path="/eligibility"
-              element={<Eligibility />}
-            />
+              <Route path="/cookies" element={<CookiePolicy />} />
 
-            <Route
-              path="/my-schemes"
-              element={<MySchemes />}
-            />
+              {/* ==================== PROTECTED ROUTES ==================== */}
 
-            <Route
-              path="/claims"
-              element={<Navigate to="/my-schemes" replace />}
-            />
+              <Route element={<ProtectedRoute />}>
+                <Route path="/eligibility" element={<Eligibility />} />
 
-            <Route
-              path="/my-claims"
-              element={<MyClaims />}
-            />
+                <Route path="/my-schemes" element={<MySchemes />} />
 
-            <Route
-              path="/my-claims/:claimId"
-              element={<ClaimTracker />}
-            />
+                <Route
+                  path="/claims"
+                  element={<Navigate to="/my-schemes" replace />}
+                />
 
-            <Route
-              path="/profile"
-              element={<Profile />}
-            />
+                <Route path="/my-claims" element={<MyClaims />} />
 
-            <Route
-              path="/notifications"
-              element={<Notifications />}
-            />
+                <Route path="/my-claims/:claimId" element={<ClaimTracker />} />
 
-            <Route
-              path="/settings"
-              element={<Settings />}
-            />
+                <Route path="/profile" element={<Profile />} />
 
-            <Route
-              path="/ask-claimit"
-              element={<AskClaimIt />}
-            />
-          </Route>
+                <Route path="/notifications" element={<Notifications />} />
 
-          {/* ==================== 404 ==================== */}
+                <Route path="/settings" element={<Settings />} />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+                <Route path="/ask-claimit" element={<AskClaimIt />} />
+              </Route>
+
+              {/* ==================== 404 ==================== */}
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
 
         <Footer />

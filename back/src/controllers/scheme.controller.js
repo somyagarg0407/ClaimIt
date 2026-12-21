@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const Scheme = require("../models/Scheme.model");
 const User = require("../models/User.model");
 const { computeSchemeQualitySummary } = require("../services/schemeQuality.service");
@@ -74,22 +75,78 @@ async function authorizeAdminIncludeClosed(req) {
     };
   }
 
+  const userId = String(decoded._id || decoded.id || "");
+  if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Invalid authentication token.",
+    };
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    return {
+      authorized: false,
+      status: 503,
+      message: "Authentication service is temporarily unavailable.",
+    };
+  }
+
+  let dbUser;
+  try {
+    dbUser = await User.findById(userId)
+      .select("email tokenVersion passwordChangedAt")
+      .lean();
+  } catch {
+    return {
+      authorized: false,
+      status: 503,
+      message: "Authentication service is temporarily unavailable.",
+    };
+  }
+
+  if (!dbUser) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Session is no longer valid. Please sign in again.",
+    };
+  }
+
+  const currentVersion = Number.isInteger(dbUser.tokenVersion) ? dbUser.tokenVersion : 0;
+  const tokenVersion = decoded.tokenVersion === undefined ? 0 : decoded.tokenVersion;
+  if (currentVersion !== tokenVersion) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Your session has expired after a password change. Please log in again.",
+    };
+  }
+
+  if (
+    dbUser.passwordChangedAt &&
+    (typeof decoded.iat !== "number" ||
+      decoded.iat * 1000 < new Date(dbUser.passwordChangedAt).getTime() - 1000)
+  ) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Your session has expired after a password change. Please log in again.",
+    };
+  }
+
   if (decoded.role === "admin" || decoded.isAdmin === true) {
     return { authorized: true };
   }
 
-  const userId = String(decoded._id || decoded.id || "");
   const adminUserIds = parseCsvEnvSet(process.env.ADMIN_USER_IDS, false);
-  if (userId && adminUserIds.has(userId)) {
+  if (adminUserIds.has(userId)) {
     return { authorized: true };
   }
 
   const adminEmails = parseCsvEnvSet(process.env.ADMIN_EMAILS, true);
-  if (userId && adminEmails.size > 0) {
-    const user = await User.findById(userId).select("email").lean();
-    if (user?.email && adminEmails.has(String(user.email).trim().toLowerCase())) {
-      return { authorized: true };
-    }
+  if (adminEmails.size > 0 && dbUser.email && adminEmails.has(String(dbUser.email).trim().toLowerCase())) {
+    return { authorized: true };
   }
 
   return {
@@ -165,29 +222,34 @@ const getAllSchemes = async (req, res) => {
     }
 
 
-    if (search) {
+    if (typeof search === "string" && search.trim()) {
+      const escapedSearch = search
+        .trim()
+        .slice(0, 120)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
       query.$or = [
         {
           name: {
-            $regex: search, // Case-insensitive regex search
+            $regex: escapedSearch, // Case-insensitive escaped search
             $options: "i",
           },
         },
         {
           "description.shortDescription": {
-            $regex: search, 
+            $regex: escapedSearch,
             $options: "i",
           },
         },
         {
           "description.fullDescription": {
-            $regex: search,
+            $regex: escapedSearch,
             $options: "i",
           },
         },
         {
           tags: {
-            $regex: search,
+            $regex: escapedSearch,
             $options: "i",
           },
         },
@@ -502,13 +564,19 @@ const getAllSchemes = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Internal Server Error",
-      error: error.message,
     });
   }
 };
 
 const getSchemeById = async (req, res) => {
   const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid scheme ID.",
+    });
+  }
 
   try {
     const scheme = await Scheme.findById(id);
@@ -529,7 +597,6 @@ const getSchemeById = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Internal Server Error",
-      error: error.message,
     });
   }
 };
@@ -546,7 +613,6 @@ const getSchemeQualitySummary = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to compute scheme quality summary",
-      error: error.message,
     });
   }
 };

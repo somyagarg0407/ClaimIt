@@ -74,7 +74,7 @@ function EligibilityDashboard() {
               className="flex items-center justify-between rounded-xl border border-transparent px-2.5 py-2.5 transition-all duration-200 hover:border-brand-800/[0.08] hover:bg-white/65 dark:hover:border-white/[0.07] dark:hover:bg-white/[0.04]"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-600/12 bg-brand-50/85 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-brand-400/15 dark:bg-brand-600/12 dark:text-brand-300 dark:shadow-none">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-600 bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] dark:border-brand-400/25 dark:bg-brand-600 dark:text-white dark:shadow-none">
                   <scheme.icon className="h-4 w-4" strokeWidth={2} />
                 </div>
                 <div className="flex flex-col">

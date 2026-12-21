@@ -13,6 +13,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { AiDiscoverySection } from "@/components/ai/AiDiscoverySection";
 import { CATEGORIES } from "@/lib/schemes";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
 
 const PAGE_SIZE = 9;
@@ -45,18 +46,71 @@ const INCOME_MAPPING = {
 
 function Discover() {
   usePageTitle("Discover");
+  const { token } = useAuth();
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Schemes");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const filterPanelRef = useRef(null);
 
   const [schemes, setSchemes] = useState([]);
+  const [savedIds, setSavedIds] = useState(() => new Set());
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1, totalSchemes: 0 });
   const [status, setStatus] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const fetchSchemes = useCallback(async (searchVal, category, filtersVal, pageNum) => {
+  useEffect(() => {
+    if (!token) {
+      setSavedIds(new Set());
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    apiRequest("/saved-schemes", {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    })
+      .then((res) => {
+        const ids = new Set(
+          (res.data || [])
+            .map((item) => item.scheme?._id || item.scheme)
+            .filter(Boolean)
+            .map(String)
+        );
+        setSavedIds(ids);
+      })
+      .catch(() => {
+        // Keep Discover usable even if saved-schemes pre-fetch fails
+      });
+
+    return () => controller.abort();
+  }, [token]);
+
+  const handleBookmarkChange = useCallback((schemeId, isSaved) => {
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (isSaved) next.add(String(schemeId));
+      else next.delete(String(schemeId));
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (!trimmed) {
+      setDebouncedSearch("");
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(trimmed);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  const fetchSchemes = useCallback(async (searchVal, category, filtersVal, pageNum, signal) => {
     setStatus("loading");
+    setErrorMessage("");
     try {
       const params = new URLSearchParams();
       if (searchVal.trim()) params.set("search", searchVal.trim());
@@ -91,18 +145,25 @@ function Discover() {
       params.set("limit", String(PAGE_SIZE));
       params.set("sort", "newest");
 
-      const data = await apiRequest(`/schemes?${params.toString()}`);
+      const data = await apiRequest(`/schemes?${params.toString()}`, { signal });
       setSchemes(data.schemes || []);
       setPagination(data.pagination || { currentPage: 1, totalPages: 1, totalSchemes: 0 });
       setStatus("ready");
-    } catch {
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      setErrorMessage(
+        err?.message ||
+          "There was a problem connecting to the server. Please check your connection and try again."
+      );
       setStatus("error");
     }
   }, []);
 
   useEffect(() => {
-    fetchSchemes(search, activeCategory, filters, page);
-  }, [fetchSchemes, search, activeCategory, filters, page]);
+    const controller = new AbortController();
+    fetchSchemes(debouncedSearch, activeCategory, filters, page, controller.signal);
+    return () => controller.abort();
+  }, [fetchSchemes, debouncedSearch, activeCategory, filters, page]);
 
   function handleSearchChange(value) { setSearch(value); setPage(1); }
   function handleCategoryChange(label) { setActiveCategory(label); setPage(1); }
@@ -112,7 +173,7 @@ function Discover() {
   return (
     <Section className="pt-10 pb-20 lg:pt-14 lg:pb-28">
       <Container className="flex flex-col gap-10">
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col items-start gap-4">
           <Badge variant="soft">
             <Compass className="h-3.5 w-3.5" />
             Verified Schemes, One Search
@@ -141,15 +202,19 @@ function Discover() {
           </div>
         </div>
 
-        <RecommendationBanner matchCount={pagination.totalSchemes} 
-          onImprove={() => filterPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+        {status === "ready" && pagination.totalSchemes > 0 && (
+          <RecommendationBanner
+            matchCount={pagination.totalSchemes}
+            onImprove={() => filterPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          />
+        )}
 
         {status === "loading" && <DiscoverSkeleton />}
 
         {status === "error" && (
           <EmptyState icon={AlertTriangle} title="Couldn't load schemes"
-            description="There was a problem connecting to the server. Please check your connection and try again."
-            actionLabel="Retry" onAction={() => fetchSchemes(search, activeCategory, filters, page)} />
+            description={errorMessage || "There was a problem connecting to the server. Please check your connection and try again."}
+            actionLabel="Retry" onAction={() => fetchSchemes(debouncedSearch, activeCategory, filters, page)} />
         )}
 
         {status === "ready" && schemes.length > 0 && (
@@ -163,6 +228,8 @@ function Discover() {
                   category={scheme.category}
                   description={scheme.description?.shortDescription}
                   benefit={scheme.estimatedBenefit}
+                  initialSaved={savedIds.has(String(scheme._id))}
+                  onBookmarkChange={handleBookmarkChange}
                 />
               ))}
             </div>
@@ -185,7 +252,7 @@ function DiscoverSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="liquid-glass-card flex flex-col gap-5 rounded-2xl p-6">
+        <div key={i} className="flex flex-col gap-5 rounded-2xl border border-[#DBD2C6] bg-white p-5 sm:p-6 shadow-[0_2px_6px_rgba(23,100,95,0.06),0_10px_24px_-12px_rgba(23,100,95,0.16)] dark:border-white/[0.14] dark:bg-[#111418]">
           <div className="flex items-start gap-3.5">
             <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-gray-100 dark:bg-white/[0.06]" />
             <div className="flex flex-1 flex-col gap-2 pt-0.5">

@@ -27,7 +27,7 @@ function Hero() {
       {/* Faint structural grid — subtle architectural depth */}
       <div className="pointer-events-none absolute inset-0 bg-grid-faint bg-[length:56px_56px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)] dark:bg-grid-faint-dark" />
 
-      <Container className="relative grid grid-cols-1 items-center gap-12 pt-10 pb-16 lg:grid-cols-2 lg:gap-14 lg:pt-14 lg:pb-24">
+      <Container className="relative grid grid-cols-1 items-center gap-12 pt-4 pb-16 lg:grid-cols-2 lg:gap-14 lg:pt-6 lg:pb-24">
         <div className="flex flex-col items-start gap-7">
           <motion.div initial="hidden" animate="show" variants={fadeUp} custom={0}>
             <Badge variant="soft">

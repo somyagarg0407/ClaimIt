@@ -1,6 +1,7 @@
 function createRateLimiter({
   windowMs = Number(process.env.AI_RATE_LIMIT_WINDOW_MS || 60 * 1000),
   maxRequests = Number(process.env.AI_RATE_LIMIT_MAX || 12),
+  message = "You have reached the temporary AI request limit. Please wait a moment and try again.",
 } = {}) {
   const buckets = new Map();
 
@@ -42,8 +43,7 @@ function createRateLimiter({
       return res.status(429).json({
         success: false,
         code: "RATE_LIMITED",
-        message:
-          "You have reached the temporary AI request limit. Please wait a moment and try again.",
+        message,
         retryAfterSeconds,
       });
     }

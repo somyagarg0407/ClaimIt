@@ -22,6 +22,7 @@ const getMyEligibleSchemes = async (req, res) => {
       status: result.status,
       profileComplete: result.profileComplete,
       missingProfileFields: result.missingProfileFields,
+      userState: result.userState || null,
       data: result.schemes,
     });
   } catch (error) {

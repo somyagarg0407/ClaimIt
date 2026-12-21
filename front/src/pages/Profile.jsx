@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CircleUserRound, Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, CheckCircle2, CircleUserRound } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
@@ -73,7 +74,7 @@ const EMPTY_PROFILE = {
 function Profile() {
   usePageTitle("Profile");
 
-  const { token } = useAuth();
+  const { token, refreshUser } = useAuth();
 
   const [form, setForm] = useState(EMPTY_PROFILE);
   const [loading, setLoading] = useState(true);
@@ -240,19 +241,20 @@ function Profile() {
           occupation: form.occupation || undefined,
           annualIncome,
           education: form.education || undefined,
-          residenceType: form.residenceType || undefined,
+          residenceType: form.residenceType || "",
           isBpl: form.isBpl,
           isMinority: form.isMinority,
           hasDisability: form.hasDisability,
-          ...(disabilityPercentage !== undefined
-            ? { disabilityPercentage }
-            : {}),
+          disabilityPercentage: form.hasDisability
+            ? disabilityPercentage ?? null
+            : null,
           mobile: form.mobile || undefined,
           language: form.language || undefined,
           interestedCategories: form.interestedCategories,
         }),
       });
 
+      await refreshUser();
       setSavedAt(new Date());
     } catch (error) {
       setError(
@@ -338,6 +340,18 @@ function Profile() {
     );
   }
 
+  const coreEligibilityFields = [
+    { label: "Age", filled: form.age !== "" && form.age !== undefined },
+    { label: "Gender", filled: Boolean(form.gender) },
+    { label: "State", filled: Boolean(form.state) },
+    { label: "Annual Income", filled: form.annualIncome !== "" && form.annualIncome !== undefined },
+    { label: "Occupation", filled: Boolean(form.occupation) },
+    { label: "Category", filled: Boolean(form.socialCategory) },
+    { label: "Education", filled: Boolean(form.education) },
+  ];
+  const completedCoreCount = coreEligibilityFields.filter((f) => f.filled).length;
+  const readinessPercent = Math.round((completedCoreCount / coreEligibilityFields.length) * 100);
+
   return (
     <Section className="pt-10 pb-20 lg:pt-14 lg:pb-28">
       <Container className="flex flex-col gap-8">
@@ -358,6 +372,34 @@ function Profile() {
         </div>
 
         <AccountTabs />
+
+        {/* Eligibility Readiness Summary */}
+        <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:bg-[#0A0A0A]">
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-ink dark:text-white">
+                <CheckCircle2 className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                Eligibility Profile Readiness
+              </span>
+              <span className="tabular-mono font-semibold text-brand-700 dark:text-brand-300">
+                {completedCoreCount} of {coreEligibilityFields.length} core fields ({readinessPercent}%)
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.08]">
+              <div
+                className="h-full rounded-full bg-brand-600 transition-all duration-300 dark:bg-brand-400"
+                style={{ width: `${readinessPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {completedCoreCount === coreEligibilityFields.length && (
+            <Button as={Link} to="/eligibility" variant="secondary" size="sm" className="shrink-0">
+              Check Eligibility
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
 
         {error && (
           <div
@@ -394,6 +436,7 @@ function Profile() {
                 label="Age"
                 name="age"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 max="120"
                 value={form.age}
@@ -406,7 +449,13 @@ function Profile() {
                 name="gender"
                 value={form.gender}
                 onChange={(e) => updateField("gender", e.target.value)}
-                options={["Male", "Female", "Other", "Prefer not to say"]}
+                options={[
+                  { value: "", label: "Select gender" },
+                  "Male",
+                  "Female",
+                  "Other",
+                  "Prefer not to say",
+                ]}
               />
 
               <Input
@@ -431,9 +480,12 @@ function Profile() {
                 name="state"
                 value={form.state}
                 onChange={(e) => updateField("state", e.target.value)}
-                options={FIELD_BY_KEY.state.options.filter(
-                  (o) => o !== "All States"
-                )}
+                options={[
+                  { value: "", label: "Select state" },
+                  ...FIELD_BY_KEY.state.options.filter(
+                    (o) => o !== "All States"
+                  ),
+                ]}
               />
 
               <Select
@@ -443,7 +495,10 @@ function Profile() {
                 onChange={(e) =>
                   updateField("socialCategory", e.target.value)
                 }
-                options={SOCIAL_CATEGORY_OPTIONS}
+                options={[
+                  { value: "", label: "Select category" },
+                  ...SOCIAL_CATEGORY_OPTIONS,
+                ]}
               />
 
               <Select
@@ -453,15 +508,19 @@ function Profile() {
                 onChange={(e) =>
                   updateField("occupation", e.target.value)
                 }
-                options={FIELD_BY_KEY.occupation.options.filter(
-                  (o) => o !== "Any Occupation"
-                )}
+                options={[
+                  { value: "", label: "Select occupation" },
+                  ...FIELD_BY_KEY.occupation.options.filter(
+                    (o) => o !== "Any Occupation"
+                  ),
+                ]}
               />
 
               <Input
                 label="Annual Income"
                 name="annualIncome"
                 type="number"
+                inputMode="numeric"
                 min="0"
                 value={form.annualIncome}
                 onChange={(e) =>
@@ -477,7 +536,10 @@ function Profile() {
                 onChange={(e) =>
                   updateField("education", e.target.value)
                 }
-                options={EDUCATION_OPTIONS}
+                options={[
+                  { value: "", label: "Select education" },
+                  ...EDUCATION_OPTIONS,
+                ]}
               />
 
               <Select
@@ -487,7 +549,11 @@ function Profile() {
                 onChange={(e) =>
                   updateField("residenceType", e.target.value)
                 }
-                options={["Rural", "Urban"]}
+                options={[
+                  { value: "", label: "Select residence area" },
+                  "Rural",
+                  "Urban",
+                ]}
               />
 
               <div className="sm:col-span-2 flex flex-col gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
@@ -532,6 +598,7 @@ function Profile() {
                       label="Disability Percentage (%)"
                       name="disabilityPercentage"
                       type="number"
+                      inputMode="numeric"
                       min="0"
                       max="100"
                       value={form.disabilityPercentage}
