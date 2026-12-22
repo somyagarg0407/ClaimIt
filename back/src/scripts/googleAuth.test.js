@@ -94,24 +94,37 @@ function buildTestServer(tokenClaimsMap) {
   const testApp = express();
   testApp.use(express.json());
 
+  const mockVerifier = (credential) =>
+    verifyGoogleCredential(credential, {
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      verifyFn: async (token) => {
+        const entry = tokenClaimsMap.get(token);
+        if (!entry) {
+          throw new Error("Invalid token signature");
+        }
+        return typeof entry === "function" ? entry() : entry;
+      },
+    });
+
   const googleHandler = createGoogleAuthHandler({
-    verifier: (credential) =>
-      verifyGoogleCredential(credential, {
-        clientId: process.env.GOOGLE_CLIENT_ID,
-        verifyFn: async (token) => {
-          const entry = tokenClaimsMap.get(token);
-          if (!entry) {
-            throw new Error("Invalid token signature");
-          }
-          return typeof entry === "function" ? entry() : entry;
-        },
-      }),
+    verifier: mockVerifier,
+    defaultMode: "register",
+  });
+  const googleLoginHandler = createGoogleAuthHandler({
+    verifier: mockVerifier,
+    fixedMode: "login",
+  });
+  const googleRegisterHandler = createGoogleAuthHandler({
+    verifier: mockVerifier,
+    fixedMode: "register",
   });
 
   testApp.post("/api/auth/register", registerUser);
   testApp.post("/api/auth/verify-otp", verifyRegistrationOtp);
   testApp.post("/api/auth/login", loginUser);
   testApp.post("/api/auth/google", googleHandler);
+  testApp.post("/api/auth/google/login", googleLoginHandler);
+  testApp.post("/api/auth/google/register", googleRegisterHandler);
   testApp.get("/api/auth/me", authMiddleware, (req, res) => {
     res.status(200).json({ success: true, userId: req.user._id });
   });
@@ -318,8 +331,14 @@ async function run() {
       // Preserves existing fullName
       assert.strictEqual(googleRes.data.user.fullName, "Priya Local");
 
+      const { linkOrCreateGoogleUser } = require("../controllers/auth.controller")._internal;
+      assert.strictEqual(typeof linkOrCreateGoogleUser, "function");
       const count = await User.countDocuments({ email: "priya.local@example.com" });
       assert.strictEqual(count, 1);
+
+      const dbUserVerified = await User.findById(localId).lean();
+      assert.ok(dbUserVerified.password);
+      assert.strictEqual(dbUserVerified.tokenVersion, 0);
 
       // Local password login still works after linking
       const loginAgainRes = await api(baseUrl, "/auth/login", {
@@ -422,6 +441,461 @@ async function run() {
       assert.strictEqual(String(r1.data.user._id), String(r2.data.user._id));
       const count = await User.countDocuments({ email: "race.google@example.com" });
       assert.strictEqual(count, 1);
+    });
+
+    await test("SEC-01 (TEST 1 & 2): Pending OTP local registration hijacked before Google sign-in strips attacker password & invalidates old tokens", async () => {
+      emailService.setTransporterForTesting({
+        async sendMail(opts) {
+          return { messageId: "sec01-otp", accepted: [opts.to] };
+        },
+      });
+
+      const victimEmail = "victim.prehijack@example.com";
+      const attackerPassword = "AttackerPassword123!";
+      const regRes = await api(baseUrl, "/auth/register", {
+        method: "POST",
+        body: {
+          fullName: "Attacker Fake Name",
+          email: victimEmail,
+          password: attackerPassword,
+        },
+      });
+      assert.strictEqual(regRes.status, 201);
+      const pendingUserId = String(regRes.data.user._id);
+
+      const pendingDbBefore = await User.findById(pendingUserId).lean();
+      assert.strictEqual(pendingDbBefore.emailVerified, false);
+      assert.strictEqual(pendingDbBefore.registrationOtpPending, true);
+      assert.ok(pendingDbBefore.password);
+      assert.strictEqual(pendingDbBefore.tokenVersion, 0);
+
+      // Simulate an old/forged version-0 JWT minted before Google verification
+      const stalePreLinkToken = jwt.sign(
+        { _id: pendingUserId, tokenVersion: 0 },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+      );
+
+      tokenClaims.set(
+        "tok-victim-google",
+        buildPayload({
+          sub: "sub-victim-google-1",
+          email: victimEmail,
+          name: "Real Victim",
+          picture: "https://example.com/victim.png",
+        })
+      );
+
+      // Legitimate victim signs in with Google
+      const gRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-victim-google" },
+      });
+      assert.strictEqual(gRes.status, 200);
+      assert.strictEqual(gRes.data.success, true);
+      assert.strictEqual(String(gRes.data.user._id), pendingUserId);
+      assert.strictEqual(gRes.data.user.emailVerified, true);
+      assert.strictEqual(gRes.data.user.authProvider, "google");
+      assert.strictEqual(gRes.data.user.hasPassword, false);
+      assert.strictEqual(gRes.data.user.password, undefined);
+      assert.strictEqual(gRes.data.user.registrationOtpHash, undefined);
+      assert.ok(gRes.data.token);
+
+      const dbAfter = await User.findById(pendingUserId)
+        .select("+registrationOtpHash +registrationOtpExpiresAt +passwordResetTokenHash")
+        .lean();
+      assert.strictEqual(dbAfter.emailVerified, true);
+      assert.strictEqual(dbAfter.registrationOtpPending, false);
+      assert.strictEqual(dbAfter.password, undefined);
+      assert.strictEqual(dbAfter.authProvider, "google");
+      assert.strictEqual(dbAfter.googleId, "sub-victim-google-1");
+      assert.strictEqual(dbAfter.tokenVersion, 1);
+      assert.strictEqual(dbAfter.registrationOtpHash, undefined);
+      assert.strictEqual(dbAfter.registrationOtpExpiresAt, undefined);
+      assert.strictEqual(dbAfter.passwordResetTokenHash, undefined);
+
+      // Previously minted v0 JWT is rejected by protect middleware due to incremented tokenVersion
+      const staleAccess = await api(baseUrl, "/users/me", { token: stalePreLinkToken });
+      assert.strictEqual(staleAccess.status, 401);
+      assert.strictEqual(staleAccess.data.code, "SESSION_INVALIDATED");
+
+      // New Google JWT accesses protected route cleanly
+      const validAccess = await api(baseUrl, "/users/me", { token: gRes.data.token });
+      assert.strictEqual(validAccess.status, 200);
+      assert.strictEqual(validAccess.data.user.email, victimEmail);
+
+      // TEST 2: Attacker can NO LONGER log in with their pre-seeded password
+      const attackerLogin = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: victimEmail, password: attackerPassword },
+      });
+      assert.strictEqual(attackerLogin.status, 401);
+      assert.strictEqual(attackerLogin.data.success, false);
+      assert.strictEqual(attackerLogin.data.token, undefined);
+
+      // Victim continues to authenticate cleanly via Google
+      const victimReLogin = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-victim-google" },
+      });
+      assert.strictEqual(victimReLogin.status, 200);
+      assert.strictEqual(String(victimReLogin.data.user._id), pendingUserId);
+    });
+
+    await test("SEC-01 (TEST 5a): E11000 duplicate-key race recovery over pending unverified account strips password safely", async () => {
+      const raceEmail = "race.prehijack@example.com";
+      const attackerPassword = "RaceAttackerPassword123";
+      emailService.setTransporterForTesting({
+        async sendMail(opts) {
+          return { messageId: "sec01-race-otp", accepted: [opts.to] };
+        },
+      });
+
+      const regRes = await api(baseUrl, "/auth/register", {
+        method: "POST",
+        body: {
+          fullName: "Race Attacker",
+          email: raceEmail,
+          password: attackerPassword,
+        },
+      });
+      assert.strictEqual(regRes.status, 201);
+
+      tokenClaims.set(
+        "tok-race-prehijack",
+        buildPayload({
+          sub: "sub-race-prehijack-1",
+          email: raceEmail,
+          name: "Race Victim",
+        })
+      );
+
+      // Force initial lookups in linkOrCreateGoogleUser to miss so execution enters User.create -> real MongoDB E11000 -> catch recovery
+      const origFindOne = User.findOne.bind(User);
+      let skippedLookups = 0;
+      User.findOne = function patchedFindOne(filter, ...rest) {
+        if (
+          skippedLookups < 2 &&
+          filter &&
+          !filter.$or &&
+          (filter.googleId === "sub-race-prehijack-1" || filter.email === raceEmail)
+        ) {
+          skippedLookups += 1;
+          return Promise.resolve(null);
+        }
+        return origFindOne(filter, ...rest);
+      };
+
+      let googleRaceRes;
+      try {
+        googleRaceRes = await api(baseUrl, "/auth/google", {
+          method: "POST",
+          body: { credential: "tok-race-prehijack" },
+        });
+      } finally {
+        User.findOne = origFindOne;
+      }
+
+      assert.strictEqual(skippedLookups, 2);
+      assert.strictEqual(googleRaceRes.status, 200);
+      assert.strictEqual(googleRaceRes.data.user.authProvider, "google");
+      assert.strictEqual(googleRaceRes.data.user.emailVerified, true);
+      assert.strictEqual(googleRaceRes.data.user.hasPassword, false);
+
+      const dbRaceUser = await User.findOne({ email: raceEmail }).lean();
+      assert.strictEqual(dbRaceUser.password, undefined);
+      assert.strictEqual(dbRaceUser.registrationOtpPending, false);
+      assert.strictEqual(dbRaceUser.authProvider, "google");
+      assert.strictEqual(dbRaceUser.tokenVersion, 1);
+
+      const attackerRetry = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: raceEmail, password: attackerPassword },
+      });
+      assert.strictEqual(attackerRetry.status, 401);
+      assert.strictEqual(attackerRetry.data.token, undefined);
+    });
+
+    await test("SEC-01 (TEST 5b): Concurrent Google logins hitting unverified local account reach consistent password-free state", async () => {
+      const concurrentEmail = "concurrent.unverified@example.com";
+      const attackerPassword = "ConcurrentAttacker99";
+      const bcrypt = require("bcrypt");
+      await User.create({
+        fullName: "Concurrent Pending",
+        email: concurrentEmail,
+        password: await bcrypt.hash(attackerPassword, 10),
+        authProvider: "local",
+        emailVerified: false,
+        registrationOtpPending: false, // Unverified non-OTP legacy/unconfirmed account must also strip password
+      });
+
+      tokenClaims.set(
+        "tok-concurrent-unverified",
+        buildPayload({
+          sub: "sub-concurrent-unv-1",
+          email: concurrentEmail,
+          name: "Concurrent Real User",
+        })
+      );
+
+      const [r1, r2] = await Promise.all([
+        api(baseUrl, "/auth/google", {
+          method: "POST",
+          body: { credential: "tok-concurrent-unverified" },
+        }),
+        api(baseUrl, "/auth/google", {
+          method: "POST",
+          body: { credential: "tok-concurrent-unverified" },
+        }),
+      ]);
+
+      assert.strictEqual(r1.status, 200);
+      assert.strictEqual(r2.status, 200);
+      assert.strictEqual(String(r1.data.user._id), String(r2.data.user._id));
+      assert.strictEqual(r1.data.user.authProvider, "google");
+      assert.strictEqual(r2.data.user.authProvider, "google");
+      assert.strictEqual(r1.data.user.hasPassword, false);
+      assert.strictEqual(r2.data.user.hasPassword, false);
+
+      const dbConcurrent = await User.findOne({ email: concurrentEmail }).lean();
+      assert.strictEqual(dbConcurrent.password, undefined);
+      assert.strictEqual(dbConcurrent.authProvider, "google");
+      assert.strictEqual(dbConcurrent.emailVerified, true);
+      assert.strictEqual(dbConcurrent.tokenVersion, 1);
+
+      const attackerLogin = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: concurrentEmail, password: attackerPassword },
+      });
+      assert.strictEqual(attackerLogin.status, 401);
+      assert.strictEqual(attackerLogin.data.token, undefined);
+    });
+
+    await test("SEC-01 (Retry Guard): Repeated conditional update failures abort safely without returning unlinked user or issuing JWT", async () => {
+      const bcrypt = require("bcrypt");
+      const conflictEmail = "retry.exhaust@example.com";
+      const seededHash = await bcrypt.hash("OriginalSeedPass123", 10);
+      const seededUser = await User.create({
+        fullName: "Retry Exhaust User",
+        email: conflictEmail,
+        password: seededHash,
+        authProvider: "local",
+        emailVerified: false,
+        registrationOtpPending: true,
+        tokenVersion: 0,
+      });
+
+      tokenClaims.set(
+        "tok-retry-exhaust",
+        buildPayload({
+          sub: "sub-retry-exhaust-1",
+          email: conflictEmail,
+          name: "Retry Exhaust Victim",
+        })
+      );
+
+      const origFindOneAndUpdate = User.findOneAndUpdate.bind(User);
+      let interceptedUpdates = 0;
+      User.findOneAndUpdate = function patchedFindOneAndUpdate(filter, ...rest) {
+        if (filter && String(filter._id) === String(seededUser._id)) {
+          interceptedUpdates += 1;
+          return Promise.resolve(null);
+        }
+        return origFindOneAndUpdate(filter, ...rest);
+      };
+
+      let res;
+      try {
+        res = await api(baseUrl, "/auth/google", {
+          method: "POST",
+          body: { credential: "tok-retry-exhaust" },
+        });
+      } finally {
+        User.findOneAndUpdate = origFindOneAndUpdate;
+      }
+
+      assert.strictEqual(interceptedUpdates, 2);
+      assert.strictEqual(res.status, 409);
+      assert.strictEqual(res.data.success, false);
+      assert.strictEqual(res.data.code, "GOOGLE_LINK_CONFLICT");
+      assert.strictEqual(res.data.token, undefined);
+      assert.strictEqual(res.data.user, undefined);
+
+      // Confirm DB state was not partially mutated
+      const dbAfterFailure = await User.findById(seededUser._id).lean();
+      assert.strictEqual(dbAfterFailure.password, seededHash);
+      assert.strictEqual(dbAfterFailure.tokenVersion, 0);
+      assert.strictEqual(dbAfterFailure.googleId, undefined);
+      assert.strictEqual(dbAfterFailure.emailVerified, false);
+      assert.strictEqual(dbAfterFailure.registrationOtpPending, true);
+    });
+
+    await test("Login vs Register (Req 1.5 #1-5, #7): Unregistered Google user rejected at login (404 ACCOUNT_NOT_FOUND, no JWT/DB record), then succeeds on register & subsequent login", async () => {
+      const freshEmail = "brandnew.google.user@example.com";
+      tokenClaims.set(
+        "tok-brandnew-sep",
+        buildPayload({
+          sub: "sub-brandnew-sep-1",
+          email: freshEmail,
+          name: "Brand New Google",
+        })
+      );
+
+      // Unregistered Google login via mode: "login" AND dedicated /auth/google/login route must fail
+      const loginModeRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep", mode: "login" },
+      });
+      assert.strictEqual(loginModeRes.status, 404);
+      assert.strictEqual(loginModeRes.data.success, false);
+      assert.strictEqual(loginModeRes.data.code, "ACCOUNT_NOT_FOUND");
+      assert.strictEqual(
+        loginModeRes.data.message,
+        "No account found with this Google email. Please register first."
+      );
+      assert.strictEqual(loginModeRes.data.token, undefined);
+
+      const dedicatedLoginRes = await api(baseUrl, "/auth/google/login", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep" },
+      });
+      assert.strictEqual(dedicatedLoginRes.status, 404);
+      assert.strictEqual(dedicatedLoginRes.data.code, "ACCOUNT_NOT_FOUND");
+      assert.strictEqual(dedicatedLoginRes.data.token, undefined);
+      assert.strictEqual(await User.countDocuments({ email: freshEmail }), 0);
+
+      // Issue 1 check: /auth/google/login MUST ignore mode: "register" override in body
+      const loginOverrideAttempt = await api(baseUrl, "/auth/google/login", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep", mode: "register" },
+      });
+      assert.strictEqual(loginOverrideAttempt.status, 404);
+      assert.strictEqual(loginOverrideAttempt.data.code, "ACCOUNT_NOT_FOUND");
+      assert.strictEqual(loginOverrideAttempt.data.token, undefined);
+      assert.strictEqual(await User.countDocuments({ email: freshEmail }), 0);
+
+      // Issue 1 check: /auth/google/register MUST ignore mode: "login" override in body
+      const regOverrideEmail = "fixedreg.override@example.com";
+      tokenClaims.set(
+        "tok-fixedreg-override",
+        buildPayload({
+          sub: "sub-fixedreg-override-1",
+          email: regOverrideEmail,
+          name: "Fixed Register User",
+        })
+      );
+      const regOverrideRes = await api(baseUrl, "/auth/google/register", {
+        method: "POST",
+        body: { credential: "tok-fixedreg-override", mode: "login" },
+      });
+      assert.strictEqual(regOverrideRes.status, 200);
+      assert.strictEqual(regOverrideRes.data.isNewUser, true);
+      assert.strictEqual(regOverrideRes.data.user.email, regOverrideEmail);
+      assert.ok(regOverrideRes.data.token);
+      assert.strictEqual(await User.countDocuments({ email: regOverrideEmail }), 1);
+
+      // Invalid mode rejected with 400 and no JWT
+      const badModeRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep", mode: "admin" },
+      });
+      assert.strictEqual(badModeRes.status, 400);
+      assert.strictEqual(badModeRes.data.code, "INVALID_AUTH_MODE");
+      assert.strictEqual(badModeRes.data.token, undefined);
+
+      // Now register via mode: "register"
+      const registerRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep", mode: "register" },
+      });
+      assert.strictEqual(registerRes.status, 200);
+      assert.strictEqual(registerRes.data.success, true);
+      assert.strictEqual(registerRes.data.isNewUser, true);
+      assert.strictEqual(registerRes.data.user.emailVerified, true);
+      assert.strictEqual(registerRes.data.user.authProvider, "google");
+      assert.ok(registerRes.data.token);
+      assert.strictEqual(await User.countDocuments({ email: freshEmail }), 1);
+
+      // Duplicate registration on existing email handles safely without duplicates
+      const repeatRegisterRes = await api(baseUrl, "/auth/google/register", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep" },
+      });
+      assert.strictEqual(repeatRegisterRes.status, 200);
+      assert.strictEqual(repeatRegisterRes.data.isNewUser, false);
+      assert.strictEqual(
+        String(repeatRegisterRes.data.user._id),
+        String(registerRes.data.user._id)
+      );
+      assert.strictEqual(await User.countDocuments({ email: freshEmail }), 1);
+
+      // Now Google Login succeeds for the registered account
+      const afterRegLoginRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-brandnew-sep", mode: "login" },
+      });
+      assert.strictEqual(afterRegLoginRes.status, 200);
+      assert.strictEqual(afterRegLoginRes.data.isNewUser, false);
+      assert.ok(afterRegLoginRes.data.token);
+    });
+
+    await test("Login vs Register (SEC-01 & Verified Linking on mode: 'login'): Verified local links 'both', unverified pending strips password even on login mode", async () => {
+      const bcrypt = require("bcrypt");
+      // Verified local user logs in via Google (mode: "login") -> links Google & keeps password
+      const verEmail = "verified.loginmode@example.com";
+      const verPass = "VerifiedPass123!";
+      await User.create({
+        fullName: "Verified Local",
+        email: verEmail,
+        password: await bcrypt.hash(verPass, 10),
+        authProvider: "local",
+        emailVerified: true,
+        registrationOtpPending: false,
+      });
+      tokenClaims.set(
+        "tok-ver-loginmode",
+        buildPayload({ sub: "sub-ver-loginmode", email: verEmail })
+      );
+
+      const verGoogleLogin = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-ver-loginmode", mode: "login" },
+      });
+      assert.strictEqual(verGoogleLogin.status, 200);
+      assert.strictEqual(verGoogleLogin.data.user.authProvider, "both");
+      assert.strictEqual(verGoogleLogin.data.user.hasPassword, true);
+
+      // Unverified pending local user attempting Google login (mode: "login") -> strips attacker password (SEC-01)
+      const pendingEmail = "pending.loginmode@example.com";
+      const attackerPass = "PendingAttacker123!";
+      await User.create({
+        fullName: "Attacker Pending",
+        email: pendingEmail,
+        password: await bcrypt.hash(attackerPass, 10),
+        authProvider: "local",
+        emailVerified: false,
+        registrationOtpPending: true,
+        tokenVersion: 0,
+      });
+      tokenClaims.set(
+        "tok-pending-loginmode",
+        buildPayload({ sub: "sub-pending-loginmode", email: pendingEmail })
+      );
+
+      const secLoginRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-pending-loginmode", mode: "login" },
+      });
+      assert.strictEqual(secLoginRes.status, 200);
+      assert.strictEqual(secLoginRes.data.user.authProvider, "google");
+      assert.strictEqual(secLoginRes.data.user.hasPassword, false);
+
+      const attackerRetry = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: pendingEmail, password: attackerPass },
+      });
+      assert.strictEqual(attackerRetry.status, 401);
+      assert.strictEqual(attackerRetry.data.token, undefined);
     });
   } finally {
     emailService.resetTransporter();

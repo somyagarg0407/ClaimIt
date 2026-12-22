@@ -5,6 +5,7 @@ const {
   CATEGORY_TO_PREFERENCE_KEY,
   mergeNotificationPreferences,
 } = require("../constants/notification.constants");
+const { normalizeDocumentStatus } = require("../constants/claim.constants");
 const { buildNotificationEmail } = require("../templates/emailTemplates");
 const emailService = require("./email.service");
 
@@ -14,8 +15,58 @@ function getUtcDayKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
 
+function getDocumentProgressSummary(documents = []) {
+  const list = Array.isArray(documents) ? documents : [];
+  let notPreparedCount = 0;
+  let readyCount = 0;
+  let submittedCount = 0;
+
+  for (const doc of list) {
+    const status = normalizeDocumentStatus(doc?.status) || doc?.status || "Not Prepared";
+    if (status === "Submitted") {
+      submittedCount += 1;
+    } else if (status === "Ready") {
+      readyCount += 1;
+    } else {
+      notPreparedCount += 1;
+    }
+  }
+
+  return {
+    total: list.length,
+    notPreparedCount,
+    readyCount,
+    submittedCount,
+    pendingCount: notPreparedCount,
+    allSubmitted: list.length > 0 && submittedCount === list.length,
+  };
+}
+
 function getPendingDocumentCount(documents = []) {
-  return documents.filter((d) => d.status === "Not Prepared").length;
+  return getDocumentProgressSummary(documents).notPreparedCount;
+}
+
+function formatDeadlineDate(date, timeZone = process.env.SCHEDULER_TIMEZONE || "Asia/Kolkata") {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
+}
+
+function buildDeadlineDedupeKey({
+  userId,
+  schemeId,
+  deadlineType = "fixed",
+  milestoneDays,
+  endDate,
+}) {
+  const endDateKey = new Date(endDate).toISOString().slice(0, 10);
+  const safeType = String(deadlineType || "fixed").trim().toLowerCase() || "fixed";
+  return `deadline:${String(userId)}:${String(schemeId)}:${safeType}:${Number(milestoneDays)}d:${endDateKey}`;
 }
 
 async function attemptEmailDelivery(deliveryId) {
@@ -160,6 +211,7 @@ async function dispatchNotification({
     }
 
     let emailDelivery = null;
+    let emailDuplicate = false;
 
     if (emailEnabled && user.email && user.emailVerified === true) {
       const { subject, html, text } = buildNotificationEmail({
@@ -197,6 +249,7 @@ async function dispatchNotification({
         if (err && err.code === 11000) {
           // Duplicate email delivery prevented
           emailDelivery = null;
+          emailDuplicate = true;
         } else {
           console.error(
             "[NotificationService] Failed to queue email delivery:",
@@ -204,6 +257,16 @@ async function dispatchNotification({
           );
         }
       }
+    }
+
+    if (!createdNotification && !emailDelivery) {
+      return {
+        duplicate: emailDuplicate,
+        skipped: true,
+        reason: emailDuplicate ? "duplicate_email" : "not_dispatched",
+        inAppSent: false,
+        emailQueued: false,
+      };
     }
 
     return {
@@ -416,31 +479,144 @@ async function notifyClaimStatusChanged({
 
 async function notifyDeadlineApproaching({
   userId,
-  claim,
+  user = null,
+  claim = null,
   scheme,
   daysRemaining,
+  milestoneDays,
   endDate,
 }) {
   const schemeName = scheme?.name || "Government Scheme";
-  const endDateKey = new Date(endDate).toISOString().slice(0, 10);
-  const dayLabel = daysRemaining === 1 ? "1 day" : `${daysRemaining} days`;
+  const parsedEnd = new Date(endDate);
+  if (Number.isNaN(parsedEnd.getTime())) {
+    return { skipped: true, reason: "invalid_deadline" };
+  }
+
+  const effectiveMilestone = Number.isFinite(Number(milestoneDays))
+    ? Number(milestoneDays)
+    : Number(daysRemaining);
+  const formattedDeadline = formatDeadlineDate(parsedEnd);
+  const deadlineType = scheme?.application?.deadlineType || "fixed";
+  const dedupeKey = buildDeadlineDedupeKey({
+    userId,
+    schemeId: scheme._id,
+    deadlineType,
+    milestoneDays: effectiveMilestone,
+    endDate: parsedEnd,
+  });
+
+  const leadLine =
+    daysRemaining === 0
+      ? `Today is the last day to apply for ${schemeName} (deadline: ${formattedDeadline}).`
+      : daysRemaining === 1
+        ? `Only 1 day left to apply for ${schemeName}. Complete your application before ${formattedDeadline}.`
+        : `Only ${daysRemaining} days left to apply for ${schemeName}. Complete your application before ${formattedDeadline}.`;
+
+  let detailSuffix;
+  let actionUrl;
+  let actionLabel;
+  let emailReason;
+
+  if (claim && claim._id) {
+    const docSummary = getDocumentProgressSummary(claim.documents || []);
+    if (docSummary.pendingCount > 0) {
+      detailSuffix = ` You have ${docSummary.pendingCount} pending document${
+        docSummary.pendingCount === 1 ? "" : "s"
+      } remaining in your checklist.`;
+    } else if (docSummary.readyCount > 0 && !docSummary.allSubmitted) {
+      detailSuffix =
+        " Your required documents are marked ready — submit your application on the official portal before the closing date.";
+    } else {
+      detailSuffix = " Review your application tracker to complete your submission steps.";
+    }
+
+    actionUrl = `/my-claims/${claim._id}`;
+    actionLabel = "View My Application";
+    emailReason =
+      "You received this deadline reminder because you are tracking this scheme in My Claims on ClaimIt and enabled Deadline Reminders.";
+  } else {
+    detailSuffix =
+      " You saved this scheme in My Schemes — review eligibility and start your application before the closing date.";
+    actionUrl = `/schemes/${scheme._id}`;
+    actionLabel = "View Scheme";
+    emailReason =
+      "You received this deadline reminder because you saved this scheme in My Schemes on ClaimIt and enabled Deadline Reminders.";
+  }
 
   return dispatchNotification({
     userId,
-    claimId: claim._id,
+    user,
+    claimId: claim ? claim._id : null,
     schemeId: scheme._id,
     schemeName,
     category: "Deadline Reminders",
-    priority: daysRemaining === 1 ? "High" : "Medium",
+    priority: daysRemaining <= 3 || effectiveMilestone <= 3 ? "High" : "Medium",
     title: "Application Deadline Approaching",
-    message: `The application deadline for ${schemeName} is in ${dayLabel}. Visit ClaimIt to review your application progress.`,
-    emailSubject: `Application Deadline Approaching — ${schemeName}`,
-    emailMessage: `The application deadline for ${schemeName} is approaching (in ${dayLabel}). Visit ClaimIt to review your application progress and document checklist before the deadline passes.`,
-    actionUrl: `/schemes/${scheme._id}`,
-    actionLabel: "View Scheme",
-    dedupeKey: `deadline:${claim._id}:${endDateKey}:${daysRemaining}d`,
-    emailReason:
-      "You received this deadline reminder because you are actively tracking this scheme on ClaimIt and enabled Deadline Reminders.",
+    message: `${leadLine}${detailSuffix}`,
+    emailSubject:
+      daysRemaining === 1
+        ? `Final Day Reminder: ${schemeName} closes ${formattedDeadline}`
+        : `Application Deadline Approaching (${daysRemaining} days left) — ${schemeName}`,
+    emailMessage: `${leadLine}${detailSuffix}`,
+    actionUrl,
+    actionLabel,
+    dedupeKey,
+    emailReason,
+  });
+}
+
+async function notifyDeadlineExtended({
+  userId,
+  user = null,
+  claim = null,
+  scheme,
+  previousEndDate,
+  newEndDate,
+}) {
+  const prev = new Date(previousEndDate);
+  const next = new Date(newEndDate);
+  if (Number.isNaN(prev.getTime()) || Number.isNaN(next.getTime())) {
+    return { skipped: true, reason: "invalid_dates" };
+  }
+  if (next.getTime() <= prev.getTime()) {
+    return { skipped: true, reason: "not_extended" };
+  }
+
+  const prevKey = prev.toISOString().slice(0, 10);
+  const nextKey = next.toISOString().slice(0, 10);
+  if (prevKey === nextKey) {
+    return { skipped: true, reason: "same_calendar_date" };
+  }
+
+  const schemeName = scheme?.name || "Government Scheme";
+  const prevFormatted = formatDeadlineDate(prev);
+  const nextFormatted = formatDeadlineDate(next);
+  const hasClaim = Boolean(claim && claim._id);
+  const actionUrl = hasClaim ? `/my-claims/${claim._id}` : `/schemes/${scheme._id}`;
+  const actionLabel = hasClaim ? "View My Application" : "View Scheme";
+
+  const message = hasClaim
+    ? `The verified application deadline for ${schemeName} has been extended from ${prevFormatted} to ${nextFormatted}. Continue preparing or submitting your tracked claim before the new closing date.`
+    : `The verified application deadline for ${schemeName} has been extended from ${prevFormatted} to ${nextFormatted}. Review your saved scheme to plan your application.`;
+
+  return dispatchNotification({
+    userId,
+    user,
+    claimId: hasClaim ? claim._id : null,
+    schemeId: scheme._id,
+    schemeName,
+    category: "Deadline Reminders",
+    priority: "Medium",
+    title: "Application Deadline Extended",
+    message,
+    emailSubject: `Deadline Extended to ${nextFormatted} — ${schemeName}`,
+    emailMessage: message,
+    actionUrl,
+    actionLabel,
+    dedupeKey: `deadline-extended:${String(userId)}:${String(scheme._id)}:${prevKey}->${nextKey}`,
+    emailReason: hasClaim
+      ? "You received this update because you are tracking this scheme in My Claims on ClaimIt."
+      : "You received this update because you saved this scheme in My Schemes on ClaimIt.",
   });
 }
 
@@ -473,9 +649,13 @@ module.exports = {
   notifyDocumentChecklistUpdated,
   notifyClaimStatusChanged,
   notifyDeadlineApproaching,
+  notifyDeadlineExtended,
   notifyFollowUpReminder,
   _internal: {
     getPendingDocumentCount,
+    getDocumentProgressSummary,
     getUtcDayKey,
+    formatDeadlineDate,
+    buildDeadlineDedupeKey,
   },
 };

@@ -172,6 +172,28 @@ const schemeSchema = new mongoose.Schema(
 
         endDate: Date,
 
+        previousEndDate: Date,
+
+        deadlineUpdatedAt: Date,
+
+        deadlineType: {
+          type: String,
+          enum: ["fixed", "rolling", "seasonal", "unknown"],
+          default: "unknown",
+        },
+
+        deadlineVerified: {
+          type: Boolean,
+          default: false,
+        },
+
+        deadlineSource: {
+          type: String,
+          trim: true,
+        },
+
+        deadlineLastCheckedAt: Date,
+
         processingTime: String,
 
         status: {

@@ -20,13 +20,24 @@ function resolveSmtpConfig() {
 
   const host = process.env.SMTP_HOST || defaultHost;
   const port = Number(process.env.SMTP_PORT || defaultPort);
-  const user = process.env.SMTP_USER || "";
+  const user = (process.env.SMTP_USER || "").trim();
   const pass = process.env.SMTP_PASS || "";
-  const fromEmail = process.env.EMAIL_FROM || user || "";
+  const isGmailSmtp =
+    provider === "gmail" || host.toLowerCase().includes("gmail.com");
+
+  const rawFromEmail = (process.env.EMAIL_FROM || "").trim();
+  const isPlaceholderFrom =
+    !rawFromEmail ||
+    /@yourdomain\.com$/i.test(rawFromEmail) ||
+    /\.local$/i.test(rawFromEmail);
+
+  const fromEmail =
+    isGmailSmtp && user && isPlaceholderFrom ? user : rawFromEmail || user || "";
   const fromName = sanitizeHeaderText(process.env.EMAIL_FROM_NAME || "ClaimIt");
 
   return {
     provider,
+    isGmailSmtp,
     host,
     port,
     secure: port === 465,
@@ -101,15 +112,28 @@ async function sendMail({ to, subject, html, text, replyTo }) {
   }
 
   const cfg = resolveSmtpConfig();
-  const fromEmail = sanitizeHeaderText(cfg.fromEmail || "no-reply@claimit.local");
+  const fromEmail = sanitizeHeaderText(cfg.fromEmail || cfg.user || "no-reply@claimit.local");
   const fromHeader = cfg.fromName
     ? `"${cfg.fromName.replace(/"/g, "")}" <${fromEmail}>`
     : fromEmail;
 
+  const effectiveReplyTo = cleanReplyTo || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail) ? fromEmail : undefined);
+
+  if (
+    cfg.isGmailSmtp &&
+    cfg.user &&
+    fromEmail &&
+    cfg.user.toLowerCase() !== fromEmail.toLowerCase()
+  ) {
+    console.warn(
+      "[EmailService] EMAIL_FROM differs from authenticated Gmail SMTP_USER; Gmail may rewrite From or flag alignment."
+    );
+  }
+
   const info = await transporter.sendMail({
     from: fromHeader,
     to: cleanTo,
-    ...(cleanReplyTo ? { replyTo: cleanReplyTo } : {}),
+    ...(effectiveReplyTo ? { replyTo: effectiveReplyTo } : {}),
     subject: cleanSubject,
     html,
     text,
@@ -121,9 +145,31 @@ async function sendMail({ to, subject, html, text, replyTo }) {
   };
 }
 
+function getDeliveryDiagnostics() {
+  const cfg = resolveSmtpConfig();
+  const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").trim();
+  const clientIsHttps = /^https:\/\//i.test(clientUrl);
+  const gmailSenderAligned =
+    !cfg.isGmailSmtp ||
+    !cfg.user ||
+    !cfg.fromEmail ||
+    cfg.user.toLowerCase() === cfg.fromEmail.toLowerCase();
+
+  return {
+    configured: isEmailConfigured(),
+    provider: cfg.provider,
+    isGmailSmtp: cfg.isGmailSmtp,
+    gmailSenderAligned,
+    clientUrl,
+    clientIsHttps,
+    hasCustomTestTransporter: Boolean(customTestTransporter),
+  };
+}
+
 module.exports = {
   resolveSmtpConfig,
   isEmailConfigured,
+  getDeliveryDiagnostics,
   sendMail,
   setTransporterForTesting,
   resetTransporter,

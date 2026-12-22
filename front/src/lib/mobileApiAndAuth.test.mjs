@@ -236,6 +236,52 @@ async function run() {
     }
   });
 
+  await test("10. Google login ACCOUNT_NOT_FOUND preserves registration prompt and does not dispatch AUTH_EXPIRED_EVENT", async () => {
+    const originalFetch = globalThis.fetch;
+    const originalWindow = globalThis.window;
+    const dispatched = [];
+    globalThis.window = {
+      location: { protocol: "http:", hostname: "localhost", origin: "http://localhost:5173" },
+      dispatchEvent(ev) {
+        dispatched.push(ev.type);
+      },
+    };
+
+    try {
+      globalThis.fetch = async (_url, init) => {
+        const parsed = JSON.parse(init.body || "{}");
+        assert.equal(parsed.mode, "login");
+        return {
+          ok: false,
+          status: 404,
+          async json() {
+            return {
+              success: false,
+              code: "ACCOUNT_NOT_FOUND",
+              message: "No account found with this Google email. Please register first.",
+            };
+          },
+        };
+      };
+
+      await assert.rejects(
+        () =>
+          apiRequest("/auth/google", {
+            method: "POST",
+            body: JSON.stringify({ credential: "fake-google-tok", mode: "login" }),
+          }),
+        (err) =>
+          err.status === 404 &&
+          err.code === "ACCOUNT_NOT_FOUND" &&
+          err.message === "No account found with this Google email. Please register first."
+      );
+      assert.equal(dispatched.length, 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+      globalThis.window = originalWindow;
+    }
+  });
+
   console.log(`\nMobile API/Auth tests complete: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

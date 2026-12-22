@@ -727,65 +727,231 @@ const loginUser = async (req, res) => {
   }
 };
 
-async function linkOrCreateGoogleUser({
+function isVerifiedAndLinkedToGoogle(userDoc, googleId) {
+  return Boolean(
+    userDoc &&
+      userDoc.googleId === googleId &&
+      userDoc.emailVerified === true &&
+      userDoc.registrationOtpPending !== true &&
+      (userDoc.authProvider === "google" || userDoc.authProvider === "both")
+  );
+}
+
+function createGoogleLinkConflictError() {
+  const err = new Error(
+    "Unable to complete Google account linking due to a concurrent update. Please try again."
+  );
+  err.statusCode = 409;
+  err.code = "GOOGLE_LINK_CONFLICT";
+  return err;
+}
+
+async function linkExistingAccountWithGoogle(
+  initialUser,
+  { googleId, profilePicture }
+) {
+  let currentUser = initialUser;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (!currentUser) {
+      throw createGoogleLinkConflictError();
+    }
+
+    // Reject silently overwriting a different Google identity
+    if (currentUser.googleId && currentUser.googleId !== googleId) {
+      const conflictErr = new Error(
+        "This email address is already linked to a different Google account."
+      );
+      conflictErr.statusCode = 409;
+      conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
+      throw conflictErr;
+    }
+
+    // SEC-01: Treat any account that has not verified email ownership before
+    // Google linking as unverified/pending and strip any pre-seeded password.
+    const isUnverifiedOrPending =
+      currentUser.emailVerified !== true ||
+      currentUser.registrationOtpPending === true;
+
+    if (isUnverifiedOrPending) {
+      const unverifiedSetFields = {
+        googleId,
+        authProvider: "google",
+        emailVerified: true,
+        registrationOtpPending: false,
+        registrationOtpAttempts: 0,
+      };
+      if (profilePicture && !currentUser.profilePicture) {
+        unverifiedSetFields.profilePicture = profilePicture;
+      }
+
+      const updated = await User.findOneAndUpdate(
+        {
+          _id: currentUser._id,
+          $and: [
+            {
+              $or: [
+                { googleId: { $exists: false } },
+                { googleId: null },
+                { googleId },
+              ],
+            },
+            {
+              $or: [
+                { emailVerified: { $ne: true } },
+                { registrationOtpPending: true },
+              ],
+            },
+          ],
+        },
+        {
+          $set: unverifiedSetFields,
+          $unset: {
+            password: 1,
+            registrationOtpHash: 1,
+            registrationOtpExpiresAt: 1,
+            registrationOtpLastSentAt: 1,
+            emailVerificationTokenHash: 1,
+            emailVerificationExpiresAt: 1,
+            passwordResetTokenHash: 1,
+            passwordResetExpiresAt: 1,
+          },
+          $inc: {
+            tokenVersion: 1,
+          },
+        },
+        { returnDocument: "after" }
+      );
+
+      if (isVerifiedAndLinkedToGoogle(updated, googleId)) {
+        return updated;
+      }
+
+      currentUser = await User.findById(currentUser._id);
+      continue;
+    }
+
+    // Already verified and already linked to this Google account
+    if (currentUser.googleId === googleId) {
+      let changed = false;
+      if (profilePicture && currentUser.profilePicture !== profilePicture) {
+        currentUser.profilePicture = profilePicture;
+        changed = true;
+      }
+      if (!currentUser.authProvider) {
+        currentUser.authProvider = currentUser.password ? "both" : "google";
+        changed = true;
+      }
+      if (changed) {
+        await currentUser.save();
+      }
+      if (isVerifiedAndLinkedToGoogle(currentUser, googleId)) {
+        return currentUser;
+      }
+      currentUser = await User.findById(currentUser._id);
+      continue;
+    }
+
+    // Case B: Already verified local account linking Google — preserve password
+    const verifiedSetFields = {
+      googleId,
+      authProvider: currentUser.password ? "both" : "google",
+    };
+    if (profilePicture && !currentUser.profilePicture) {
+      verifiedSetFields.profilePicture = profilePicture;
+    }
+
+    const updated = await User.findOneAndUpdate(
+      {
+        _id: currentUser._id,
+        emailVerified: true,
+        registrationOtpPending: { $ne: true },
+        $or: [
+          { googleId: { $exists: false } },
+          { googleId: null },
+          { googleId },
+        ],
+      },
+      {
+        $set: verifiedSetFields,
+        $unset: {
+          registrationOtpHash: 1,
+          registrationOtpExpiresAt: 1,
+          registrationOtpLastSentAt: 1,
+          emailVerificationTokenHash: 1,
+          emailVerificationExpiresAt: 1,
+        },
+      },
+      { returnDocument: "after" }
+    );
+
+    if (isVerifiedAndLinkedToGoogle(updated, googleId)) {
+      return updated;
+    }
+
+    currentUser = await User.findById(currentUser._id);
+  }
+
+  if (currentUser?.googleId && currentUser.googleId !== googleId) {
+    const conflictErr = new Error(
+      "This email address is already linked to a different Google account."
+    );
+    conflictErr.statusCode = 409;
+    conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
+    throw conflictErr;
+  }
+
+  // Never fall back to returning an unconfirmed or unlinked user after retries are exhausted
+  throw createGoogleLinkConflictError();
+}
+
+const VALID_GOOGLE_AUTH_MODES = new Set(["login", "register"]);
+
+async function resolveGoogleUserAccount({
   googleId,
   email,
   fullName,
   profilePicture,
+  mode = "register",
 }) {
+  if (!VALID_GOOGLE_AUTH_MODES.has(mode)) {
+    const modeErr = new Error("Invalid Google authentication mode.");
+    modeErr.statusCode = 400;
+    modeErr.code = "INVALID_AUTH_MODE";
+    throw modeErr;
+  }
+
   // 1. Existing Google user lookup by googleId
   let user = await User.findOne({ googleId });
   if (user) {
-    let changed = false;
-    if (!user.emailVerified && user.email === email) {
-      user.emailVerified = true;
-      changed = true;
-    }
-    if (profilePicture && user.profilePicture !== profilePicture) {
-      user.profilePicture = profilePicture;
-      changed = true;
-    }
-    if (!user.authProvider) {
-      user.authProvider = user.password ? "both" : "google";
-      changed = true;
-    }
-    if (changed) {
-      await user.save();
-    }
-    return user;
+    const linked = await linkExistingAccountWithGoogle(user, {
+      googleId,
+      profilePicture,
+    });
+    return { user: linked, isNewUser: false };
   }
 
   // 2. Existing user lookup by verified email
   user = await User.findOne({ email });
   if (user) {
-    // Reject silently overwriting a different Google identity
-    if (user.googleId && user.googleId !== googleId) {
-      const err = new Error(
-        "This email address is already linked to a different Google account."
-      );
-      err.statusCode = 409;
-      err.code = "GOOGLE_ACCOUNT_MISMATCH";
-      throw err;
-    }
-
-    user.googleId = googleId;
-    user.authProvider = user.password ? "both" : "google";
-    user.emailVerified = true;
-    user.registrationOtpPending = false;
-    user.registrationOtpHash = undefined;
-    user.registrationOtpExpiresAt = undefined;
-    user.registrationOtpAttempts = 0;
-    user.registrationOtpLastSentAt = undefined;
-    user.emailVerificationTokenHash = undefined;
-    user.emailVerificationExpiresAt = undefined;
-    if (profilePicture && !user.profilePicture) {
-      user.profilePicture = profilePicture;
-    }
-    await user.save();
-    return user;
+    const linked = await linkExistingAccountWithGoogle(user, {
+      googleId,
+      profilePicture,
+    });
+    return { user: linked, isNewUser: false };
   }
 
-  // 3. Create new Google user (handling simultaneous-request E11000 race safely)
+  // 3. Login mode must NEVER silently register a new account
+  if (mode === "login") {
+    const notFoundErr = new Error(
+      "No account found with this Google email. Please register first."
+    );
+    notFoundErr.statusCode = 404;
+    notFoundErr.code = "ACCOUNT_NOT_FOUND";
+    throw notFoundErr;
+  }
+
+  // 4. Register mode: create new Google account (handling E11000 race safely)
   try {
     user = await User.create({
       fullName,
@@ -795,47 +961,41 @@ async function linkOrCreateGoogleUser({
       authProvider: "google",
       emailVerified: true,
     });
-    return user;
+    return { user, isNewUser: true };
   } catch (err) {
     if (err && err.code === 11000) {
       const concurrent = await User.findOne({
         $or: [{ googleId }, { email }],
       });
       if (concurrent) {
-        if (concurrent.googleId && concurrent.googleId !== googleId) {
-          const conflictErr = new Error(
-            "This email address is already linked to a different Google account."
-          );
-          conflictErr.statusCode = 409;
-          conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
-          throw conflictErr;
-        }
-        if (!concurrent.googleId) {
-          concurrent.googleId = googleId;
-          concurrent.authProvider = concurrent.password ? "both" : "google";
-          concurrent.emailVerified = true;
-          concurrent.registrationOtpPending = false;
-          concurrent.registrationOtpHash = undefined;
-          concurrent.registrationOtpExpiresAt = undefined;
-          concurrent.registrationOtpAttempts = 0;
-          concurrent.registrationOtpLastSentAt = undefined;
-          if (profilePicture && !concurrent.profilePicture) {
-            concurrent.profilePicture = profilePicture;
-          }
-          await concurrent.save();
-        }
-        return concurrent;
+        const linked = await linkExistingAccountWithGoogle(concurrent, {
+          googleId,
+          profilePicture,
+        });
+        return { user: linked, isNewUser: false };
       }
     }
     throw err;
   }
 }
 
+async function linkOrCreateGoogleUser(params) {
+  const { user } = await resolveGoogleUserAccount({
+    ...params,
+    mode: params?.mode || "register",
+  });
+  return user;
+}
+
 const createGoogleAuthHandler =
-  ({ verifier = verifyGoogleCredential } = {}) =>
+  ({
+    verifier = verifyGoogleCredential,
+    defaultMode = "register",
+    fixedMode = null,
+  } = {}) =>
   async (req, res) => {
     try {
-      const { credential } = req.body || {};
+      const { credential, mode: rawMode } = req.body || {};
 
       if (typeof credential !== "string" || credential.trim().length === 0) {
         return res.status(400).json({
@@ -844,13 +1004,40 @@ const createGoogleAuthHandler =
         });
       }
 
+      let normalizedBodyMode;
+      if (rawMode !== undefined) {
+        const candidateMode =
+          typeof rawMode === "string" ? rawMode.trim().toLowerCase() : "";
+        if (!VALID_GOOGLE_AUTH_MODES.has(candidateMode)) {
+          return res.status(400).json({
+            success: false,
+            code: "INVALID_AUTH_MODE",
+            message: "Invalid Google authentication mode. Use 'login' or 'register'.",
+          });
+        }
+        normalizedBodyMode = candidateMode;
+      }
+
+      // Explicit endpoints (/auth/google/login, /auth/google/register) enforce fixedMode
+      // so the request body can never override endpoint semantics.
+      const mode = fixedMode || normalizedBodyMode || defaultMode;
+
       const verifiedProfile = await verifier(credential);
-      const user = await linkOrCreateGoogleUser(verifiedProfile);
+      const { user, isNewUser } = await resolveGoogleUserAccount({
+        ...verifiedProfile,
+        mode,
+      });
+
+      if (!isVerifiedAndLinkedToGoogle(user, verifiedProfile.googleId)) {
+        throw createGoogleLinkConflictError();
+      }
+
       const token = signAuthToken(user._id, user.tokenVersion);
 
       return res.status(200).json({
         success: true,
-        message: "Login successful",
+        message: isNewUser ? "Account created with Google" : "Login successful",
+        isNewUser,
         user: serializeAuthUser(user),
         token,
       });
@@ -867,7 +1054,9 @@ const createGoogleAuthHandler =
     }
   };
 
-const googleAuth = createGoogleAuthHandler();
+const googleAuth = createGoogleAuthHandler({ defaultMode: "register" });
+const googleLoginAuth = createGoogleAuthHandler({ fixedMode: "login" });
+const googleRegisterAuth = createGoogleAuthHandler({ fixedMode: "register" });
 
 const verifyEmail = async (req, res) => {
   const rawToken = req.query.token || req.body?.token;
@@ -1161,6 +1350,8 @@ module.exports = {
   resendRegistrationOtp,
   loginUser,
   googleAuth,
+  googleLoginAuth,
+  googleRegisterAuth,
   verifyEmail,
   resendVerificationEmail,
   forgotPassword,
@@ -1178,6 +1369,7 @@ module.exports = {
     validatePasswordStrength,
     signAuthToken,
     serializeAuthUser,
+    resolveGoogleUserAccount,
     linkOrCreateGoogleUser,
     createGoogleAuthHandler,
     GENERIC_FORGOT_PASSWORD_MESSAGE,

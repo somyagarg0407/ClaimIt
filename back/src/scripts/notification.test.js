@@ -25,9 +25,11 @@ const TEST_MONGO_URI = resolveSafeTestMongoUri(
 const app = require("../app");
 const User = require("../models/User.model");
 const Scheme = require("../models/Scheme.model");
+const SavedScheme = require("../models/SavedScheme.model");
 const Claim = require("../models/Claim.model");
 const Notification = require("../models/Notification.model");
 const EmailDelivery = require("../models/EmailDelivery.model");
+const SchedulerLock = require("../models/SchedulerLock.model");
 const {
   buildNotificationEmail,
   sanitizeHeaderText,
@@ -40,6 +42,7 @@ const {
 const {
   runDeadlineRemindersJob,
   runFollowUpRemindersJob,
+  applyVerifiedSchemeDeadlineUpdate,
 } = require("../services/scheduler.service");
 const {
   _internal: { createEmailVerificationToken },
@@ -183,8 +186,13 @@ async function run() {
       requiredDocuments: ["Aadhaar Card", "Land Record", "Bank Passbook"],
       application: {
         endDate: threeDaysFromNow,
+        deadlineType: "fixed",
+        deadlineVerified: true,
         processingTime: "15 days",
         status: "Active",
+      },
+      sourceVerification: {
+        verificationStatus: "verified",
       },
       description: { shortDescription: "Short", fullDescription: "Full" },
       department: "Ministry of Agriculture",
@@ -203,7 +211,12 @@ async function run() {
       requiredDocuments: [],
       application: {
         endDate: expiredDate,
+        deadlineType: "fixed",
+        deadlineVerified: true,
         status: "Active",
+      },
+      sourceVerification: {
+        verificationStatus: "verified",
       },
       description: { shortDescription: "Short", fullDescription: "Full" },
       department: "Ministry of Education",
@@ -560,6 +573,373 @@ async function run() {
 
       const remaining = await api(baseUrl, "/notifications", { token: tokenA });
       assert.strictEqual(remaining.data.totalCount, 0);
+    });
+
+    await test("ENHANCED DEADLINE SUITE (2.12): Discover-only, Saved vs Claimed vs Both dedupe, 14/7/3/1d intervals, docs, terminal suppression, preferences, unverified/rolling filtering, extensions & lock", async () => {
+      // Clear notifications & emails for clean isolated assertions
+      await Notification.deleteMany({});
+      await EmailDelivery.deleteMany({});
+      await SchedulerLock.deleteMany({});
+      sentEmails.length = 0;
+
+      const baseNow = new Date("2026-12-22T03:00:00.000Z"); // 08:30 IST
+      const addDays = (d) => new Date(baseNow.getTime() + d * 86400000);
+
+      // Users with explicit preferences
+      const uAllEnabled = await User.create({
+        fullName: "Neha Enabled",
+        email: "neha.deadline@example.com",
+        password: "hash",
+        emailVerified: true,
+        notificationPreferences: {
+          deadlineReminders: { inApp: true, email: true },
+        },
+      });
+      const uNoEmail = await User.create({
+        fullName: "Rohan NoEmail",
+        email: "rohan.noemail@example.com",
+        password: "hash",
+        emailVerified: true,
+        notificationPreferences: {
+          deadlineReminders: { inApp: true, email: false },
+        },
+      });
+      const uNoInApp = await User.create({
+        fullName: "Meera EmailOnly",
+        email: "meera.emailonly@example.com",
+        password: "hash",
+        emailVerified: true,
+        notificationPreferences: {
+          deadlineReminders: { inApp: false, email: true },
+        },
+      });
+
+      const makeScheme = (overrides = {}) =>
+        Scheme.create({
+          name: overrides.name || "Verified Scheme",
+          estimatedBenefit: "₹12,000",
+          category: ["Education"],
+          eligibility: {},
+          requiredDocuments: overrides.requiredDocuments ?? ["Aadhaar", "Income Certificate"],
+          application: {
+            endDate: overrides.endDate,
+            deadlineType: overrides.deadlineType ?? "fixed",
+            deadlineVerified: overrides.deadlineVerified ?? true,
+            status: overrides.status ?? "Active",
+          },
+          sourceVerification: {
+            verificationStatus: overrides.verificationStatus ?? "verified",
+          },
+          description: { shortDescription: "Short", fullDescription: "Full" },
+          department: "Test Ministry",
+          officialLinks: {
+            officialWebsite: "https://example.gov.in",
+            applicationPortal: "https://example.gov.in",
+          },
+          tags: ["test"],
+        });
+
+      // Schemes covering all 4 intervals + invalid/unverified/rolling/discover-only
+      const sDiscoverOnly = await makeScheme({ name: "Discover Only Scheme", endDate: addDays(3) });
+      const s14d = await makeScheme({ name: "14d Saved Scheme", endDate: addDays(14) });
+      const s7d = await makeScheme({ name: "7d Claim Pending Docs Scheme", endDate: addDays(7) });
+      const s3dBoth = await makeScheme({ name: "3d Saved+Claimed Consolidated", endDate: addDays(3) });
+      const s1dAllSubmitted = await makeScheme({ name: "1d All Docs Submitted Scheme", endDate: addDays(1) });
+      const sUnverified = await makeScheme({
+        name: "Unverified Synthetic 2027 Date",
+        endDate: addDays(3),
+        deadlineVerified: false,
+      });
+      const sRolling = await makeScheme({
+        name: "Rolling Ongoing Scheme",
+        endDate: addDays(3),
+        deadlineType: "rolling",
+        deadlineVerified: true,
+      });
+      const sNeedsReview = await makeScheme({
+        name: "Needs Review Source Scheme",
+        endDate: addDays(3),
+        deadlineVerified: true,
+        verificationStatus: "needs_review",
+      });
+      const sMissingDate = await makeScheme({
+        name: "Missing EndDate Scheme",
+        endDate: undefined,
+      });
+      const sTerminalOnly = await makeScheme({
+        name: "Terminal Approved Claim Only Scheme",
+        endDate: addDays(3),
+      });
+      const sSavedPlusApproved = await makeScheme({
+        name: "Saved + Approved Claim Scheme",
+        endDate: addDays(3),
+      });
+      const sSavedPlusRejected = await makeScheme({
+        name: "Saved + Rejected Claim Scheme",
+        endDate: addDays(7),
+      });
+      const sSavedPlusUnderReview = await makeScheme({
+        name: "Saved + Under Review Claim Scheme",
+        endDate: addDays(14),
+      });
+      const sPrefNoEmail = await makeScheme({ name: "Pref NoEmail 3d", endDate: addDays(3) });
+      const sPrefNoInApp = await makeScheme({ name: "Pref NoInApp 3d", endDate: addDays(3) });
+      const sRemovableSaved = await makeScheme({ name: "Removable Saved Scheme", endDate: addDays(7) });
+      const sDowntimeCatchUp = await makeScheme({ name: "Downtime CatchUp Scheme", endDate: addDays(12) });
+
+      // 1. Discover only: intentionally NO Claim or SavedScheme for sDiscoverOnly -> must never notify
+
+      // 2. SavedScheme only (14d) -> should notify with /schemes/:id and NO pending docs checklist message
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: s14d._id });
+
+      // 3. Claim only (7d) with 2 Not Prepared docs -> should mention 2 pending documents & /my-claims/:id
+      const claim7d = await Claim.create({
+        user: uAllEnabled._id,
+        scheme: s7d._id,
+        status: "Preparing Documents",
+        documents: [
+          { name: "Aadhaar", status: "Not Prepared" },
+          { name: "Income Certificate", status: "Not Prepared" },
+        ],
+      });
+
+      // 4. BOTH SavedScheme AND Active Claim (3d) -> ONE consolidated reminder (Claim context)
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: s3dBoth._id });
+      const claim3dBoth = await Claim.create({
+        user: uAllEnabled._id,
+        scheme: s3dBoth._id,
+        status: "Planning to Apply",
+        documents: [
+          { name: "Aadhaar", status: "Submitted" },
+          { name: "Income Certificate", status: "Not Prepared" },
+        ],
+      });
+
+      // 5. All docs Submitted (1d) -> MUST NOT mention pending documents
+      await Claim.create({
+        user: uAllEnabled._id,
+        scheme: s1dAllSubmitted._id,
+        status: "Ready to Submit",
+        documents: [
+          { name: "Aadhaar", status: "Submitted" },
+          { name: "Income Certificate", status: "Submitted" },
+        ],
+      });
+
+      // 6. Unverified, Rolling, NeedsReview, Missing -> even with SavedScheme + Claim, zero reminders
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sUnverified._id });
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sRolling._id });
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sNeedsReview._id });
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sMissingDate._id });
+
+      // 7a. Terminal Claim ONLY (no SavedScheme) -> MUST NOT receive reminder
+      await Claim.create({
+        user: uAllEnabled._id,
+        scheme: sTerminalOnly._id,
+        status: "Approved",
+        documents: [{ name: "Aadhaar", status: "Not Prepared" }],
+      });
+
+      // 7b. SavedScheme + Approved Claim -> saved-scheme reminder (NO claim context)
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sSavedPlusApproved._id });
+      await Claim.create({
+        user: uAllEnabled._id,
+        scheme: sSavedPlusApproved._id,
+        status: "Approved",
+        documents: [{ name: "Aadhaar", status: "Not Prepared" }],
+      });
+
+      // 7c. SavedScheme + Rejected Claim -> saved-scheme reminder (NO claim context)
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sSavedPlusRejected._id });
+      await Claim.create({
+        user: uAllEnabled._id,
+        scheme: sSavedPlusRejected._id,
+        status: "Rejected",
+        documents: [{ name: "Aadhaar", status: "Not Prepared" }],
+      });
+
+      // 7d. SavedScheme + Under Review Claim -> saved-scheme reminder (NO claim context)
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sSavedPlusUnderReview._id });
+      await Claim.create({
+        user: uAllEnabled._id,
+        scheme: sSavedPlusUnderReview._id,
+        status: "Under Review",
+        documents: [{ name: "Aadhaar", status: "Not Prepared" }],
+      });
+
+      // 8. User preferences (inApp-only & email-only)
+      await SavedScheme.create({ user: uNoEmail._id, scheme: sPrefNoEmail._id });
+      await SavedScheme.create({ user: uNoInApp._id, scheme: sPrefNoInApp._id });
+
+      // 9. Downtime catch-up: user saved 16 days before deadline -> missed 14d -> catch up at 12d
+      await SavedScheme.create({
+        user: uAllEnabled._id,
+        scheme: sDowntimeCatchUp._id,
+        createdAt: new Date(baseNow.getTime() - 4 * 86400000),
+      });
+
+      // 10. Saved scheme then removed BEFORE scheduler runs -> zero notification
+      await SavedScheme.create({ user: uAllEnabled._id, scheme: sRemovableSaved._id });
+      await SavedScheme.deleteOne({ user: uAllEnabled._id, scheme: sRemovableSaved._id });
+
+      // Execute scheduler + concurrent locked invocation
+      const concurrentRuns = await Promise.all([
+        runDeadlineRemindersJob(baseNow),
+        runDeadlineRemindersJob(baseNow),
+      ]);
+      await waitTick(100);
+
+      // Verify exactly one worker won SchedulerLock and the concurrent worker skipped cleanly
+      const winner = concurrentRuns.find((r) => !r.skipped);
+      const lockedWorker = concurrentRuns.find((r) => r.skipped);
+      assert(winner && winner.notified >= 5);
+      assert(lockedWorker && lockedWorker.reason === "locked");
+
+      const uNotifs = await Notification.find({ user: uAllEnabled._id }).lean();
+
+      // Discover-only, unverified, rolling, needs_review, missing, terminal-only, and removed -> 0 notifications
+      const forbiddenSchemeIds = [
+        sDiscoverOnly._id,
+        sUnverified._id,
+        sRolling._id,
+        sNeedsReview._id,
+        sMissingDate._id,
+        sTerminalOnly._id,
+        sRemovableSaved._id,
+      ].map(String);
+      for (const n of uNotifs) {
+        assert(
+          !forbiddenSchemeIds.includes(String(n.scheme)),
+          `Unexpected notification for excluded scheme ${n.scheme}`
+        );
+      }
+
+      // SavedScheme + Terminal Claims (Approved, Rejected, Under Review) -> 1 SavedScheme reminder each, ZERO claim/doc context
+      for (const sTermSaved of [
+        sSavedPlusApproved,
+        sSavedPlusRejected,
+        sSavedPlusUnderReview,
+      ]) {
+        const list = uNotifs.filter((n) => String(n.scheme) === String(sTermSaved._id));
+        assert.strictEqual(list.length, 1);
+        assert.strictEqual(list[0].claim, null);
+        assert.strictEqual(list[0].actionUrl, `/schemes/${sTermSaved._id}`);
+        assert(!/pending document/i.test(list[0].message));
+        assert(list[0].message.includes("My Schemes"));
+        const emailMatches = await EmailDelivery.find({
+          user: uAllEnabled._id,
+          dedupeKey: list[0].dedupeKey,
+        });
+        assert.strictEqual(emailMatches.length, 1);
+      }
+
+      // 14d SavedScheme reminder
+      const n14 = uNotifs.filter((n) => String(n.scheme) === String(s14d._id));
+      assert.strictEqual(n14.length, 1);
+      assert(n14[0].message.includes("14 days left"));
+      assert.strictEqual(n14[0].actionUrl, `/schemes/${s14d._id}`);
+      assert(!/pending document/i.test(n14[0].message));
+
+      // 7d Claim pending docs reminder
+      const n7 = uNotifs.filter((n) => String(n.scheme) === String(s7d._id));
+      assert.strictEqual(n7.length, 1);
+      assert(n7[0].message.includes("7 days left"));
+      assert(n7[0].message.includes("2 pending documents"));
+      assert.strictEqual(n7[0].actionUrl, `/my-claims/${claim7d._id}`);
+
+      // 3d Both Saved + Claim -> EXACTLY 1 consolidated notification + 1 email
+      const n3Both = uNotifs.filter((n) => String(n.scheme) === String(s3dBoth._id));
+      assert.strictEqual(n3Both.length, 1);
+      assert(n3Both[0].message.includes("3 days left"));
+      assert(n3Both[0].message.includes("1 pending document"));
+      assert.strictEqual(n3Both[0].actionUrl, `/my-claims/${claim3dBoth._id}`);
+      const bothEmails = await EmailDelivery.find({
+        user: uAllEnabled._id,
+        dedupeKey: n3Both[0].dedupeKey,
+      });
+      assert.strictEqual(bothEmails.length, 1);
+
+      // 1d All Docs Submitted -> 1 day left + NO pending document text
+      const n1 = uNotifs.filter((n) => String(n.scheme) === String(s1dAllSubmitted._id));
+      assert.strictEqual(n1.length, 1);
+      assert(n1[0].message.includes("Only 1 day left"));
+      assert(!/pending document/i.test(n1[0].message));
+
+      // Downtime catch-up (12d left for missed 14d milestone)
+      const nCatch = uNotifs.filter((n) => String(n.scheme) === String(sDowntimeCatchUp._id));
+      assert.strictEqual(nCatch.length, 1);
+      assert(nCatch[0].message.includes("12 days left"));
+
+      // Preference respect: uNoEmail gets in-app ONLY (0 emails); uNoInApp gets email ONLY (0 in-app)
+      assert.strictEqual(
+        await Notification.countDocuments({ user: uNoEmail._id }),
+        1
+      );
+      assert.strictEqual(
+        await EmailDelivery.countDocuments({ user: uNoEmail._id }),
+        0
+      );
+      assert.strictEqual(
+        await Notification.countDocuments({ user: uNoInApp._id }),
+        0
+      );
+      assert.strictEqual(
+        await EmailDelivery.countDocuments({ user: uNoInApp._id }),
+        1
+      );
+
+      // Re-run with skipLock: true -> MUST produce 0 duplicate notifications/emails
+      const rerun = await runDeadlineRemindersJob(baseNow, { skipLock: true });
+      assert.strictEqual(rerun.notified, 0);
+
+      // 15. Deadline Extension Detection & Notification
+      // Reject unverified extension attempt first
+      const rejectedExt = await applyVerifiedSchemeDeadlineUpdate(s3dBoth._id, {
+        newEndDate: addDays(10),
+        deadlineVerified: false,
+      });
+      assert.strictEqual(rejectedExt.updated, false);
+
+      // Verified extension: s3dBoth extended from +3d to +10d
+      const verifiedExt = await applyVerifiedSchemeDeadlineUpdate(s3dBoth._id, {
+        newEndDate: addDays(10),
+        deadlineVerified: true,
+        deadlineType: "fixed",
+        deadlineSource: "Official Circular Test",
+        now: baseNow,
+      });
+      assert.strictEqual(verifiedExt.updated, true);
+      assert.strictEqual(verifiedExt.extended, true);
+      assert.strictEqual(verifiedExt.notifiedCount, 1);
+      await waitTick(80);
+
+      const extNotifs = await Notification.find({
+        user: uAllEnabled._id,
+        scheme: s3dBoth._id,
+        title: "Application Deadline Extended",
+      });
+      assert.strictEqual(extNotifs.length, 1);
+      assert(extNotifs[0].message.includes("extended from"));
+      assert(extNotifs[0].actionUrl.includes(`/my-claims/${claim3dBoth._id}`));
+
+      // Duplicate sweep for same extension does NOT duplicate extension notifications
+      const sweepAgain = await runDeadlineRemindersJob(baseNow, { skipLock: true });
+      assert.strictEqual(sweepAgain.extensionsNotified, 0);
+
+      // Explicit invalid endDate unit check (Requirement 2.12 #8)
+      const { isVerifiedSchemeDeadline } =
+        require("../services/scheduler.service")._internal;
+      assert.strictEqual(
+        isVerifiedSchemeDeadline({
+          application: {
+            status: "Active",
+            deadlineType: "fixed",
+            deadlineVerified: true,
+            endDate: "not-a-valid-date",
+          },
+        }).valid,
+        false
+      );
     });
   } finally {
     emailService.resetTransporter();

@@ -20,7 +20,7 @@ function Register() {
   usePageTitle("Register");
 
   const navigate = useNavigate();
-  const { register, loginWithGoogle } = useAuth();
+  const { register, registerWithGoogle } = useAuth();
   const toast = useToast();
 
   const [name, setName] = useState("");
@@ -122,8 +122,12 @@ function Register() {
     setErrors({});
 
     try {
-      await loginWithGoogle(credential);
-      toast.success("Signed in with Google");
+      const data = await registerWithGoogle(credential);
+      toast.success(
+        data?.isNewUser
+          ? "Account created with Google"
+          : "Signed in with Google"
+      );
       navigate("/", { replace: true });
     } catch (error) {
       setErrors({

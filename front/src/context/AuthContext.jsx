@@ -175,10 +175,10 @@ function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const loginWithGoogle = useCallback(async (credential) => {
+  const authenticateWithGoogle = useCallback(async (credential, mode) => {
     const data = await apiRequest("/auth/google", {
       method: "POST",
-      body: JSON.stringify({ credential }),
+      body: JSON.stringify({ credential, mode }),
     });
 
     verifiedTokenRef.current = data.token;
@@ -192,6 +192,16 @@ function AuthProvider({ children }) {
 
     return data;
   }, []);
+
+  const loginWithGoogle = useCallback(
+    (credential) => authenticateWithGoogle(credential, "login"),
+    [authenticateWithGoogle]
+  );
+
+  const registerWithGoogle = useCallback(
+    (credential) => authenticateWithGoogle(credential, "register"),
+    [authenticateWithGoogle]
+  );
 
   const register = useCallback(async (fullName, email, password) => {
     const data = await apiRequest("/auth/register", {
@@ -257,6 +267,7 @@ function AuthProvider({ children }) {
       isAuthenticated: Boolean(token && user),
       login,
       loginWithGoogle,
+      registerWithGoogle,
       register,
       logout,
       refreshUser,
@@ -270,6 +281,7 @@ function AuthProvider({ children }) {
       authError,
       login,
       loginWithGoogle,
+      registerWithGoogle,
       register,
       logout,
       refreshUser,

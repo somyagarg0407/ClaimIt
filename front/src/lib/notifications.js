@@ -87,7 +87,7 @@ const PREFERENCE_ROWS = [
     key: "deadlineReminders",
     label: "Deadline Reminders",
     description:
-      "Automatic alerts 7, 3, and 1 day before scheme application closing dates.",
+      "Automatic alerts 14, 7, 3, and 1 day before verified scheme deadlines, plus deadline extension notices for saved and tracked schemes.",
   },
   {
     key: "applicationFollowUps",

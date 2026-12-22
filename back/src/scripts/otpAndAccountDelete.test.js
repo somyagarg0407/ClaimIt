@@ -748,7 +748,7 @@ async function api(baseUrl, path, { method = "GET", token, body } = {}) {
       assert.strictEqual(blockedLogin.status, 403);
       assert.strictEqual(blockedLogin.data?.code, "EMAIL_NOT_VERIFIED");
 
-      // Linking via verified Google OAuth clears pending OTP cleanly
+      // Linking via verified Google OAuth clears pending OTP AND removes unverified local password (SEC-01)
       const { linkOrCreateGoogleUser } = require("../controllers/auth.controller")._internal;
       const linked = await linkOrCreateGoogleUser({
         googleId: "google-sub-combo-1",
@@ -758,7 +758,16 @@ async function api(baseUrl, path, { method = "GET", token, body } = {}) {
       });
       assert.strictEqual(linked.emailVerified, true);
       assert.strictEqual(linked.registrationOtpPending, false);
-      assert.strictEqual(linked.authProvider, "both");
+      assert.strictEqual(linked.authProvider, "google");
+      assert.strictEqual(linked.password, undefined);
+      assert.strictEqual(linked.tokenVersion, 2); // +1 from resetPassword, +1 from SEC-01 unverified Google link
+
+      const postGooglePasswordLogin = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: "combo.otp@example.com", password: "NewPassword123" },
+      });
+      assert.strictEqual(postGooglePasswordLogin.status, 401);
+      assert.strictEqual(postGooglePasswordLogin.data?.token, undefined);
     });
   } finally {
     emailService.resetTransporter();

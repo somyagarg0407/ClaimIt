@@ -36,6 +36,7 @@ function Login() {
   const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState({});
   const [unverifiedEmail, setUnverifiedEmail] = useState("");
+  const [googleAccountNotFound, setGoogleAccountNotFound] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleInFlightRef = useRef(false);
@@ -70,6 +71,7 @@ function Login() {
     try {
       setLoading(true);
       setUnverifiedEmail("");
+      setGoogleAccountNotFound(false);
 
       // Connect to the real backend authentication API.
       await login(email.trim(), password, remember);
@@ -92,6 +94,8 @@ function Login() {
     if (googleInFlightRef.current || loading) return;
     googleInFlightRef.current = true;
     setGoogleLoading(true);
+    setUnverifiedEmail("");
+    setGoogleAccountNotFound(false);
     setErrors({});
 
     try {
@@ -99,6 +103,12 @@ function Login() {
       toast.success("Signed in with Google");
       navigate(redirectTo, { replace: true });
     } catch (error) {
+      if (
+        error?.data?.code === "ACCOUNT_NOT_FOUND" ||
+        error?.code === "ACCOUNT_NOT_FOUND"
+      ) {
+        setGoogleAccountNotFound(true);
+      }
       setErrors({
         general:
           error.message || "Google authentication failed. Please try again.",
@@ -177,6 +187,15 @@ function Login() {
                       className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-700 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500"
                     >
                       Verify Email with OTP
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  )}
+                  {googleAccountNotFound && (
+                    <Link
+                      to="/register"
+                      className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-700 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500"
+                    >
+                      Create an Account
                       <ArrowRight className="h-3 w-3" />
                     </Link>
                   )}

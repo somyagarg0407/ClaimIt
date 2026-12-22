@@ -1,16 +1,22 @@
 const express = require("express");
 const cors = require("cors");
 const indexRoutes = require("./routes/index.routes");
+const {
+  configureTrustProxy,
+  parseTrustProxyConfig,
+} = require("./config/proxy.config");
 
 const app = express();
 app.disable("x-powered-by");
+configureTrustProxy(app);
 
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  if (req.secure || req.headers["x-forwarded-proto"] === "https") {
+  // Express req.secure respects X-Forwarded-Proto ONLY when trust proxy trusts the socket peer
+  if (req.secure) {
     res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
   next();
@@ -112,4 +118,6 @@ module.exports._internal = {
   normalizeOrigin,
   buildAllowedOrigins,
   isOriginAllowed,
+  configureTrustProxy,
+  parseTrustProxyConfig,
 };
