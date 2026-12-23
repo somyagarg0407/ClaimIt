@@ -8,9 +8,11 @@ import {
   useState,
 } from "react";
 import { apiRequest } from "@/lib/api";
+import { useOptionalToast } from "@/context/ToastContext";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_TOKEN_KEY,
+  executeLogoutFlow,
   getStoredToken,
   isAuthRejectionError,
   setStoredToken,
@@ -27,7 +29,10 @@ function AuthProvider({ children }) {
   // Tracks which token already has a verified user object in memory so
   // login/googleLogin do not trigger a redundant /users/me round-trip.
   const verifiedTokenRef = useRef(null);
+  const sessionClearedRef = useRef(false);
+  const logoutPromiseRef = useRef(null);
   const mountedRef = useRef(true);
+  const toast = useOptionalToast();
 
   useEffect(() => {
     mountedRef.current = true;
@@ -37,6 +42,7 @@ function AuthProvider({ children }) {
   }, []);
 
   const clearSession = useCallback(() => {
+    sessionClearedRef.current = true;
     verifiedTokenRef.current = null;
     setStoredToken(null);
     if (!mountedRef.current) return;
@@ -72,6 +78,7 @@ function AuthProvider({ children }) {
       });
 
       verifiedTokenRef.current = targetToken;
+      sessionClearedRef.current = false;
       if (mountedRef.current) {
         setUser(data.user);
         setAuthError(null);
@@ -142,6 +149,7 @@ function AuthProvider({ children }) {
         clearSession();
       } else if (nextToken !== token) {
         verifiedTokenRef.current = null;
+        sessionClearedRef.current = false;
         setToken(nextToken);
       }
     }
@@ -164,6 +172,7 @@ function AuthProvider({ children }) {
     });
 
     verifiedTokenRef.current = data.token;
+    sessionClearedRef.current = false;
     setStoredToken(data.token, { remember: Boolean(remember) });
     if (mountedRef.current) {
       setAuthError(null);
@@ -182,6 +191,7 @@ function AuthProvider({ children }) {
     });
 
     verifiedTokenRef.current = data.token;
+    sessionClearedRef.current = false;
     setStoredToken(data.token, { remember: true });
     if (mountedRef.current) {
       setAuthError(null);
@@ -238,9 +248,35 @@ function AuthProvider({ children }) {
     }
   }, [token, clearSession]);
 
-  const logout = useCallback(() => {
-    clearSession();
-  }, [clearSession]);
+  const logout = useCallback(
+    ({ skipServerRevoke = false } = {}) => {
+      const candidateToken = sessionClearedRef.current
+        ? null
+        : getStoredToken() || token || verifiedTokenRef.current;
+
+      if (!candidateToken && !skipServerRevoke && logoutPromiseRef.current) {
+        return logoutPromiseRef.current;
+      }
+
+      const promise = executeLogoutFlow({
+        activeToken: candidateToken,
+        skipServerRevoke,
+        clearLocalSession: clearSession,
+        requestFn: apiRequest,
+        onRevocationWarning: (notice) => {
+          toast?.warning?.(notice.title, notice.description);
+        },
+      }).finally(() => {
+        if (logoutPromiseRef.current === promise) {
+          logoutPromiseRef.current = null;
+        }
+      });
+
+      logoutPromiseRef.current = promise;
+      return promise;
+    },
+    [token, clearSession, toast]
+  );
 
   const retrySessionRestore = useCallback(() => {
     const activeToken = token || getStoredToken();

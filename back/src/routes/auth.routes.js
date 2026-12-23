@@ -5,6 +5,7 @@ const {
   verifyRegistrationOtp,
   resendRegistrationOtp,
   loginUser,
+  logoutUser,
   googleAuth,
   googleLoginAuth,
   googleRegisterAuth,
@@ -135,6 +136,7 @@ router.post("/register", registerLimiter, registerUser);
 router.post("/verify-otp", otpVerifyLimiter, otpVerifyAccountLimiter, verifyRegistrationOtp);
 router.post("/resend-otp", otpResendLimiter, resendRegistrationOtp);
 router.post("/login", loginIpLimiter, loginAccountLimiter, loginUser);
+router.post("/logout", authMiddleware, logoutUser);
 router.post("/google", googleGenericRateLimiter, googleAuth);
 router.post("/google/login", googleLoginLimiter, googleLoginAuth);
 router.post("/google/register", googleRegisterLimiter, googleRegisterAuth);

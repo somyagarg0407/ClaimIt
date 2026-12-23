@@ -100,8 +100,7 @@ const protect = async (req, res, next) => {
     return res.status(401).json({
       success: false,
       code: "SESSION_INVALIDATED",
-      message:
-        "Your session has expired after a password change. Please log in again.",
+      message: "Your session is no longer active. Please log in again.",
     });
   }
 

@@ -727,6 +727,63 @@ const loginUser = async (req, res) => {
   }
 };
 
+const logoutUser = async (req, res) => {
+  try {
+    const userId = req.user?._id || req.user?.id;
+    const reqTokenVersion =
+      req.user?.tokenVersion === undefined ? 0 : req.user.tokenVersion;
+
+    const versionFilter =
+      reqTokenVersion === 0
+        ? {
+            $or: [
+              { tokenVersion: 0 },
+              { tokenVersion: { $exists: false } },
+              { tokenVersion: null },
+            ],
+          }
+        : { tokenVersion: reqTokenVersion };
+
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: userId, ...versionFilter },
+      { $set: { tokenVersion: reqTokenVersion + 1 } },
+      { returnDocument: "after" }
+    )
+      .select("_id tokenVersion")
+      .lean();
+
+    if (!updatedUser) {
+      const existing = await User.findById(userId)
+        .select("_id tokenVersion")
+        .lean();
+      if (!existing) {
+        return res.status(401).json({
+          success: false,
+          code: "INVALID_SESSION",
+          message: "Session is no longer valid. Please sign in again.",
+        });
+      }
+      // A concurrent logout/reset already bumped tokenVersion beyond reqTokenVersion.
+      return res.status(200).json({
+        success: true,
+        message: "Logged out successfully.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully.",
+    });
+  } catch (error) {
+    return res.status(503).json({
+      success: false,
+      code: "SERVICE_UNAVAILABLE",
+      message:
+        "Authentication service is temporarily unavailable. Please try again shortly.",
+    });
+  }
+};
+
 function isVerifiedAndLinkedToGoogle(userDoc, googleId) {
   return Boolean(
     userDoc &&
@@ -1349,6 +1406,7 @@ module.exports = {
   verifyRegistrationOtp,
   resendRegistrationOtp,
   loginUser,
+  logoutUser,
   googleAuth,
   googleLoginAuth,
   googleRegisterAuth,

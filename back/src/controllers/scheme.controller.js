@@ -84,6 +84,19 @@ async function authorizeAdminIncludeClosed(req) {
     };
   }
 
+  if (
+    decoded.tokenVersion !== undefined &&
+    (typeof decoded.tokenVersion !== "number" ||
+      !Number.isInteger(decoded.tokenVersion) ||
+      decoded.tokenVersion < 0)
+  ) {
+    return {
+      authorized: false,
+      status: 401,
+      message: "Invalid authentication token.",
+    };
+  }
+
   if (mongoose.connection.readyState !== 1) {
     return {
       authorized: false,

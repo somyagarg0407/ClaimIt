@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ToastContext = createContext(null);
@@ -8,6 +8,7 @@ const ToastContext = createContext(null);
 const TOAST_ICONS = {
   success: CheckCircle2,
   error: AlertCircle,
+  warning: AlertTriangle,
   info: Info,
 };
 
@@ -45,6 +46,8 @@ function ToastProvider({ children }) {
         showToast({ title, description, variant: "success", ...opts }),
       error: (title, description, opts) =>
         showToast({ title, description, variant: "error", ...opts }),
+      warning: (title, description, opts) =>
+        showToast({ title, description, variant: "warning", duration: 6000, ...opts }),
       info: (title, description, opts) =>
         showToast({ title, description, variant: "info", ...opts }),
     }),
@@ -75,7 +78,9 @@ function ToastProvider({ children }) {
                   "liquid-glass-surface pointer-events-auto flex items-start gap-3 rounded-2xl p-4",
                   toast.variant === "error"
                     ? "border-gray-300/80 dark:border-white/20"
-                    : "border-brand-200/70 dark:border-brand-500/25"
+                    : toast.variant === "warning"
+                      ? "border-amber-200/80 dark:border-amber-700/40"
+                      : "border-brand-200/70 dark:border-brand-500/25"
                 )}
               >
                 <div
@@ -83,7 +88,9 @@ function ToastProvider({ children }) {
                     "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
                     toast.variant === "error"
                       ? "bg-gray-100 text-ink dark:bg-white/[0.08] dark:text-white"
-                      : "bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400"
+                      : toast.variant === "warning"
+                        ? "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400"
+                        : "bg-brand-50 text-brand-700 dark:bg-brand-600/15 dark:text-brand-400"
                   )}
                 >
                   <Icon className="h-4 w-4" strokeWidth={2} />
@@ -135,5 +142,9 @@ function useToast() {
   return ctx;
 }
 
+function useOptionalToast() {
+  return useContext(ToastContext);
+}
+
 // eslint-disable-next-line react-refresh/only-export-components
-export { ToastProvider, useToast };
+export { ToastProvider, useToast, useOptionalToast };

@@ -176,7 +176,8 @@ async function apiRequest(endpoint, options = {}) {
     const isAuthEndpoint =
       endpoint.startsWith("/auth/login") ||
       endpoint.startsWith("/auth/register") ||
-      endpoint.startsWith("/auth/google");
+      endpoint.startsWith("/auth/google") ||
+      endpoint.startsWith("/auth/logout");
     const isReauthError =
       data?.code === "INVALID_PASSWORD" ||
       data?.code === "INVALID_GOOGLE_REAUTH";

@@ -427,7 +427,7 @@ function Settings() {
               }),
             });
             setDeleteAccountOpen(false);
-            logout();
+            logout({ skipServerRevoke: true });
             toast.info("Account deleted", "Your ClaimIt account has been permanently removed.");
             navigate("/", { replace: true });
           } catch (err) {
