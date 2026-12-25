@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -104,7 +104,7 @@ function NavigationDrawer({ open, onClose }) {
     <AnimatePresence>
       {open && (
         <>
-          <motion.div
+          <m.div
             key="drawer-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -115,7 +115,7 @@ function NavigationDrawer({ open, onClose }) {
             aria-hidden="true"
           />
 
-          <motion.aside
+          <m.aside
             key="drawer-panel"
             role="dialog"
             aria-modal="true"
@@ -220,7 +220,7 @@ function NavigationDrawer({ open, onClose }) {
                 </Button>
               </div>
             )}
-          </motion.aside>
+          </m.aside>
         </>
       )}
     </AnimatePresence>

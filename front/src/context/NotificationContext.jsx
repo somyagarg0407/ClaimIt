@@ -8,73 +8,56 @@ import {
 } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/lib/api";
+import { createNotificationSyncController } from "@/lib/notificationHelpers";
 
 const NotificationContext = createContext(null);
 
 function NotificationProvider({ children }) {
   const { token, isAuthenticated } = useAuth();
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadCount, setUnreadCountState] = useState(0);
   const [recentNotifications, setRecentNotifications] = useState([]);
   const [loadingRecent, setLoadingRecent] = useState(false);
 
-  const refreshUnreadCount = useCallback(async () => {
-    if (!token) {
-      setUnreadCount(0);
-      return 0;
-    }
+  const syncController = useMemo(
+    () =>
+      createNotificationSyncController({
+        requestFn: apiRequest,
+        onUnreadChange: setUnreadCountState,
+        onRecentChange: setRecentNotifications,
+        onLoadingRecentChange: setLoadingRecent,
+      }),
+    []
+  );
 
-    try {
-      const data = await apiRequest("/notifications/unread-count", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const count = Number(data.unreadCount || 0);
-      setUnreadCount(count);
-      return count;
-    } catch {
-      return unreadCount;
-    }
-  }, [token, unreadCount]);
+  const setUnreadCount = useCallback(
+    (nextValue) => syncController.setUnreadCount(nextValue),
+    [syncController]
+  );
 
-  const refreshRecent = useCallback(async () => {
-    if (!token) {
-      setRecentNotifications([]);
-      return [];
-    }
+  const refreshUnreadCount = useCallback(
+    (opts) => syncController.refreshUnreadCount(token, opts),
+    [syncController, token]
+  );
 
-    setLoadingRecent(true);
-    try {
-      const data = await apiRequest("/notifications?limit=5&page=1", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setRecentNotifications(data.notifications || []);
-      setUnreadCount(Number(data.unreadCount || 0));
-      return data.notifications || [];
-    } catch {
-      return [];
-    } finally {
-      setLoadingRecent(false);
-    }
-  }, [token]);
+  const refreshRecent = useCallback(
+    () => syncController.refreshRecent(token),
+    [syncController, token]
+  );
 
-  const refreshNotifications = useCallback(async () => {
-    if (!token) {
-      setUnreadCount(0);
-      setRecentNotifications([]);
-      return;
-    }
-    await Promise.all([refreshUnreadCount(), refreshRecent()]);
-  }, [token, refreshUnreadCount, refreshRecent]);
+  const refreshNotifications = useCallback(
+    () => syncController.refreshNotifications(token),
+    [syncController, token]
+  );
 
   useEffect(() => {
     if (isAuthenticated && token) {
-      refreshUnreadCount();
+      refreshUnreadCount({ force: true });
     } else {
-      setUnreadCount(0);
-      setRecentNotifications([]);
+      syncController.reset();
     }
-  }, [isAuthenticated, token, refreshUnreadCount]);
+  }, [isAuthenticated, token, refreshUnreadCount, syncController]);
 
-  // Refresh unread count when window regains focus (lightweight, no aggressive polling)
+  // Refresh unread count when window regains focus (throttled & deduplicated)
   useEffect(() => {
     if (!token) return undefined;
     function onFocus() {
@@ -101,7 +84,7 @@ function NotificationProvider({ children }) {
       );
       return data;
     },
-    [token]
+    [token, setUnreadCount]
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -115,7 +98,7 @@ function NotificationProvider({ children }) {
       prev.map((item) => ({ ...item, isRead: true }))
     );
     return data;
-  }, [token]);
+  }, [token, setUnreadCount]);
 
   const value = useMemo(
     () => ({
@@ -131,6 +114,7 @@ function NotificationProvider({ children }) {
     }),
     [
       unreadCount,
+      setUnreadCount,
       recentNotifications,
       loadingRecent,
       refreshUnreadCount,

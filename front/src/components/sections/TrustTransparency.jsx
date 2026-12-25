@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ExternalLink,
   FileSearch,
@@ -67,7 +67,7 @@ function TrustTransparency() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_PRINCIPLES.map((item, i) => (
-            <motion.div
+            <m.div
               key={item.title}
               initial="hidden"
               whileInView="show"
@@ -88,7 +88,7 @@ function TrustTransparency() {
                   </p>
                 </div>
               </Card>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 

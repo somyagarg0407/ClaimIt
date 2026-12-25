@@ -292,6 +292,8 @@ async function run() {
       fullName: "Test Farmer",
       email: "farmer.test@example.com",
       password: "HashedPasswordPlaceholder!",
+      emailVerified: true,
+      registrationOtpPending: false,
       age: 34,
       gender: "Male",
       state: "Gujarat",
@@ -379,7 +381,7 @@ async function run() {
       assert.strictEqual(claimLoaded.scheme.name, "PM Kisan Samman Nidhi");
     });
 
-    await test("S10: Scheme quality summary service & authenticated GET /api/schemes/quality-summary work", async () => {
+    await test("S10: Scheme quality summary service & admin-only GET /api/schemes/quality-summary work (SEC-09)", async () => {
       const summary = await computeSchemeQualitySummary();
       assert.strictEqual(summary.totalSchemes, 17);
       assert.strictEqual(summary.verifiedSchemeCount, 7);
@@ -390,10 +392,22 @@ async function run() {
       const unauth = await api(baseUrl, "/schemes/quality-summary");
       assert.strictEqual(unauth.status, 401);
 
-      const authRes = await api(baseUrl, "/schemes/quality-summary", { token });
-      assert.strictEqual(authRes.status, 200);
-      assert.strictEqual(authRes.data.success, true);
-      assert.strictEqual(authRes.data.data.totalSchemes, 17);
+      // Non-admin authenticated user receives 403
+      const nonAdminRes = await api(baseUrl, "/schemes/quality-summary", { token });
+      assert.strictEqual(nonAdminRes.status, 403);
+
+      // Admin user (via ADMIN_EMAILS) receives 200
+      const prevAdmins = process.env.ADMIN_EMAILS;
+      process.env.ADMIN_EMAILS = "farmer.test@example.com";
+      try {
+        const adminRes = await api(baseUrl, "/schemes/quality-summary", { token });
+        assert.strictEqual(adminRes.status, 200);
+        assert.strictEqual(adminRes.data.success, true);
+        assert.strictEqual(adminRes.data.data.totalSchemes, 17);
+      } finally {
+        if (prevAdmins === undefined) delete process.env.ADMIN_EMAILS;
+        else process.env.ADMIN_EMAILS = prevAdmins;
+      }
     });
 
     await test("S11: AI Discovery & AI Eligibility Explainer consume updated dataset & enriched fields", async () => {

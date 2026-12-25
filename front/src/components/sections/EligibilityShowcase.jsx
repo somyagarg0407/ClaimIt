@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -56,7 +56,7 @@ function EligibilityShowcase() {
       <Container>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.95fr] lg:gap-14">
           {/* UI Preview */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -122,10 +122,10 @@ function EligibilityShowcase() {
                 </div>
               </div>
             </Card>
-          </motion.div>
+          </m.div>
 
           {/* Narrative */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
@@ -164,7 +164,7 @@ function EligibilityShowcase() {
               Check Your Eligibility
               <ArrowRight className="h-4 w-4" />
             </Button>
-          </motion.div>
+          </m.div>
         </div>
       </Container>
     </Section>

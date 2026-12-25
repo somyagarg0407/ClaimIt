@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -9,7 +9,7 @@ function CTA() {
   return (
     <Section className="pt-4 pb-20 lg:pb-28">
       <Container>
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -37,7 +37,7 @@ function CTA() {
               </Button>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </Container>
     </Section>
   );

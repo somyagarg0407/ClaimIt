@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -73,7 +73,7 @@ function SegmentedControl({
             )}
           >
             {active && (
-              <motion.span
+              <m.span
                 layoutId={groupId}
                 transition={{ type: "spring", stiffness: 460, damping: 36 }}
                 aria-hidden="true"

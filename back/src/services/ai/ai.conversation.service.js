@@ -25,10 +25,16 @@ async function findOwnedConversation(conversationId, userId) {
   return conversation;
 }
 
-async function listConversations(userId) {
+async function listConversations(userId, { page, limit } = {}) {
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 50));
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const skip = (pageNum - 1) * limitNum;
+
   return Conversation.find({ user: userId })
-    .sort({ lastMessageAt: -1, updatedAt: -1 })
-    .limit(50)
+    .select("_id user title messageCount lastMessageAt createdAt updatedAt")
+    .sort({ lastMessageAt: -1, updatedAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limitNum)
     .lean();
 }
 
@@ -49,13 +55,15 @@ async function createConversation(userId, title = "New Conversation") {
 async function getConversationWithMessages(conversationId, userId) {
   const conversation = await findOwnedConversation(conversationId, userId);
 
-  const messages = await ChatMessage.find({
+  const newestMessages = await ChatMessage.find({
     conversation: conversation._id,
     user: userId,
   })
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: -1, _id: -1 })
     .limit(100)
     .lean();
+
+  const messages = newestMessages.reverse();
 
   return {
     conversation: conversation.toObject(),

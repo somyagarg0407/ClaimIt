@@ -30,6 +30,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    googleEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
+
     profilePicture: {
       type: String,
       trim: true,
@@ -152,6 +158,33 @@ const userSchema = new mongoose.Schema(
     },
 
     emailVerificationExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    pendingEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
+
+    pendingEmailOtpHash: {
+      type: String,
+      select: false,
+    },
+
+    pendingEmailOtpExpiresAt: {
+      type: Date,
+      select: false,
+    },
+
+    pendingEmailOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+
+    pendingEmailOtpLastSentAt: {
       type: Date,
       select: false,
     },

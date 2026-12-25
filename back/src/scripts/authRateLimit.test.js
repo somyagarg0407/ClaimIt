@@ -23,6 +23,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
 
 const { resolveSafeTestMongoUri } = require("./testDbGuard");
 
@@ -36,6 +37,7 @@ const TEST_MONGO_URI = resolveSafeTestMongoUri(
 
 const app = require("../app");
 const authRoutes = require("../routes/auth.routes");
+const userRoutes = require("../routes/user.routes");
 const User = require("../models/User.model");
 const emailService = require("../services/email.service");
 const { createRateLimiter, parsePositiveInt } = require("../middlewares/rateLimit.middleware");
@@ -71,6 +73,7 @@ async function api(baseUrl, path, { method = "GET", token, body } = {}) {
 
 function resetAllAuthLimiters() {
   authRoutes._rateLimitersForTesting.resetAll();
+  userRoutes._rateLimitersForTesting.resetAll();
 }
 
 async function run() {
@@ -510,12 +513,18 @@ async function run() {
       });
       assert.strictEqual(resetBlocked.status, 429);
 
-      // Verify Email: 15 allowed -> 16th 429
+      // Verify Email: 15 allowed -> 16th 429 (POST required per SEC-08)
       for (let i = 0; i < 15; i += 1) {
-        const r = await api(baseUrl, "/auth/verify-email?token=badtoken");
+        const r = await api(baseUrl, "/auth/verify-email", {
+          method: "POST",
+          body: { token: "badtoken" },
+        });
         assert.strictEqual(r.status, 400);
       }
-      const verifyEmailBlocked = await api(baseUrl, "/auth/verify-email?token=badtoken");
+      const verifyEmailBlocked = await api(baseUrl, "/auth/verify-email", {
+        method: "POST",
+        body: { token: "badtoken" },
+      });
       assert.strictEqual(verifyEmailBlocked.status, 429);
 
       // Resend Verification (authenticated): 5 allowed -> 6th 429
@@ -531,6 +540,419 @@ async function run() {
         token: seededJwt,
       });
       assert.strictEqual(resendVerifyBlocked.status, 429);
+    });
+
+    await test("13. Equivalent normalized emails (casing & whitespace) share the same rate-limit bucket on /login and /verify-otp", async () => {
+      resetAllAuthLimiters();
+
+      const loginVariants = [
+        "User.Norm@Example.com",
+        "user.norm@example.com",
+        "  user.norm@example.com  ",
+        "USER.NORM@EXAMPLE.COM",
+        " user.Norm@example.COM",
+      ];
+
+      for (let i = 0; i < 10; i += 1) {
+        const res = await api(baseUrl, "/auth/login", {
+          method: "POST",
+          body: {
+            email: loginVariants[i % loginVariants.length],
+            password: "WrongPassword123",
+          },
+        });
+        assert.strictEqual(res.status, 401);
+      }
+
+      const loginBlocked = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: "  USER.norm@example.COM ", password: "WrongPassword123" },
+      });
+      assert.strictEqual(loginBlocked.status, 429);
+      assert.strictEqual(loginBlocked.data.code, "RATE_LIMITED");
+      assert.strictEqual(
+        authRoutes._rateLimitersForTesting.loginAccountLimiter._getStatsForTesting().size,
+        1
+      );
+
+      // Same bucket sharing on /auth/verify-otp
+      const otpVariants = [
+        "Otp.Norm@Example.com",
+        "otp.norm@example.com",
+        "  otp.norm@example.com  ",
+      ];
+      for (let i = 0; i < 10; i += 1) {
+        const res = await api(baseUrl, "/auth/verify-otp", {
+          method: "POST",
+          body: {
+            email: otpVariants[i % otpVariants.length],
+            otp: "000000",
+          },
+        });
+        assert.strictEqual(res.status, 400);
+      }
+      const otpBlocked = await api(baseUrl, "/auth/verify-otp", {
+        method: "POST",
+        body: { email: " OTP.NORM@EXAMPLE.COM ", otp: "000000" },
+      });
+      assert.strictEqual(otpBlocked.status, 429);
+      assert.strictEqual(otpBlocked.data.code, "RATE_LIMITED");
+    });
+
+    await test("14. Malformed email inputs (missing, null, non-string, >254 chars, objects) fall back to shared _missing_ bucket without crashing or bypassing", async () => {
+      resetAllAuthLimiters();
+
+      const oversizedEmail = `${"a".repeat(245)}@example.com`;
+      const malformedEmails = [
+        undefined,
+        null,
+        12345,
+        true,
+        ["arr@example.com"],
+        oversizedEmail,
+        { $ne: "" },
+        { nested: "obj" },
+        "",
+        "   ",
+      ];
+
+      for (const badEmail of malformedEmails) {
+        const body =
+          badEmail === undefined
+            ? { password: "Password123" }
+            : { email: badEmail, password: "Password123" };
+        const res = await api(baseUrl, "/auth/login", { method: "POST", body });
+        if (badEmail === oversizedEmail) {
+          assert.strictEqual(res.status, 401);
+        } else {
+          assert.strictEqual(res.status, 400);
+        }
+      }
+
+      // 11th malformed payload hits shared ip:<ip>:email:_missing_ cap (10)
+      const blocked = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: { $gt: "" }, password: "Password123" },
+      });
+      assert.strictEqual(blocked.status, 429);
+      assert.strictEqual(blocked.data.code, "RATE_LIMITED");
+      assert.strictEqual(
+        authRoutes._rateLimitersForTesting.loginAccountLimiter._getStatsForTesting().size,
+        1
+      );
+
+      // Legitimate distinct email on same IP still passes (10 malformed + 1 blocked < 25 IP ceiling)
+      const normalRes = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        body: { email: "ratelimit.user@example.com", password: "CorrectPass123" },
+      });
+      assert.strictEqual(normalRes.status, 200);
+    });
+
+    await test("15. Concurrent /auth/login burst (15 simultaneous requests) enforces threshold of 10 without race overshoot", async () => {
+      resetAllAuthLimiters();
+
+      const concurrentCalls = Array.from({ length: 15 }, () =>
+        api(baseUrl, "/auth/login", {
+          method: "POST",
+          body: {
+            email: "concurrent.sec02@example.com",
+            password: "WrongPassword123",
+          },
+        })
+      );
+
+      const responses = await Promise.all(concurrentCalls);
+      const allowedCount = responses.filter((r) => r.status === 401).length;
+      const blockedCount = responses.filter(
+        (r) => r.status === 429 && r.data?.code === "RATE_LIMITED"
+      ).length;
+
+      assert.strictEqual(allowedCount, 10);
+      assert.strictEqual(blockedCount, 5);
+    });
+
+    await test("16. Google /auth/google routes unexpected/non-string/missing modes into stricter 10-request registration limiter", async () => {
+      resetAllAuthLimiters();
+
+      const nonLoginModes = [
+        { mode: "ADMIN" },
+        { mode: "ADMIN" },
+        { mode: 123 },
+        { mode: 123 },
+        {},
+        {},
+        { mode: "register" },
+        { mode: "register" },
+        { mode: null },
+        { mode: "unexpected" },
+      ];
+
+      for (const extra of nonLoginModes) {
+        const res = await api(baseUrl, "/auth/google", {
+          method: "POST",
+          body: { credential: "invalid-google-jwt", ...extra },
+        });
+        assert.notStrictEqual(res.status, 429);
+      }
+
+      const blocked = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "invalid-google-jwt", mode: "ADMIN" },
+      });
+      assert.strictEqual(blocked.status, 429);
+      assert.strictEqual(blocked.data.code, "RATE_LIMITED");
+      assert.strictEqual(blocked.data.token, undefined);
+
+      // Login mode retains separate 20-request bucket
+      const loginModeRes = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "invalid-google-jwt", mode: "login" },
+      });
+      assert.notStrictEqual(loginModeRes.status, 429);
+    });
+
+    await test("17. On 429, downstream loginUser/bcrypt/Google verification is skipped and real endpoint rate-limit headers are emitted", async () => {
+      resetAllAuthLimiters();
+
+      const origBcryptCompare = bcrypt.compare;
+      const origUserFindOne = User.findOne;
+      const origVerifyIdToken = OAuth2Client.prototype.verifyIdToken;
+      const prevGoogleClientId = process.env.GOOGLE_CLIENT_ID;
+      process.env.GOOGLE_CLIENT_ID = "sec02-spy-client-id.apps.googleusercontent.com";
+
+      let bcryptCalls = 0;
+      let userFindOneCalls = 0;
+      let verifyIdTokenCalls = 0;
+
+      bcrypt.compare = function spyCompare(...args) {
+        bcryptCalls += 1;
+        return origBcryptCompare.apply(this, args);
+      };
+      User.findOne = function spyFindOne(...args) {
+        userFindOneCalls += 1;
+        return origUserFindOne.apply(this, args);
+      };
+      OAuth2Client.prototype.verifyIdToken = function spyVerifyIdToken(...args) {
+        verifyIdTokenCalls += 1;
+        return origVerifyIdToken.apply(this, args);
+      };
+
+      try {
+        // Login: 10 attempts hit controller + bcrypt; check actual response headers on real /auth/login
+        let tenthRes;
+        for (let i = 0; i < 10; i += 1) {
+          const r = await api(baseUrl, "/auth/login", {
+            method: "POST",
+            body: {
+              email: "ratelimit.user@example.com",
+              password: "WrongPassword",
+            },
+          });
+          assert.strictEqual(r.status, 401);
+          if (i === 0) {
+            assert.strictEqual(r.headers.get("x-ratelimit-limit"), "10");
+            assert.strictEqual(r.headers.get("x-ratelimit-remaining"), "9");
+            assert.ok(Number(r.headers.get("x-ratelimit-reset")) > 0);
+          }
+          tenthRes = r;
+        }
+        assert.strictEqual(tenthRes.headers.get("x-ratelimit-remaining"), "0");
+        assert.strictEqual(bcryptCalls, 10);
+        assert.strictEqual(userFindOneCalls, 10);
+
+        // 11th login request gets 429 WITHOUT executing loginUser DB lookup or bcrypt.compare
+        bcryptCalls = 0;
+        userFindOneCalls = 0;
+        const blockedLogin = await api(baseUrl, "/auth/login", {
+          method: "POST",
+          body: {
+            email: "ratelimit.user@example.com",
+            password: "CorrectPass123",
+          },
+        });
+        assert.strictEqual(blockedLogin.status, 429);
+        assert.strictEqual(blockedLogin.data.code, "RATE_LIMITED");
+        assert.strictEqual(blockedLogin.headers.get("x-ratelimit-limit"), "10");
+        assert.strictEqual(blockedLogin.headers.get("x-ratelimit-remaining"), "0");
+        assert.ok(Number(blockedLogin.headers.get("x-ratelimit-reset")) > 0);
+        assert.ok(Number(blockedLogin.headers.get("retry-after")) >= 1);
+        assert.strictEqual(bcryptCalls, 0, "bcrypt.compare must not execute on 429");
+        assert.strictEqual(userFindOneCalls, 0, "loginUser DB query must not execute on 429");
+
+        // Google: 10 attempts invoke OAuth2Client.verifyIdToken; 11th gets 429 WITHOUT verifyIdToken
+        for (let i = 0; i < 10; i += 1) {
+          const g = await api(baseUrl, "/auth/google/register", {
+            method: "POST",
+            body: { credential: "bad.jwt.token" },
+          });
+          assert.strictEqual(g.status, 401);
+          if (i === 0) {
+            assert.strictEqual(g.headers.get("x-ratelimit-limit"), "10");
+            assert.strictEqual(g.headers.get("x-ratelimit-remaining"), "9");
+            assert.ok(Number(g.headers.get("x-ratelimit-reset")) > 0);
+          }
+        }
+        assert.strictEqual(verifyIdTokenCalls, 10);
+
+        verifyIdTokenCalls = 0;
+        userFindOneCalls = 0;
+        const blockedGoogle = await api(baseUrl, "/auth/google/register", {
+          method: "POST",
+          body: { credential: "bad.jwt.token" },
+        });
+        assert.strictEqual(blockedGoogle.status, 429);
+        assert.strictEqual(blockedGoogle.data.code, "RATE_LIMITED");
+        assert.strictEqual(blockedGoogle.headers.get("x-ratelimit-limit"), "10");
+        assert.strictEqual(blockedGoogle.headers.get("x-ratelimit-remaining"), "0");
+        assert.ok(Number(blockedGoogle.headers.get("x-ratelimit-reset")) > 0);
+        assert.ok(Number(blockedGoogle.headers.get("retry-after")) >= 1);
+        assert.strictEqual(
+          verifyIdTokenCalls,
+          0,
+          "Google verifyIdToken must not execute on 429"
+        );
+        assert.strictEqual(
+          userFindOneCalls,
+          0,
+          "Google controller DB query must not execute on 429"
+        );
+      } finally {
+        bcrypt.compare = origBcryptCompare;
+        User.findOne = origUserFindOne;
+        OAuth2Client.prototype.verifyIdToken = origVerifyIdToken;
+        if (prevGoogleClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+        else process.env.GOOGLE_CLIENT_ID = prevGoogleClientId;
+      }
+    });
+
+    await test("18. POST /api/auth/verify-email is throttled identically to GET (15/15m)", async () => {
+      resetAllAuthLimiters();
+
+      for (let i = 0; i < 15; i += 1) {
+        const res = await api(baseUrl, "/auth/verify-email", {
+          method: "POST",
+          body: { token: "invalid-post-verification-token" },
+        });
+        assert.strictEqual(res.status, 400);
+      }
+
+      const blockedPost = await api(baseUrl, "/auth/verify-email", {
+        method: "POST",
+        body: { token: "invalid-post-verification-token" },
+      });
+      assert.strictEqual(blockedPost.status, 429);
+      assert.strictEqual(blockedPost.data.code, "RATE_LIMITED");
+      assert.strictEqual(blockedPost.headers.get("x-ratelimit-remaining"), "0");
+      assert.ok(Number(blockedPost.headers.get("retry-after")) >= 1);
+    });
+
+    await test("19. SEC-01 /api/users/me/email/* routes enforce initiation (8/user), verify-otp (10/user & 15/IP), and resend-otp (5/user) limits", async () => {
+      resetAllAuthLimiters();
+
+      const ecUserA = await User.create({
+        fullName: "EC Limit User A",
+        email: "ec.limit.a@example.com",
+        password: await bcrypt.hash("CorrectPass123", 10),
+        authProvider: "local",
+        emailVerified: true,
+        tokenVersion: 0,
+      });
+      const ecUserB = await User.create({
+        fullName: "EC Limit User B",
+        email: "ec.limit.b@example.com",
+        password: await bcrypt.hash("CorrectPass123", 10),
+        authProvider: "local",
+        emailVerified: true,
+        tokenVersion: 0,
+      });
+
+      const tokA = jwt.sign({ _id: ecUserA._id, tokenVersion: 0 }, process.env.JWT_SECRET, {
+        expiresIn: "1h",
+      });
+      const tokB = jwt.sign({ _id: ecUserB._id, tokenVersion: 0 }, process.env.JWT_SECRET, {
+        expiresIn: "1h",
+      });
+
+      // 1) PUT /api/users/me emailChangeInitiateLimiter (8/user per 15m)
+      for (let i = 0; i < 8; i += 1) {
+        await User.updateOne({ _id: ecUserA._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+        const res = await api(baseUrl, "/users/me", {
+          method: "PUT",
+          token: tokA,
+          body: { email: `ec.target.a${i}@example.com`, currentPassword: "CorrectPass123" },
+        });
+        assert.strictEqual(res.status, 200);
+      }
+
+      await User.updateOne({ _id: ecUserA._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+      const initBlocked = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: tokA,
+        body: { email: "ec.target.a9@example.com", currentPassword: "CorrectPass123" },
+      });
+      assert.strictEqual(initBlocked.status, 429);
+      assert.strictEqual(initBlocked.data.code, "RATE_LIMITED");
+      assert.ok(Number(initBlocked.headers.get("retry-after")) >= 1);
+
+      // User B remains unaffected for initiation
+      const initB = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: tokB,
+        body: { email: "ec.target.b0@example.com", currentPassword: "CorrectPass123" },
+      });
+      assert.strictEqual(initB.status, 200);
+
+      // 2) POST /api/users/me/email/verify-otp: 10/user for User A -> 11th 429 (consumes 11th IP slot);
+      // then 4 more for User B reach 15/IP ceiling -> 5th request for User B (16th IP hit) hits 429
+      for (let i = 0; i < 10; i += 1) {
+        const res = await api(baseUrl, "/users/me/email/verify-otp", {
+          method: "POST",
+          token: tokA,
+          body: { otp: "badfmt" },
+        });
+        assert.strictEqual(res.status, 400);
+      }
+      const verifyUserABlocked = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: tokA,
+        body: { otp: "badfmt" },
+      });
+      assert.strictEqual(verifyUserABlocked.status, 429);
+      assert.strictEqual(verifyUserABlocked.data.code, "RATE_LIMITED");
+
+      for (let i = 0; i < 4; i += 1) {
+        const res = await api(baseUrl, "/users/me/email/verify-otp", {
+          method: "POST",
+          token: tokB,
+          body: { otp: "badfmt" },
+        });
+        assert.strictEqual(res.status, 400);
+      }
+      const verifyIpBlocked = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: tokB,
+        body: { otp: "badfmt" },
+      });
+      assert.strictEqual(verifyIpBlocked.status, 429);
+      assert.strictEqual(verifyIpBlocked.data.code, "RATE_LIMITED");
+
+      // 3) POST /api/users/me/email/resend-otp: 5/user for User B -> 6th 429
+      for (let i = 0; i < 5; i += 1) {
+        await User.updateOne({ _id: ecUserB._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+        const res = await api(baseUrl, "/users/me/email/resend-otp", {
+          method: "POST",
+          token: tokB,
+        });
+        assert.strictEqual(res.status, 200);
+      }
+      await User.updateOne({ _id: ecUserB._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+      const resendBlocked = await api(baseUrl, "/users/me/email/resend-otp", {
+        method: "POST",
+        token: tokB,
+      });
+      assert.strictEqual(resendBlocked.status, 429);
+      assert.strictEqual(resendBlocked.data.code, "RATE_LIMITED");
     });
   } finally {
     emailService.resetTransporter();

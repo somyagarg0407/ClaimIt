@@ -149,10 +149,11 @@ async function fetchAvailableModelsForKey(apiKey, timeoutMs = 8000) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(
-      `${GEMINI_API_BASE}/models?key=${encodeURIComponent(apiKey)}`,
-      { method: "GET", signal: controller.signal }
-    );
+    const res = await fetch(`${GEMINI_API_BASE}/models`, {
+      method: "GET",
+      headers: { "x-goog-api-key": apiKey },
+      signal: controller.signal,
+    });
 
     if (!res.ok) {
       const errBody = await res.json().catch(() => null);
@@ -421,10 +422,13 @@ async function generateJson({
         const res = await fetch(
           `${GEMINI_API_BASE}/models/${encodeURIComponent(
             selectedModel
-          )}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          )}:generateContent`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
             body: JSON.stringify(body),
             signal: controller.signal,
           }

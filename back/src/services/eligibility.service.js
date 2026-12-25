@@ -1036,8 +1036,12 @@ const evaluateDetailedEligibility = (
 // =============================================================================
 
 const getEligibleSchemes = async (userId) => {
-  // Retrieve the authenticated user's profile from MongoDB.
-  const user = await User.findById(userId).select("-password").lean();
+  // Retrieve only the user profile fields needed by the eligibility engine.
+  const user = await User.findById(userId)
+    .select(
+      "age gender state annualIncome occupation category education residenceType isBpl isMinority hasDisability disabilityPercentage"
+    )
+    .lean();
 
   if (!user) {
     const error = new Error("User not found.");
@@ -1086,8 +1090,22 @@ const getEligibleSchemes = async (userId) => {
     };
   }
 
-  // Only evaluate schemes that are currently accepting applications.
-  const schemes = await Scheme.find({ "application.status": "Active" }).lean();
+  // Only evaluate schemes that are currently accepting applications and not past endDate.
+  const startOfTodayUtc = new Date();
+  startOfTodayUtc.setUTCHours(0, 0, 0, 0);
+  const schemes = await Scheme.find({
+    "application.status": "Active",
+    $or: [
+      { "application.endDate": { $exists: false } },
+      { "application.endDate": null },
+      { "application.endDate": { $gte: startOfTodayUtc } },
+      { "application.deadlineType": { $in: ["rolling", "seasonal"] } },
+    ],
+  })
+    .select(
+      "name estimatedBenefit category description.shortDescription department requiredDocuments officialLinks.applicationPortal application eligibility tags"
+    )
+    .lean();
 
   const eligibleSchemes = [];
 

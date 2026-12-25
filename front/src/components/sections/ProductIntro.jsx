@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Compass, FileCheck2, ClipboardList, FileText } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -58,7 +58,7 @@ function ProductIntro() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((pillar, i) => (
-            <motion.div
+            <m.div
               key={pillar.title}
               initial="hidden"
               whileInView="show"
@@ -79,7 +79,7 @@ function ProductIntro() {
                   </p>
                 </div>
               </Card>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

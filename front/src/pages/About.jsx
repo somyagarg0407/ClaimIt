@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Mail,
   ExternalLink,
@@ -68,7 +68,7 @@ function About() {
         <div className="pointer-events-none absolute inset-0 bg-grid-faint bg-[length:56px_56px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)] dark:bg-grid-faint-dark" />
 
         <Container className="relative">
-          <motion.div
+          <m.div
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -95,10 +95,10 @@ function About() {
               understand, and track the government schemes they qualify for — free, in
               plain language, with zero paperwork required to get started.
             </p>
-          </motion.div>
+          </m.div>
 
           {/* ── Frosted Metrics Strip ──────────────────────────────── */}
-          <motion.div
+          <m.div
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
@@ -121,14 +121,14 @@ function About() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </Container>
       </section>
 
       {/* ── Story Composition ───────────────────────────────────── */}
       <Section className="pt-10 pb-20 lg:pt-14 lg:pb-24">
         <Container>
-          <motion.div
+          <m.div
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, amount: 0.3 }}
@@ -145,12 +145,12 @@ function About() {
               Every part of ClaimIt was shaped around clarity, deterministic accuracy,
               and respect for citizens&apos; time.
             </p>
-          </motion.div>
+          </m.div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-            {MILESTONES.map((m, i) => (
-              <motion.div
-                key={m.title}
+            {MILESTONES.map((milestone, i) => (
+              <m.div
+                key={milestone.title}
                 initial="hidden"
                 whileInView="show"
                 viewport={{ once: true, amount: 0.3 }}
@@ -161,23 +161,23 @@ function About() {
                 <div className="liquid-glass-card liquid-glass-card-hover flex h-full flex-col gap-5 rounded-2xl p-7">
                   <div className="flex items-center justify-between">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-brand-600/15 bg-brand-50/90 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-brand-400/20 dark:bg-brand-600/15 dark:text-brand-300 dark:shadow-none">
-                      <m.icon className="h-5 w-5" strokeWidth={2} />
+                      <milestone.icon className="h-5 w-5" strokeWidth={2} />
                     </div>
                     <span className="tabular-mono text-xs font-semibold text-gray-400 dark:text-[#787878]">
-                      {m.step}
+                      {milestone.step}
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-2.5">
                     <h3 className="font-display text-xl font-semibold tracking-tight text-ink dark:text-white">
-                      {m.title}
+                      {milestone.title}
                     </h3>
                     <p className="text-[0.9375rem] leading-relaxed text-gray-600 dark:text-[#B5B5B5]">
-                      {m.body}
+                      {milestone.body}
                     </p>
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </Container>
@@ -187,7 +187,7 @@ function About() {
       <Section className="border-y border-ivory-border/80 bg-ivory-subtle/50 dark:border-white/[0.06] dark:bg-white/[0.015]">
         <Container>
           <div className="mx-auto max-w-5xl">
-            <motion.div
+            <m.div
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.3 }}
@@ -207,9 +207,9 @@ function About() {
                 ClaimIt is a solo-built project — designed, engineered, and shipped by
                 one developer who believed the problem was worth solving properly.
               </p>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.2 }}
@@ -218,18 +218,21 @@ function About() {
             >
               <div className="liquid-glass-surface overflow-hidden rounded-3xl">
                 <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] lg:grid-cols-[340px_1fr]">
-                  {/* Photo — Founder portrait preserved strictly unchanged */}
+                  {/* Photo — Founder portrait served as WebP with JPEG fallback */}
                   <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden border-b border-brand-800/[0.08] bg-ivory-muted md:aspect-auto md:min-h-[420px] md:border-r md:border-b-0 dark:border-white/[0.08] dark:bg-[#111111]">
-                    <img
-                      src="/founder.jpg?v=2"
-                      alt="Somya Garg — Founder & Developer of ClaimIt"
-                      width={340}
-                      height={420}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-[42%_22%]"
-                      draggable={false}
-                    />
+                    <picture className="block h-full w-full">
+                      <source srcSet="/founder.webp?v=3" type="image/webp" />
+                      <img
+                        src="/founder.jpg?v=3"
+                        alt="Somya Garg — Founder & Developer of ClaimIt"
+                        width={680}
+                        height={907}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-[42%_22%]"
+                        draggable={false}
+                      />
+                    </picture>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ivory-muted/90 md:hidden dark:from-[#0E0F13]/90" />
                   </div>
 
@@ -292,7 +295,7 @@ function About() {
                   </div>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </Container>
       </Section>
@@ -300,7 +303,7 @@ function About() {
       {/* ── CTA ────────────────────────────────────────────────── */}
       <Section className="py-16 lg:py-24">
         <Container>
-          <motion.div
+          <m.div
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
@@ -326,7 +329,7 @@ function About() {
                 </Button>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </Container>
       </Section>
     </>

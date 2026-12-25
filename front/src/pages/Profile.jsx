@@ -6,10 +6,12 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Select } from "@/components/ui/Select";
 import { AccountTabs } from "@/components/shared/AccountTabs";
 import { FormSection } from "@/components/shared/FormSection";
 import { CategoryChip } from "@/components/shared/CategoryChip";
+import { SocialLoginButton } from "@/components/shared/SocialLoginButton";
 import { FIELD_BY_KEY } from "@/components/shared/FilterPanel";
 import { CATEGORIES } from "@/lib/schemes";
 import { usePageTitle } from "@/lib/usePageTitle";
@@ -74,13 +76,23 @@ const EMPTY_PROFILE = {
 function Profile() {
   usePageTitle("Profile");
 
-  const { token, refreshUser } = useAuth();
+  const { token, refreshUser, applySessionUpdate } = useAuth();
 
   const [form, setForm] = useState(EMPTY_PROFILE);
+  const [savedEmail, setSavedEmail] = useState("");
+  const [hasPassword, setHasPassword] = useState(true);
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState("");
+  const [emailGoogleCredential, setEmailGoogleCredential] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const [error, setError] = useState("");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailOtpError, setEmailOtpError] = useState("");
+  const [emailOtpMessage, setEmailOtpMessage] = useState("");
+  const [verifyingEmailOtp, setVerifyingEmailOtp] = useState(false);
+  const [resendingEmailOtp, setResendingEmailOtp] = useState(false);
 
   /*
     Fetch the authenticated user's real profile from MongoDB.
@@ -106,6 +118,9 @@ function Profile() {
         });
 
         const profile = data.user;
+        setPendingEmail(profile.pendingEmail || "");
+        setSavedEmail(profile.email || "");
+        setHasPassword(profile.hasPassword !== false);
 
         setForm({
           name: profile.fullName || "",
@@ -223,10 +238,25 @@ function Profile() {
         return;
       }
 
+      const isEmailChangeAttempt =
+        Boolean(form.email.trim()) &&
+        form.email.trim().toLowerCase() !== savedEmail.trim().toLowerCase();
+
+      if (isEmailChangeAttempt) {
+        if (hasPassword && !emailCurrentPassword) {
+          setError("Please enter your current password to change your email address.");
+          return;
+        }
+        if (!hasPassword && !emailGoogleCredential) {
+          setError("Please complete fresh Google Sign-In verification to change your email address.");
+          return;
+        }
+      }
+
       /*
         Send all fields supported by the backend User model.
       */
-      await apiRequest("/users/me", {
+      const data = await apiRequest("/users/me", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -234,6 +264,12 @@ function Profile() {
         body: JSON.stringify({
           fullName: form.name.trim(),
           email: form.email.trim(),
+          ...(isEmailChangeAttempt && hasPassword
+            ? { currentPassword: emailCurrentPassword }
+            : {}),
+          ...(isEmailChangeAttempt && !hasPassword
+            ? { googleCredential: emailGoogleCredential }
+            : {}),
           age,
           gender: form.gender || undefined,
           state: form.state || undefined,
@@ -254,9 +290,28 @@ function Profile() {
         }),
       });
 
+      if (data?.requiresEmailChangeOtp) {
+        setPendingEmail(data.pendingEmail || "");
+        setEmailOtp("");
+        setEmailOtpError("");
+        setEmailOtpMessage(
+          data.message ||
+            "Enter the 6-digit verification code sent to your new email address."
+        );
+        if (data.user?.email) {
+          setSavedEmail(data.user.email);
+          setForm((prev) => ({ ...prev, email: data.user.email }));
+        }
+      } else if (data?.user?.email) {
+        setSavedEmail(data.user.email);
+      }
+      setEmailCurrentPassword("");
+      setEmailGoogleCredential("");
+
       await refreshUser();
       setSavedAt(new Date());
     } catch (error) {
+      setEmailGoogleCredential("");
       setError(
         error.message || "Failed to save your profile. Please try again."
       );
@@ -283,6 +338,14 @@ function Profile() {
         });
 
         const profile = data.user;
+        setPendingEmail(profile.pendingEmail || "");
+        setSavedEmail(profile.email || "");
+        setHasPassword(profile.hasPassword !== false);
+        setEmailCurrentPassword("");
+        setEmailGoogleCredential("");
+        setEmailOtp("");
+        setEmailOtpError("");
+        setEmailOtpMessage("");
 
         setForm({
           name: profile.fullName || "",
@@ -324,6 +387,71 @@ function Profile() {
     }
 
     restoreProfile();
+  }
+
+  async function handleVerifyEmailOtp() {
+    if (!token || !pendingEmail) return;
+    setVerifyingEmailOtp(true);
+    setEmailOtpError("");
+    setEmailOtpMessage("");
+    try {
+      const data = await apiRequest("/users/me/email/verify-otp", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ otp: emailOtp.trim() }),
+      });
+      if (data?.token || data?.user) {
+        applySessionUpdate(data.token, data.user);
+      }
+      setPendingEmail("");
+      setEmailOtp("");
+      setForm((prev) => ({
+        ...prev,
+        email: data?.user?.email || data?.email || prev.email,
+      }));
+      setSavedAt(new Date());
+    } catch (err) {
+      setEmailOtpError(err.message || "Failed to verify code.");
+    } finally {
+      setVerifyingEmailOtp(false);
+    }
+  }
+
+  async function handleResendEmailOtp() {
+    if (!token || !pendingEmail) return;
+    setResendingEmailOtp(true);
+    setEmailOtpError("");
+    setEmailOtpMessage("");
+    try {
+      const data = await apiRequest("/users/me/email/resend-otp", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setEmailOtpMessage(data?.message || "A new verification code has been sent.");
+    } catch (err) {
+      setEmailOtpError(err.message || "Could not resend verification code.");
+    } finally {
+      setResendingEmailOtp(false);
+    }
+  }
+
+  async function handleCancelPendingEmail() {
+    if (!token || !pendingEmail) return;
+    setEmailOtpError("");
+    setEmailOtpMessage("");
+    try {
+      const data = await apiRequest("/users/me/email/pending", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setPendingEmail("");
+      setEmailOtp("");
+      if (data?.user) {
+        applySessionUpdate(null, data.user);
+      }
+    } catch (err) {
+      setEmailOtpError(err.message || "Could not cancel pending email change.");
+    }
   }
 
   if (loading) {
@@ -431,6 +559,113 @@ function Profile() {
                 onChange={(e) => updateField("email", e.target.value)}
                 className="sm:col-span-2"
               />
+
+              {form.email.trim() &&
+                form.email.trim().toLowerCase() !== savedEmail.trim().toLowerCase() && (
+                  <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 sm:col-span-2 dark:border-amber-500/30 dark:bg-amber-950/20">
+                    <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                      Security verification required to change your email address
+                    </p>
+                    {hasPassword ? (
+                      <PasswordInput
+                        label="Current Password"
+                        name="emailCurrentPassword"
+                        value={emailCurrentPassword}
+                        onChange={(e) => setEmailCurrentPassword(e.target.value)}
+                        placeholder="Enter your current password"
+                        autoComplete="current-password"
+                      />
+                    ) : emailGoogleCredential ? (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs font-semibold text-brand-800 dark:border-brand-500/30 dark:bg-brand-600/15 dark:text-brand-300">
+                        <span className="flex items-center gap-1.5">
+                          <CheckCircle2 className="h-4 w-4 shrink-0" />
+                          Fresh Google verification complete
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEmailGoogleCredential("")}
+                          disabled={saving}
+                          className="text-brand-700 underline dark:text-brand-300"
+                        >
+                          Change
+                        </button>
+                      </div>
+                    ) : (
+                      <SocialLoginButton
+                        provider="google"
+                        label="Verify with Google to Change Email"
+                        loading={false}
+                        disabled={saving}
+                        onCredential={(cred) => {
+                          setEmailGoogleCredential(cred);
+                          setError("");
+                        }}
+                        onError={(msg) =>
+                          setError(
+                            msg || "Google verification failed. Please try again."
+                          )
+                        }
+                      />
+                    )}
+                  </div>
+                )}
+
+              {pendingEmail && (
+                <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:col-span-2 dark:border-white/10 dark:bg-white/[0.04]">
+                  <p className="text-xs font-medium text-ink dark:text-white">
+                    Pending email change to <span className="font-semibold">{pendingEmail}</span>. Your current email stays active until verified.
+                  </p>
+                  {emailOtpMessage && (
+                    <p className="text-xs text-brand-700 dark:text-brand-300">
+                      {emailOtpMessage}
+                    </p>
+                  )}
+                  {emailOtpError && (
+                    <p className="text-xs text-red-600 dark:text-red-400">
+                      {emailOtpError}
+                    </p>
+                  )}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <Input
+                      label="6-Digit Verification Code"
+                      name="emailChangeOtp"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={emailOtp}
+                      onChange={(e) => setEmailOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="123456"
+                      className="sm:max-w-[200px]"
+                    />
+                    <div className="flex flex-wrap gap-2 sm:mt-5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={verifyingEmailOtp || emailOtp.length !== 6}
+                        onClick={handleVerifyEmailOtp}
+                      >
+                        {verifyingEmailOtp ? "Verifying..." : "Verify New Email"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={resendingEmailOtp}
+                        onClick={handleResendEmailOtp}
+                      >
+                        {resendingEmailOtp ? "Sending..." : "Resend Code"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCancelPendingEmail}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <Input
                 label="Age"

@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,7 +48,7 @@ const Switch = forwardRef(
               className
             )}
           />
-          <motion.span
+          <m.span
             aria-hidden="true"
             layout
             transition={{ type: "spring", stiffness: 520, damping: 34 }}

@@ -1,8 +1,9 @@
 const {
   getEligibleSchemes,
 } = require("../services/eligibility.service");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
-const getMyEligibleSchemes = async (req, res) => {
+const getMyEligibleSchemes = async (req, res, next) => {
   try {
     const result = await getEligibleSchemes(req.user._id);
 
@@ -26,14 +27,13 @@ const getMyEligibleSchemes = async (req, res) => {
       data: result.schemes,
     });
   } catch (error) {
-    console.error("Eligibility controller error:", error);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Internal Server Error.",
-    });
+    if (error && error.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 

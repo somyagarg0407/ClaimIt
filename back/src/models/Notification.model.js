@@ -10,7 +10,6 @@ const notificationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
 
     claim: {
@@ -78,6 +77,16 @@ const notificationSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -85,8 +94,10 @@ const notificationSchema = new mongoose.Schema(
 );
 
 notificationSchema.index({ user: 1, dedupeKey: 1 }, { unique: true });
-notificationSchema.index({ user: 1, isRead: 1, createdAt: -1 });
+notificationSchema.index({ user: 1, createdAt: -1, _id: -1, isDeleted: 1 });
+notificationSchema.index({ user: 1, isRead: 1, isDeleted: 1 });
 notificationSchema.index({ user: 1, category: 1, createdAt: -1 });
+notificationSchema.index({ user: 1, claim: 1 });
 
 const Notification = mongoose.model("Notification", notificationSchema);
 

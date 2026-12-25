@@ -27,7 +27,7 @@ const app = require("../app");
 const Claim = require("../models/Claim.model");
 const Scheme = require("../models/Scheme.model");
 const User = require("../models/User.model");
-const SavedScheme = require("../models/savedScheme.model");
+const SavedScheme = require("../models/SavedScheme.model");
 const {
   CLAIM_STATUSES,
   DOCUMENT_STATUSES,

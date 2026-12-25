@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ function Tooltip({ content, label = "More information", className, children }) {
 
       <AnimatePresence>
         {open && (
-          <motion.span
+          <m.span
             id={tooltipId}
             role="tooltip"
             initial={{ opacity: 0, y: 4, scale: 0.98 }}
@@ -44,7 +44,7 @@ function Tooltip({ content, label = "More information", className, children }) {
             className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-left text-xs font-normal leading-relaxed text-gray-600 shadow-lift dark:border-white/[0.1] dark:bg-[#111111] dark:text-[#D4D4D4] dark:shadow-lift-dark"
           >
             {content}
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </span>

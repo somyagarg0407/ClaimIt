@@ -8,21 +8,38 @@ const {
 const {
   buildVerificationEmail,
   buildRegistrationOtpEmail,
+  buildEmailChangeOtpEmail,
   buildPasswordResetEmail,
   resolveAbsoluteUrl,
 } = require("../templates/emailTemplates");
 const emailService = require("../services/email.service");
 const { verifyGoogleCredential } = require("../services/googleAuth.service");
+const {
+  sanitizeErrorForLog,
+  forwardUnexpectedError,
+} = require("../middlewares/errorHandler.middleware");
 
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 const OTP_TTL_MS = 10 * 60 * 1000;
-const OTP_MAX_ATTEMPTS = Number(process.env.OTP_MAX_ATTEMPTS || 5);
-const OTP_RESEND_COOLDOWN_MS = Number(process.env.OTP_RESEND_COOLDOWN_SECONDS || 60) * 1000;
+function parsePositiveIntEnv(value, fallback) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+const OTP_MAX_ATTEMPTS = parsePositiveIntEnv(process.env.OTP_MAX_ATTEMPTS, 5);
+const OTP_RESEND_COOLDOWN_MS =
+  parsePositiveIntEnv(process.env.OTP_RESEND_COOLDOWN_SECONDS, 60) * 1000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GENERIC_FORGOT_PASSWORD_MESSAGE =
   "If an account with that email exists, we have sent a password reset link. Please check your inbox and spam folder.";
 const GENERIC_OTP_RESEND_MESSAGE =
   "If an unverified registration exists for this email, a new 6-digit verification code has been sent.";
+
+function normalizeAuthResponseTiming(startedAt, minDelayMs) {
+  const elapsed = Date.now() - startedAt;
+  const remaining = minDelayMs - elapsed;
+  if (remaining <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, remaining));
+}
 
 function signAuthToken(userId, tokenVersion = 0) {
   return jwt.sign(
@@ -30,6 +47,7 @@ function signAuthToken(userId, tokenVersion = 0) {
     process.env.JWT_SECRET,
     {
       expiresIn: "7d",
+      algorithm: "HS256",
     }
   );
 }
@@ -39,6 +57,7 @@ function serializeAuthUser(user) {
     _id: user._id,
     fullName: user.fullName,
     email: user.email,
+    pendingEmail: user.pendingEmail || null,
     emailVerified: Boolean(user.emailVerified),
     profilePicture: user.profilePicture || null,
     authProvider: user.authProvider || "local",
@@ -191,7 +210,7 @@ async function sendVerificationEmailToUser(user, rawToken) {
   });
 }
 
-const registerUser = async (req, res) => {
+const registerUser = async (req, res, next) => {
   const { fullName, email, password } = req.body || {};
 
   if (
@@ -233,7 +252,7 @@ const registerUser = async (req, res) => {
   try {
     getOtpHashSecret();
     const existingUser = await User.findOne({ email: normalizedEmail }).select(
-      "+registrationOtpLastSentAt"
+      "+registrationOtpLastSentAt +registrationOtpExpiresAt"
     );
 
     if (existingUser && !existingUser.registrationOtpPending) {
@@ -244,6 +263,20 @@ const registerUser = async (req, res) => {
     }
 
     const now = new Date();
+    if (
+      existingUser &&
+      existingUser.registrationOtpPending &&
+      existingUser.registrationOtpExpiresAt &&
+      existingUser.registrationOtpExpiresAt > now
+    ) {
+      return res.status(409).json({
+        success: false,
+        code: "PENDING_REGISTRATION_EXISTS",
+        email: normalizedEmail,
+        message:
+          "A verification code was already sent to this email. Please check your inbox or use Resend Code.",
+      });
+    }
     if (
       existingUser &&
       existingUser.registrationOtpPending &&
@@ -318,7 +351,10 @@ const registerUser = async (req, res) => {
           }
         );
       }
-      console.error("[Auth] Registration OTP email delivery failed:", sendErr.message);
+      console.error(
+        "[Auth] Registration OTP email delivery failed:",
+        sanitizeErrorForLog(sendErr)
+      );
       return res.status(502).json({
         success: false,
         code: "EMAIL_DELIVERY_FAILED",
@@ -351,14 +387,11 @@ const registerUser = async (req, res) => {
         message: "User already exists",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const verifyRegistrationOtp = async (req, res) => {
+const verifyRegistrationOtp = async (req, res, next) => {
   try {
     const email =
       typeof req.body?.email === "string"
@@ -427,6 +460,27 @@ const verifyRegistrationOtp = async (req, res) => {
       });
     }
 
+    const reservedAttempt = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        registrationOtpPending: true,
+        registrationOtpHash: user.registrationOtpHash,
+        registrationOtpAttempts: { $lt: OTP_MAX_ATTEMPTS },
+      },
+      { $inc: { registrationOtpAttempts: 1 } },
+      { returnDocument: "after" }
+    ).select("+registrationOtpAttempts");
+
+    if (!reservedAttempt) {
+      return res.status(429).json({
+        success: false,
+        code: "OTP_ATTEMPTS_EXCEEDED",
+        remainingAttempts: 0,
+        message:
+          "Too many incorrect verification attempts. Please request a new verification code.",
+      });
+    }
+
     const otpResult = verifyRegistrationOtpHash(
       email,
       otp,
@@ -453,17 +507,8 @@ const verifyRegistrationOtp = async (req, res) => {
     }
 
     if (!otpResult.valid) {
-      const incremented = await User.findOneAndUpdate(
-        {
-          _id: user._id,
-          registrationOtpHash: user.registrationOtpHash,
-        },
-        { $inc: { registrationOtpAttempts: 1 } },
-        { returnDocument: "after" }
-      ).select("+registrationOtpAttempts");
-
       const attempts = Number(
-        incremented?.registrationOtpAttempts ?? Number(user.registrationOtpAttempts || 0) + 1
+        reservedAttempt.registrationOtpAttempts ?? Number(user.registrationOtpAttempts || 0) + 1
       );
       const remainingAttempts = Math.max(0, OTP_MAX_ATTEMPTS - attempts);
 
@@ -493,7 +538,7 @@ const verifyRegistrationOtp = async (req, res) => {
         registrationOtpPending: true,
         registrationOtpHash: user.registrationOtpHash,
         registrationOtpExpiresAt: { $gt: now },
-        registrationOtpAttempts: { $lt: OTP_MAX_ATTEMPTS },
+        registrationOtpAttempts: { $lte: OTP_MAX_ATTEMPTS },
       },
       {
         $set: {
@@ -534,14 +579,11 @@ const verifyRegistrationOtp = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const resendRegistrationOtp = async (req, res) => {
+const resendRegistrationOtp = async (req, res, next) => {
   try {
     const email =
       typeof req.body?.email === "string"
@@ -565,12 +607,15 @@ const resendRegistrationOtp = async (req, res) => {
     }
 
     getOtpHashSecret();
+    const startedAt = Date.now();
+    const targetTimingMs = 180 + crypto.randomInt(0, 80);
 
     const user = await User.findOne({ email }).select(
       "+registrationOtpLastSentAt"
     );
 
     if (!user || !user.registrationOtpPending || user.emailVerified) {
+      await normalizeAuthResponseTiming(startedAt, targetTimingMs);
       return res.status(200).json({
         success: true,
         cooldownSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
@@ -584,19 +629,13 @@ const resendRegistrationOtp = async (req, res) => {
       now.getTime() - user.registrationOtpLastSentAt.getTime() <
         OTP_RESEND_COOLDOWN_MS
     ) {
-      const retryAfterSeconds = Math.max(
-        1,
-        Math.ceil(
-          (OTP_RESEND_COOLDOWN_MS -
-            (now.getTime() - user.registrationOtpLastSentAt.getTime())) /
-            1000
-        )
-      );
-      return res.status(429).json({
-        success: false,
-        code: "OTP_COOLDOWN",
-        retryAfterSeconds,
-        message: `Please wait ${retryAfterSeconds} seconds before requesting a new code.`,
+      // N-08: Enforce cooldown server-side (skip OTP regeneration & email send)
+      // while returning the exact same uniform 200 response as unknown/verified accounts.
+      await normalizeAuthResponseTiming(startedAt, targetTimingMs);
+      return res.status(200).json({
+        success: true,
+        cooldownSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
+        message: GENERIC_OTP_RESEND_MESSAGE,
       });
     }
 
@@ -620,20 +659,23 @@ const resendRegistrationOtp = async (req, res) => {
           },
         }
       );
-      console.error("[Auth] Resend registration OTP failed:", sendErr.message);
-      return res.status(502).json({
-        success: false,
-        code: "EMAIL_DELIVERY_FAILED",
-        message:
-          "Could not send verification code right now. Please try again shortly.",
+      console.error(
+        "[Auth] Resend registration OTP failed:",
+        sanitizeErrorForLog(sendErr)
+      );
+      await normalizeAuthResponseTiming(startedAt, targetTimingMs);
+      return res.status(200).json({
+        success: true,
+        cooldownSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
+        message: GENERIC_OTP_RESEND_MESSAGE,
       });
     }
 
+    await normalizeAuthResponseTiming(startedAt, targetTimingMs);
     return res.status(200).json({
       success: true,
       cooldownSeconds: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
-      expiresInSeconds: Math.round(OTP_TTL_MS / 1000),
-      message: "A new 6-digit verification code has been sent to your email.",
+      message: GENERIC_OTP_RESEND_MESSAGE,
     });
   } catch (error) {
     if (error && error.code === "OTP_CONFIG_ERROR") {
@@ -643,14 +685,11 @@ const resendRegistrationOtp = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const loginUser = async (req, res) => {
+const loginUser = async (req, res, next) => {
   const { email, password } = req.body || {};
 
   if (
@@ -680,8 +719,7 @@ const loginUser = async (req, res) => {
     if (!user.password) {
       return res.status(401).json({
         success: false,
-        message:
-          "This account uses Google Sign-In. Please continue with Google to sign in.",
+        message: "Invalid email or password.",
       });
     }
 
@@ -720,10 +758,7 @@ const loginUser = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
@@ -803,10 +838,66 @@ function createGoogleLinkConflictError() {
   return err;
 }
 
+function createGoogleAuthConflictError(message, code = "GOOGLE_ACCOUNT_MISMATCH") {
+  const err = new Error(message);
+  err.statusCode = 409;
+  err.code = code;
+  return err;
+}
+
+async function validateGoogleMatchConsistency(userDoc, { googleId, verifiedEmail }) {
+  const storedEmail = String(userDoc.email || "").trim().toLowerCase();
+
+  if (userDoc.googleId && userDoc.googleId !== googleId) {
+    throw createGoogleAuthConflictError(
+      "This email address is already linked to a different Google account.",
+      "GOOGLE_ACCOUNT_MISMATCH"
+    );
+  }
+
+  if (storedEmail !== verifiedEmail) {
+    // Reject whenever the account email is unverified/pending — never allow Google sign-in
+    // to silently verify an unrelated email stored on the account.
+    if (userDoc.emailVerified !== true || userDoc.registrationOtpPending === true) {
+      throw createGoogleAuthConflictError(
+        "Your Google account email does not match the unverified email on this account.",
+        "GOOGLE_EMAIL_MISMATCH"
+      );
+    }
+
+    // If a distinct ClaimIt account already owns the verified Google email, fail closed.
+    const conflictingOwner = await User.findOne({
+      email: verifiedEmail,
+      _id: { $ne: userDoc._id },
+    })
+      .select("_id")
+      .lean();
+    if (conflictingOwner) {
+      throw createGoogleAuthConflictError(
+        "This Google email address is associated with a different ClaimIt account.",
+        "GOOGLE_ACCOUNT_MISMATCH"
+      );
+    }
+
+    // If the originally linked Google email was recorded and differs from the incoming token email,
+    // reject the inconsistent Google identity rather than guessing.
+    if (
+      userDoc.googleEmail &&
+      String(userDoc.googleEmail).trim().toLowerCase() !== verifiedEmail
+    ) {
+      throw createGoogleAuthConflictError(
+        "This Google account identity does not match the Google account linked to this profile.",
+        "GOOGLE_EMAIL_MISMATCH"
+      );
+    }
+  }
+}
+
 async function linkExistingAccountWithGoogle(
   initialUser,
-  { googleId, profilePicture }
+  { googleId, googleEmail, profilePicture }
 ) {
+  const verifiedGoogleEmail = String(googleEmail || "").trim().toLowerCase();
   let currentUser = initialUser;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -814,14 +905,14 @@ async function linkExistingAccountWithGoogle(
       throw createGoogleLinkConflictError();
     }
 
+    const storedEmail = String(currentUser.email || "").trim().toLowerCase();
+
     // Reject silently overwriting a different Google identity
     if (currentUser.googleId && currentUser.googleId !== googleId) {
-      const conflictErr = new Error(
-        "This email address is already linked to a different Google account."
+      throw createGoogleAuthConflictError(
+        "This email address is already linked to a different Google account.",
+        "GOOGLE_ACCOUNT_MISMATCH"
       );
-      conflictErr.statusCode = 409;
-      conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
-      throw conflictErr;
     }
 
     // SEC-01: Treat any account that has not verified email ownership before
@@ -831,8 +922,17 @@ async function linkExistingAccountWithGoogle(
       currentUser.registrationOtpPending === true;
 
     if (isUnverifiedOrPending) {
+      // Defense in depth: never mark an unverified stored email as verified unless it matches the verified Google email.
+      if (!verifiedGoogleEmail || storedEmail !== verifiedGoogleEmail) {
+        throw createGoogleAuthConflictError(
+          "Your Google account email does not match the unverified email on this account.",
+          "GOOGLE_EMAIL_MISMATCH"
+        );
+      }
+
       const unverifiedSetFields = {
         googleId,
+        googleEmail: verifiedGoogleEmail,
         authProvider: "google",
         emailVerified: true,
         registrationOtpPending: false,
@@ -845,6 +945,7 @@ async function linkExistingAccountWithGoogle(
       const updated = await User.findOneAndUpdate(
         {
           _id: currentUser._id,
+          email: verifiedGoogleEmail,
           $and: [
             {
               $or: [
@@ -890,6 +991,17 @@ async function linkExistingAccountWithGoogle(
 
     // Already verified and already linked to this Google account
     if (currentUser.googleId === googleId) {
+      if (
+        storedEmail !== verifiedGoogleEmail &&
+        currentUser.googleEmail &&
+        String(currentUser.googleEmail).trim().toLowerCase() !== verifiedGoogleEmail
+      ) {
+        throw createGoogleAuthConflictError(
+          "This Google account identity does not match the Google account linked to this profile.",
+          "GOOGLE_EMAIL_MISMATCH"
+        );
+      }
+
       let changed = false;
       if (profilePicture && currentUser.profilePicture !== profilePicture) {
         currentUser.profilePicture = profilePicture;
@@ -897,6 +1009,10 @@ async function linkExistingAccountWithGoogle(
       }
       if (!currentUser.authProvider) {
         currentUser.authProvider = currentUser.password ? "both" : "google";
+        changed = true;
+      }
+      if (!currentUser.googleEmail && verifiedGoogleEmail && storedEmail === verifiedGoogleEmail) {
+        currentUser.googleEmail = verifiedGoogleEmail;
         changed = true;
       }
       if (changed) {
@@ -909,9 +1025,17 @@ async function linkExistingAccountWithGoogle(
       continue;
     }
 
-    // Case B: Already verified local account linking Google — preserve password
+    // Case B: Already verified local account linking Google — require exact email match and preserve password
+    if (!verifiedGoogleEmail || storedEmail !== verifiedGoogleEmail) {
+      throw createGoogleAuthConflictError(
+        "Your Google account email does not match this account's email address.",
+        "GOOGLE_EMAIL_MISMATCH"
+      );
+    }
+
     const verifiedSetFields = {
       googleId,
+      googleEmail: verifiedGoogleEmail,
       authProvider: currentUser.password ? "both" : "google",
     };
     if (profilePicture && !currentUser.profilePicture) {
@@ -921,6 +1045,7 @@ async function linkExistingAccountWithGoogle(
     const updated = await User.findOneAndUpdate(
       {
         _id: currentUser._id,
+        email: verifiedGoogleEmail,
         emailVerified: true,
         registrationOtpPending: { $ne: true },
         $or: [
@@ -950,12 +1075,10 @@ async function linkExistingAccountWithGoogle(
   }
 
   if (currentUser?.googleId && currentUser.googleId !== googleId) {
-    const conflictErr = new Error(
-      "This email address is already linked to a different Google account."
+    throw createGoogleAuthConflictError(
+      "This email address is already linked to a different Google account.",
+      "GOOGLE_ACCOUNT_MISMATCH"
     );
-    conflictErr.statusCode = 409;
-    conflictErr.code = "GOOGLE_ACCOUNT_MISMATCH";
-    throw conflictErr;
   }
 
   // Never fall back to returning an unconfirmed or unlinked user after retries are exhausted
@@ -978,21 +1101,26 @@ async function resolveGoogleUserAccount({
     throw modeErr;
   }
 
+  const verifiedEmail = String(email || "").trim().toLowerCase();
+
   // 1. Existing Google user lookup by googleId
   let user = await User.findOne({ googleId });
   if (user) {
+    await validateGoogleMatchConsistency(user, { googleId, verifiedEmail });
     const linked = await linkExistingAccountWithGoogle(user, {
       googleId,
+      googleEmail: verifiedEmail,
       profilePicture,
     });
     return { user: linked, isNewUser: false };
   }
 
   // 2. Existing user lookup by verified email
-  user = await User.findOne({ email });
+  user = await User.findOne({ email: verifiedEmail });
   if (user) {
     const linked = await linkExistingAccountWithGoogle(user, {
       googleId,
+      googleEmail: verifiedEmail,
       profilePicture,
     });
     return { user: linked, isNewUser: false };
@@ -1012,8 +1140,9 @@ async function resolveGoogleUserAccount({
   try {
     user = await User.create({
       fullName,
-      email,
+      email: verifiedEmail,
       googleId,
+      googleEmail: verifiedEmail,
       profilePicture,
       authProvider: "google",
       emailVerified: true,
@@ -1021,12 +1150,25 @@ async function resolveGoogleUserAccount({
     return { user, isNewUser: true };
   } catch (err) {
     if (err && err.code === 11000) {
-      const concurrent = await User.findOne({
-        $or: [{ googleId }, { email }],
-      });
+      const [byGoogleId, byEmail] = await Promise.all([
+        User.findOne({ googleId }),
+        User.findOne({ email: verifiedEmail }),
+      ]);
+      if (byGoogleId && byEmail && String(byGoogleId._id) !== String(byEmail._id)) {
+        throw createGoogleAuthConflictError(
+          "This Google identity and email belong to different ClaimIt accounts.",
+          "GOOGLE_ACCOUNT_MISMATCH"
+        );
+      }
+      const concurrent = byGoogleId || byEmail;
       if (concurrent) {
+        await validateGoogleMatchConsistency(concurrent, {
+          googleId,
+          verifiedEmail,
+        });
         const linked = await linkExistingAccountWithGoogle(concurrent, {
           googleId,
+          googleEmail: verifiedEmail,
           profilePicture,
         });
         return { user: linked, isNewUser: false };
@@ -1050,7 +1192,7 @@ const createGoogleAuthHandler =
     defaultMode = "register",
     fixedMode = null,
   } = {}) =>
-  async (req, res) => {
+  async (req, res, next) => {
     try {
       const { credential, mode: rawMode } = req.body || {};
 
@@ -1099,15 +1241,23 @@ const createGoogleAuthHandler =
         token,
       });
     } catch (error) {
-      const statusCode = error?.statusCode || 500;
-      return res.status(statusCode).json({
-        success: false,
-        message:
-          statusCode === 500
-            ? "Internal Server Error"
-            : error.message || "Google authentication failed.",
-        ...(error?.code ? { code: error.code } : {}),
-      });
+      const statusCode = error?.statusCode;
+      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 500) {
+        return res.status(statusCode).json({
+          success: false,
+          message: error.message || "Google authentication failed.",
+          ...(error?.code ? { code: error.code } : {}),
+        });
+      }
+      if (statusCode === 503) {
+        return res.status(503).json({
+          success: false,
+          message:
+            error.message || "Google authentication is temporarily unavailable on the server.",
+          ...(error?.code ? { code: error.code } : {}),
+        });
+      }
+      return forwardUnexpectedError(error, req, res, next);
     }
   };
 
@@ -1115,8 +1265,8 @@ const googleAuth = createGoogleAuthHandler({ defaultMode: "register" });
 const googleLoginAuth = createGoogleAuthHandler({ fixedMode: "login" });
 const googleRegisterAuth = createGoogleAuthHandler({ fixedMode: "register" });
 
-const verifyEmail = async (req, res) => {
-  const rawToken = req.query.token || req.body?.token;
+const verifyEmail = async (req, res, next) => {
+  const rawToken = req.body?.token;
 
   try {
     if (!rawToken || typeof rawToken !== "string") {
@@ -1151,14 +1301,11 @@ const verifyEmail = async (req, res) => {
       emailVerified: true,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to verify email.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const resendVerificationEmail = async (req, res) => {
+const resendVerificationEmail = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id);
     if (!user) {
@@ -1196,7 +1343,10 @@ const resendVerificationEmail = async (req, res) => {
         message: `Verification link sent to ${user.email}.`,
       });
     } catch (sendErr) {
-      console.error("[Auth] Resend verification email failed:", sendErr.message);
+      console.error(
+        "[Auth] Resend verification email failed:",
+        sanitizeErrorForLog(sendErr)
+      );
       return res.status(502).json({
         success: false,
         message:
@@ -1211,14 +1361,11 @@ const resendVerificationEmail = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const forgotPassword = async (req, res) => {
+const forgotPassword = async (req, res, next) => {
   try {
     const email = String(req.body?.email || "").trim().toLowerCase();
 
@@ -1238,8 +1385,12 @@ const forgotPassword = async (req, res) => {
       });
     }
 
+    const startedAt = Date.now();
+    const targetTimingMs = 180 + crypto.randomInt(0, 80);
+
     const user = await User.findOne({ email });
     if (!user) {
+      await normalizeAuthResponseTiming(startedAt, targetTimingMs);
       return res.status(200).json({
         success: true,
         message: GENERIC_FORGOT_PASSWORD_MESSAGE,
@@ -1259,14 +1410,13 @@ const forgotPassword = async (req, res) => {
         { _id: user._id, passwordResetTokenHash: tokenHash },
         { $unset: { passwordResetTokenHash: 1, passwordResetExpiresAt: 1 } }
       );
-      console.error("[Auth] Password reset email delivery failed:", sendErr.message);
-      return res.status(502).json({
-        success: false,
-        message:
-          "We could not deliver the reset email right now. Please try again shortly.",
-      });
+      console.error(
+        "[Auth] Password reset email delivery failed:",
+        sanitizeErrorForLog(sendErr)
+      );
     }
 
+    await normalizeAuthResponseTiming(startedAt, targetTimingMs);
     return res.status(200).json({
       success: true,
       message: GENERIC_FORGOT_PASSWORD_MESSAGE,
@@ -1279,14 +1429,11 @@ const forgotPassword = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const resetPassword = async (req, res) => {
+const resetPassword = async (req, res, next) => {
   try {
     const rawToken = typeof req.body?.token === "string" ? req.body.token.trim() : "";
     const password = req.body?.password;
@@ -1394,10 +1541,7 @@ const resetPassword = async (req, res) => {
         message: "Email OTP verification is temporarily unavailable on the server.",
       });
     }
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
@@ -1430,8 +1574,11 @@ module.exports = {
     resolveGoogleUserAccount,
     linkOrCreateGoogleUser,
     createGoogleAuthHandler,
+    buildEmailChangeOtpEmail,
     GENERIC_FORGOT_PASSWORD_MESSAGE,
     GENERIC_OTP_RESEND_MESSAGE,
     OTP_MAX_ATTEMPTS,
+    OTP_TTL_MS,
+    OTP_RESEND_COOLDOWN_MS,
   },
 };

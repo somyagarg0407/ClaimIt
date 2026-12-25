@@ -7,8 +7,117 @@ const { computeSchemeQualitySummary } = require("../services/schemeQuality.servi
 const {
   _internal: { EDUCATION_HIERARCHY, educationRank, normalizeOccupation, OCCUPATION_ALIASES },
 } = require("../services/eligibility.service");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
 const ALLOWED_APPLICATION_STATUSES = new Set(["Active", "Upcoming", "Closed"]);
+const MAX_SEARCH_LENGTH = 200;
+const MAX_FILTER_ITEMS = 20;
+const MAX_FILTER_ITEM_LENGTH = 100;
+const MAX_FILTER_RAW_LENGTH = 500;
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseScalarQueryParam(rawValue, fieldName, { maxLength = 120 } = {}) {
+  if (rawValue === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (typeof rawValue !== "string") {
+    return {
+      ok: false,
+      message: `Query parameter "${fieldName}" must be a single string value.`,
+    };
+  }
+  if (rawValue.length > maxLength) {
+    return {
+      ok: false,
+      message: `Query parameter "${fieldName}" must be ${maxLength} characters or fewer.`,
+    };
+  }
+  return { ok: true, value: rawValue };
+}
+
+function parseMultiValueQueryParam(
+  rawValue,
+  fieldName,
+  {
+    maxItems = MAX_FILTER_ITEMS,
+    maxItemLength = MAX_FILTER_ITEM_LENGTH,
+    maxTotalLength = MAX_FILTER_RAW_LENGTH,
+  } = {}
+) {
+  if (rawValue === undefined) {
+    return { ok: true, values: [] };
+  }
+
+  let rawParts;
+  if (typeof rawValue === "string") {
+    if (rawValue.length > maxTotalLength) {
+      return {
+        ok: false,
+        message: `Query parameter "${fieldName}" must be ${maxTotalLength} characters or fewer.`,
+      };
+    }
+    rawParts = [rawValue];
+  } else if (Array.isArray(rawValue)) {
+    if (rawValue.length > maxItems) {
+      return {
+        ok: false,
+        message: `Query parameter "${fieldName}" accepts at most ${maxItems} values.`,
+      };
+    }
+    let totalLen = 0;
+    for (const entry of rawValue) {
+      if (typeof entry !== "string") {
+        return {
+          ok: false,
+          message: `Query parameter "${fieldName}" contains an invalid non-string item.`,
+        };
+      }
+      totalLen += entry.length;
+      if (totalLen > maxTotalLength) {
+        return {
+          ok: false,
+          message: `Query parameter "${fieldName}" must be ${maxTotalLength} characters or fewer.`,
+        };
+      }
+    }
+    rawParts = rawValue;
+  } else {
+    return {
+      ok: false,
+      message: `Query parameter "${fieldName}" must be a string or list of strings.`,
+    };
+  }
+
+  const values = [];
+  const seen = new Set();
+  for (const part of rawParts) {
+    for (const piece of part.split(",")) {
+      const trimmed = piece.trim();
+      if (!trimmed) continue;
+      if (trimmed.length > maxItemLength) {
+        return {
+          ok: false,
+          message: `Each "${fieldName}" filter value must be ${maxItemLength} characters or fewer.`,
+        };
+      }
+      if (!seen.has(trimmed)) {
+        seen.add(trimmed);
+        values.push(trimmed);
+      }
+      if (values.length > maxItems) {
+        return {
+          ok: false,
+          message: `Query parameter "${fieldName}" accepts at most ${maxItems} values.`,
+        };
+      }
+    }
+  }
+
+  return { ok: true, values };
+}
 
 function parseCsvEnvSet(raw, lowercase = false) {
   return new Set(
@@ -66,7 +175,9 @@ async function authorizeAdminIncludeClosed(req) {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
   } catch {
     return {
       authorized: false,
@@ -108,7 +219,7 @@ async function authorizeAdminIncludeClosed(req) {
   let dbUser;
   try {
     dbUser = await User.findById(userId)
-      .select("email tokenVersion passwordChangedAt")
+      .select("email tokenVersion passwordChangedAt emailVerified registrationOtpPending")
       .lean();
   } catch {
     return {
@@ -158,7 +269,13 @@ async function authorizeAdminIncludeClosed(req) {
   }
 
   const adminEmails = parseCsvEnvSet(process.env.ADMIN_EMAILS, true);
-  if (adminEmails.size > 0 && dbUser.email && adminEmails.has(String(dbUser.email).trim().toLowerCase())) {
+  if (
+    adminEmails.size > 0 &&
+    dbUser.emailVerified === true &&
+    dbUser.registrationOtpPending !== true &&
+    dbUser.email &&
+    adminEmails.has(String(dbUser.email).trim().toLowerCase())
+  ) {
     return { authorized: true };
   }
 
@@ -169,26 +286,78 @@ async function authorizeAdminIncludeClosed(req) {
   };
 }
 
-const getAllSchemes = async (req, res) => {
+const getAllSchemes = async (req, res, next) => {
   try {
+    const rawQuery = req.query && typeof req.query === "object" ? req.query : {};
+
+    const scalarChecks = [
+      ["search", rawQuery.search, { maxLength: MAX_SEARCH_LENGTH }],
+      ["gender", rawQuery.gender, { maxLength: 60 }],
+      ["benefitType", rawQuery.benefitType, { maxLength: 80 }],
+      ["age", rawQuery.age, { maxLength: 40 }],
+      ["income", rawQuery.income, { maxLength: 40 }],
+      ["includeClosed", rawQuery.includeClosed, { maxLength: 10 }],
+      ["status", rawQuery.status, { maxLength: 40 }],
+      ["featured", rawQuery.featured, { maxLength: 10 }],
+      ["sort", rawQuery.sort, { maxLength: 40 }],
+      ["page", rawQuery.page, { maxLength: 20 }],
+      ["limit", rawQuery.limit, { maxLength: 20 }],
+    ];
+
+    const parsedScalars = {};
+    for (const [name, rawVal, opts] of scalarChecks) {
+      const resScalar = parseScalarQueryParam(rawVal, name, opts);
+      if (!resScalar.ok) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_QUERY",
+          message: resScalar.message,
+        });
+      }
+      parsedScalars[name] = resScalar.value;
+    }
+
+    const multiChecks = [
+      ["category", rawQuery.category],
+      ["state", rawQuery.state],
+      ["occupation", rawQuery.occupation],
+      ["casteCategory", rawQuery.casteCategory],
+      ["education", rawQuery.education],
+    ];
+
+    const parsedMulti = {};
+    for (const [name, rawVal] of multiChecks) {
+      const resMulti = parseMultiValueQueryParam(rawVal, name);
+      if (!resMulti.ok) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_QUERY",
+          message: resMulti.message,
+        });
+      }
+      parsedMulti[name] = resMulti.values;
+    }
+
     const {
       search,
-      category,
       gender,
-      state,
-      occupation,
-      casteCategory,
-      education,
-      income,
-      featured,
-      age,
       benefitType,
+      age,
+      income,
       includeClosed,
       status,
-      page = 1,
-      limit = 10,
+      featured,
+      page = "1",
+      limit = "10",
       sort = "newest",
-    } = req.query;
+    } = parsedScalars;
+    const {
+      category: categories,
+      state: states,
+      occupation: occupations,
+      casteCategory: casteCategories,
+      education: educationLevels,
+    } = parsedMulti;
 
     const pageNumber = Math.max(1, Number(page) || 1);
     const limitNumber = Math.min(
@@ -216,7 +385,18 @@ const getAllSchemes = async (req, res) => {
         query["application.status"] = status;
       }
     } else {
+      const startOfTodayUtc = new Date();
+      startOfTodayUtc.setUTCHours(0, 0, 0, 0);
       query["application.status"] = "Active";
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { "application.endDate": { $exists: false } },
+          { "application.endDate": null },
+          { "application.endDate": { $gte: startOfTodayUtc } },
+          { "application.deadlineType": { $in: ["rolling", "seasonal"] } },
+        ],
+      });
     }
 
     let sortQuery = {};
@@ -236,10 +416,7 @@ const getAllSchemes = async (req, res) => {
 
 
     if (typeof search === "string" && search.trim()) {
-      const escapedSearch = search
-        .trim()
-        .slice(0, 120)
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escapedSearch = escapeRegex(search.trim());
 
       query.$or = [
         {
@@ -269,19 +446,11 @@ const getAllSchemes = async (req, res) => {
       ];
     }
 
-    if (category) {
-      const categories = category
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      if (categories.length > 0) {
-        query.category = {
-          $in: categories,
-        };
-      }
+    if (categories.length > 0) {
+      query.category = {
+        $in: categories,
+      };
     }
-
 
     if (gender) {
       query.$and = query.$and || [];
@@ -295,114 +464,87 @@ const getAllSchemes = async (req, res) => {
       });
     }
 
+    if (states.length > 0) {
+      query.$and = query.$and || [];
 
-    if (state) {
-      const states = state
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      if (states.length > 0) {
-        query.$and = query.$and || [];
-
-        query.$and.push({
-          $or: [
-            { "eligibility.states": { $in: states } },
-            { "eligibility.states": { $size: 0 } },
-            { "eligibility.states": { $exists: false } },
-          ],
-        });
-      }
+      query.$and.push({
+        $or: [
+          { "eligibility.states": { $in: states } },
+          { "eligibility.states": { $size: 0 } },
+          { "eligibility.states": { $exists: false } },
+        ],
+      });
     }
 
-    if (occupation) {
-      const occupations = occupation
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
+    if (occupations.length > 0) {
+      /*
+        Build an expanded set of occupation strings to search for.
 
-      if (occupations.length > 0) {
-        /*
-          Build an expanded set of occupation strings to search for.
+        The eligibility service normalizes occupations via OCCUPATION_ALIASES so
+        that e.g. "Self Employed" (seed data) matches "Self-employed" (profile).
+        Discover must apply the same expansion so both systems agree on which
+        schemes are relevant.
 
-          The eligibility service normalizes occupations via OCCUPATION_ALIASES so
-          that e.g. "Self Employed" (seed data) matches "Self-employed" (profile).
-          Discover must apply the same expansion so both systems agree on which
-          schemes are relevant.
+        We expand the user's query values to include all seeds-side aliases that
+        map to the same canonical form, then pass all of them to $in.
+      */
+      const expandedOccupations = new Set(occupations);
 
-          We expand the user's query values to include all seeds-side aliases that
-          map to the same canonical form, then pass all of them to $in.
-        */
-        const expandedOccupations = new Set(occupations);
-
-        // For each incoming occupation, add any alias keys that normalize to the
-        // same canonical value.
-        for (const userOcc of occupations) {
-          const normalizedUser = normalizeOccupation(userOcc);
-          // Find all alias keys that point to the same canonical value and add
-          // them to the expanded set.
-          for (const [aliasKey, canonical] of Object.entries(OCCUPATION_ALIASES)) {
-            if (canonical === normalizedUser) {
-              expandedOccupations.add(aliasKey);
-            }
+      // For each incoming occupation, add any alias keys that normalize to the
+      // same canonical value.
+      for (const userOcc of occupations) {
+        const normalizedUser = normalizeOccupation(userOcc);
+        // Find all alias keys that point to the same canonical value and add
+        // them to the expanded set.
+        for (const [aliasKey, canonical] of Object.entries(OCCUPATION_ALIASES)) {
+          if (canonical === normalizedUser) {
+            expandedOccupations.add(aliasKey);
           }
         }
-
-        // Map the expanded string set to case-insensitive regexes so that
-        // lowercase alias keys like "self employed" match seed data like "Self Employed".
-        const occupationRegexes = [...expandedOccupations].map(occ => new RegExp(`^${occ}$`, 'i'));
-
-        query.$and = query.$and || [];
-
-        query.$and.push({
-          $or: [
-            { "eligibility.occupations": { $in: occupationRegexes } },
-            { "eligibility.occupations": { $size: 0 } },
-            { "eligibility.occupations": { $exists: false } },
-          ],
-        });
       }
+
+      // Escape regex metacharacters before building case-insensitive exact match regexes
+      // so special chars (e.g. '(', '[', '*', '+') match literally without crashing or ReDoS.
+      const occupationRegexes = [...expandedOccupations].map(
+        (occ) => new RegExp(`^${escapeRegex(occ)}$`, "i")
+      );
+
+      query.$and = query.$and || [];
+
+      query.$and.push({
+        $or: [
+          { "eligibility.occupations": { $in: occupationRegexes } },
+          { "eligibility.occupations": { $size: 0 } },
+          { "eligibility.occupations": { $exists: false } },
+        ],
+      });
     }
 
+    if (casteCategories.length > 0) {
+      query.$and = query.$and || [];
 
-    if (casteCategory) {
-      const casteCategories = casteCategory
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      if (casteCategories.length > 0) {
-        query.$and = query.$and || [];
-
-        query.$and.push({
-          $or: [
-            {
-              "eligibility.casteCategories": {
-                $in: casteCategories,
-              },
+      query.$and.push({
+        $or: [
+          {
+            "eligibility.casteCategories": {
+              $in: casteCategories,
             },
-            {
-              "eligibility.casteCategories": {
-                $size: 0,
-              },
+          },
+          {
+            "eligibility.casteCategories": {
+              $size: 0,
             },
-            {
-              "eligibility.casteCategories": {
-                $exists: false,
-              },
+          },
+          {
+            "eligibility.casteCategories": {
+              $exists: false,
             },
-          ],
-        });
-      }
+          },
+        ],
+      });
     }
 
-    if (education) {
-      const educationLevels = education
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      if (educationLevels.length > 0) {
+    if (educationLevels.length > 0) {
         /*
           Education hierarchy consistency with eligibility.service.js:
 
@@ -459,7 +601,6 @@ const getAllSchemes = async (req, res) => {
             },
           ],
         });
-      }
     }
 
     if (age !== undefined) {
@@ -574,14 +715,11 @@ const getAllSchemes = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getSchemeById = async (req, res) => {
+const getSchemeById = async (req, res, next) => {
   const { id } = req.params;
 
   if (!mongoose.isValidObjectId(id)) {
@@ -607,15 +745,20 @@ const getSchemeById = async (req, res) => {
       scheme,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getSchemeQualitySummary = async (req, res) => {
+const getSchemeQualitySummary = async (req, res, next) => {
   try {
+    const auth = await authorizeAdminIncludeClosed(req);
+    if (!auth.authorized) {
+      return res.status(auth.status).json({
+        success: false,
+        message: auth.message,
+      });
+    }
+
     const summary = await computeSchemeQualitySummary();
     return res.status(200).json({
       success: true,
@@ -623,10 +766,7 @@ const getSchemeQualitySummary = async (req, res) => {
       data: summary,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to compute scheme quality summary",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
@@ -634,4 +774,9 @@ module.exports = {
   getAllSchemes,
   getSchemeById,
   getSchemeQualitySummary,
+  _internal: {
+    escapeRegex,
+    parseScalarQueryParam,
+    parseMultiValueQueryParam,
+  },
 };

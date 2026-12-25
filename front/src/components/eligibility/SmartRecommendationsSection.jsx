@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -506,7 +506,7 @@ function SmartRecommendationsSection({
             <ol className="flex flex-col gap-2">
               <AnimatePresence initial={false}>
                 {draftPriorities.map((item, idx) => (
-                  <motion.li
+                  <m.li
                     key={item.id}
                     layout
                     initial={{ opacity: 0, y: 6 }}
@@ -557,7 +557,7 @@ function SmartRecommendationsSection({
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </motion.li>
+                  </m.li>
                 ))}
               </AnimatePresence>
             </ol>

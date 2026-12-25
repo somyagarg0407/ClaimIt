@@ -312,13 +312,14 @@ async function api(baseUrl, path, { method = "GET", token, body } = {}) {
       });
       const initialOtp = extractOtp(sentEmails[sentEmails.length - 1]);
 
-      // Immediate resend hits cooldown (429)
+      // Immediate resend enforces cooldown server-side (no new email sent) while returning uniform 200 (N-08)
+      const emailsBeforeCooldown = sentEmails.length;
       const cooldownHit = await api(baseUrl, "/auth/resend-otp", {
         method: "POST",
         body: { email: "lockout.otp@example.com" },
       });
-      assert.strictEqual(cooldownHit.status, 429);
-      assert.strictEqual(cooldownHit.data?.code, "OTP_COOLDOWN");
+      assert.strictEqual(cooldownHit.status, 200);
+      assert.strictEqual(sentEmails.length, emailsBeforeCooldown);
 
       // Exhaust 5 wrong attempts
       const wrong = initialOtp === "111111" ? "222222" : "111111";

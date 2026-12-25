@@ -50,6 +50,8 @@ function AskClaimIt() {
 
   const messagesContainerRef = useRef(null);
   const pendingClientMessageRef = useRef(null);
+  const activeConversationIdRef = useRef(activeConversationId);
+  activeConversationIdRef.current = activeConversationId;
 
   const fetchConversations = useCallback(async () => {
     if (!token) return;
@@ -224,12 +226,14 @@ function AskClaimIt() {
     setMessages((prev) => [...prev, optimisticUserMsg]);
     setInput("");
 
+    const targetConversationId = activeConversationId;
+
     try {
       const res = await apiRequest("/ai/chat", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          conversationId: activeConversationId,
+          conversationId: targetConversationId,
           message: trimmed,
           clientMessageId,
         }),
@@ -237,16 +241,6 @@ function AskClaimIt() {
 
       pendingClientMessageRef.current = null;
       const { conversation, userMessage, assistantMessage } = res.data;
-      setActiveConversationId(conversation._id);
-      setMessages((prev) => {
-        const filtered = prev.filter(
-          (m) =>
-            m._id !== optimisticUserMsg._id &&
-            m._id !== userMessage._id &&
-            m._id !== assistantMessage._id
-        );
-        return [...filtered, userMessage, assistantMessage];
-      });
 
       setConversations((prev) => {
         const exists = prev.some((c) => c._id === conversation._id);
@@ -258,12 +252,28 @@ function AskClaimIt() {
         }
         return [conversation, ...prev];
       });
+
+      // Only apply messages/active switch if user has not navigated to a different chat mid-request (F-10)
+      if (activeConversationIdRef.current === targetConversationId) {
+        setActiveConversationId(conversation._id);
+        setMessages((prev) => {
+          const filtered = prev.filter(
+            (m) =>
+              m._id !== optimisticUserMsg._id &&
+              m._id !== userMessage._id &&
+              m._id !== assistantMessage._id
+          );
+          return [...filtered, userMessage, assistantMessage];
+        });
+      }
     } catch (err) {
-      setMessages((prev) => prev.filter((m) => m._id !== optimisticUserMsg._id));
-      setInput(trimmed);
-      setErrorMsg(
-        err.message || "Failed to get a response from ClaimIt AI. Please try again."
-      );
+      if (activeConversationIdRef.current === targetConversationId) {
+        setMessages((prev) => prev.filter((m) => m._id !== optimisticUserMsg._id));
+        setInput(trimmed);
+        setErrorMsg(
+          err.message || "Failed to get a response from ClaimIt AI. Please try again."
+        );
+      }
     } finally {
       setSending(false);
     }

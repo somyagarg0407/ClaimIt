@@ -26,33 +26,58 @@ function ipAndNormalizedEmailKey(req) {
   return `ip:${ip}:email:_missing_`;
 }
 
-// 1. Login limits: dual protection (per ip+email brute-force guard + per-IP spray ceiling)
+// 1. Login limits: dual protection (per ip+email brute-force guard, per-IP spray ceiling, and soft cross-IP account ceiling)
 const loginAccountLimiter = createRateLimiter({
-  windowMs: process.env.LOGIN_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000,
-  maxRequests: process.env.LOGIN_ACCOUNT_RATE_LIMIT_MAX || 10,
+  windowMs: process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
+  maxRequests: process.env.LOGIN_ACCOUNT_RATE_LIMIT_MAX,
+  defaultWindowMs: 15 * 60 * 1000,
+  defaultMaxRequests: 10,
   keyGenerator: ipAndNormalizedEmailKey,
   message:
     "Too many login attempts for this account from your network. Please wait a few minutes and try again.",
 });
 
+const loginGlobalAccountLimiter = createRateLimiter({
+  windowMs: process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
+  maxRequests: process.env.LOGIN_GLOBAL_ACCOUNT_RATE_LIMIT_MAX,
+  defaultWindowMs: 15 * 60 * 1000,
+  defaultMaxRequests: 30,
+  keyGenerator: (req) => {
+    const rawEmail =
+      typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (rawEmail && rawEmail.length <= 254) {
+      return `acct:${rawEmail}`;
+    }
+    return `ip:${resolveClientIp(req)}`;
+  },
+  message:
+    "Too many login attempts for this account. Please wait a few minutes and try again.",
+});
+
 const loginIpLimiter = createRateLimiter({
-  windowMs: process.env.LOGIN_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000,
-  maxRequests: process.env.LOGIN_RATE_LIMIT_MAX || 25,
+  windowMs: process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
+  maxRequests: process.env.LOGIN_RATE_LIMIT_MAX,
+  defaultWindowMs: 15 * 60 * 1000,
+  defaultMaxRequests: 25,
   message:
     "Too many login attempts from this network. Please wait a few minutes and try again.",
 });
 
 // 2. Google OAuth limits (stricter for account creation than login)
 const googleLoginLimiter = createRateLimiter({
-  windowMs: process.env.GOOGLE_AUTH_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000,
-  maxRequests: process.env.GOOGLE_LOGIN_RATE_LIMIT_MAX || 20,
+  windowMs: process.env.GOOGLE_AUTH_RATE_LIMIT_WINDOW_MS,
+  maxRequests: process.env.GOOGLE_LOGIN_RATE_LIMIT_MAX,
+  defaultWindowMs: 15 * 60 * 1000,
+  defaultMaxRequests: 20,
   message:
     "Too many Google sign-in attempts. Please wait a few minutes and try again.",
 });
 
 const googleRegisterLimiter = createRateLimiter({
-  windowMs: process.env.GOOGLE_AUTH_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000,
-  maxRequests: process.env.GOOGLE_REGISTER_RATE_LIMIT_MAX || 10,
+  windowMs: process.env.GOOGLE_AUTH_RATE_LIMIT_WINDOW_MS,
+  maxRequests: process.env.GOOGLE_REGISTER_RATE_LIMIT_MAX,
+  defaultWindowMs: 15 * 60 * 1000,
+  defaultMaxRequests: 10,
   message:
     "Too many Google registration attempts. Please wait a few minutes and try again.",
 });
@@ -135,12 +160,25 @@ router.get("/me", authMiddleware, (req, res) => {
 router.post("/register", registerLimiter, registerUser);
 router.post("/verify-otp", otpVerifyLimiter, otpVerifyAccountLimiter, verifyRegistrationOtp);
 router.post("/resend-otp", otpResendLimiter, resendRegistrationOtp);
-router.post("/login", loginIpLimiter, loginAccountLimiter, loginUser);
+router.post(
+  "/login",
+  loginGlobalAccountLimiter,
+  loginIpLimiter,
+  loginAccountLimiter,
+  loginUser
+);
 router.post("/logout", authMiddleware, logoutUser);
 router.post("/google", googleGenericRateLimiter, googleAuth);
 router.post("/google/login", googleLoginLimiter, googleLoginAuth);
 router.post("/google/register", googleRegisterLimiter, googleRegisterAuth);
-router.get("/verify-email", emailVerifyLimiter, verifyEmail);
+router.get("/verify-email", (req, res) => {
+  res.set("Allow", "POST");
+  return res.status(405).json({
+    success: false,
+    code: "METHOD_NOT_ALLOWED",
+    message: "Email verification requires a POST request to /api/auth/verify-email.",
+  });
+});
 router.post("/verify-email", emailVerifyLimiter, verifyEmail);
 router.post(
   "/resend-verification",
@@ -160,6 +198,7 @@ router.get("/profile", authMiddleware, (req, res) => {
 
 router._rateLimitersForTesting = {
   loginAccountLimiter,
+  loginGlobalAccountLimiter,
   loginIpLimiter,
   googleLoginLimiter,
   googleRegisterLimiter,
@@ -173,6 +212,7 @@ router._rateLimitersForTesting = {
   resetPasswordLimiter,
   resetAll() {
     this.loginAccountLimiter._resetForTesting();
+    this.loginGlobalAccountLimiter._resetForTesting();
     this.loginIpLimiter._resetForTesting();
     this.googleLoginLimiter._resetForTesting();
     this.googleRegisterLimiter._resetForTesting();

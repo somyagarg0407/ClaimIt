@@ -134,6 +134,38 @@ async function run() {
       assert.equal(res.data?.success, false);
       process.env.NODE_ENV = "development";
     });
+
+    await test("7. Private 172.26.x.x LAN dev origin passes CORS preflight in dev and is blocked in prod", async () => {
+      process.env.NODE_ENV = "development";
+      assert.equal(isOriginAllowed("http://172.26.83.162:5173"), true);
+      assert.equal(isOriginAllowed("http://172.26.83.162:4173"), true);
+      assert.equal(isOriginAllowed("http://172.15.83.162:5173"), false);
+      assert.equal(isOriginAllowed("http://172.32.83.162:5173"), false);
+      assert.equal(isOriginAllowed("http://172.26.83.162:8080"), false);
+
+      const devPreflight = await requestHttp(port, "/api/auth/login", {
+        method: "OPTIONS",
+        headers: {
+          Origin: "http://172.26.83.162:5173",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "Content-Type, Authorization",
+        },
+      });
+      assert.equal(devPreflight.status, 204);
+      assert.equal(
+        devPreflight.headers["access-control-allow-origin"],
+        "http://172.26.83.162:5173"
+      );
+      assert.equal(devPreflight.headers["access-control-allow-credentials"], "true");
+
+      process.env.NODE_ENV = "production";
+      assert.equal(isOriginAllowed("http://172.26.83.162:5173"), false);
+      const prodBlocked = await requestHttp(port, "/api/health", {
+        headers: { Origin: "http://172.26.83.162:5173" },
+      });
+      assert.equal(prodBlocked.status, 403);
+      process.env.NODE_ENV = "development";
+    });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     if (prevNodeEnv === undefined) delete process.env.NODE_ENV;

@@ -6,7 +6,6 @@ const conversationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
 
     title: {
@@ -39,7 +38,6 @@ const conversationSchema = new mongoose.Schema(
     lastMessageAt: {
       type: Date,
       default: Date.now,
-      index: true,
     },
   },
   {
@@ -47,7 +45,7 @@ const conversationSchema = new mongoose.Schema(
   }
 );
 
-conversationSchema.index({ user: 1, lastMessageAt: -1 });
+conversationSchema.index({ user: 1, lastMessageAt: -1, updatedAt: -1, _id: -1 });
 conversationSchema.index({ user: 1, _id: 1 });
 
 const Conversation = mongoose.model("Conversation", conversationSchema);

@@ -45,7 +45,9 @@ const {
   _internal: { createGoogleAuthHandler },
 } = require("../controllers/auth.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
-const { getMyProfile } = require("../controllers/user.controller");
+const userRoutes = require("../routes/user.routes");
+const userController = require("../controllers/user.controller");
+const realApp = require("../app");
 
 let passed = 0;
 let failed = 0;
@@ -110,6 +112,7 @@ function buildTestServer(tokenClaimsMap) {
     verifier: mockVerifier,
     defaultMode: "register",
   });
+  userController._internal.setGoogleVerifierForTesting(mockVerifier);
   const googleLoginHandler = createGoogleAuthHandler({
     verifier: mockVerifier,
     fixedMode: "login",
@@ -128,7 +131,7 @@ function buildTestServer(tokenClaimsMap) {
   testApp.get("/api/auth/me", authMiddleware, (req, res) => {
     res.status(200).json({ success: true, userId: req.user._id });
   });
-  testApp.get("/api/users/me", authMiddleware, getMyProfile);
+  testApp.use("/api/users", userRoutes);
 
   return testApp;
 }
@@ -203,6 +206,40 @@ async function run() {
           verifyFn: async () => buildPayload({ email_verified: false }),
         }),
       (err) => err.statusCode === 403 && err.code === "UNVERIFIED_GOOGLE_EMAIL"
+    );
+  });
+
+  await test("U7 (Test H): Whitespace-only, missing, or non-string sub and empty email are rejected before trimming", async () => {
+    for (const badSub of [undefined, null, 12345, "", "   ", "\t\n"]) {
+      await assert.rejects(
+        () =>
+          verifyGoogleCredential("bad-sub-token", {
+            clientId: TEST_CLIENT_ID,
+            verifyFn: async () => buildPayload({ sub: badSub }),
+          }),
+        (err) => err.statusCode === 401 && err.code === "MISSING_GOOGLE_SUBJECT"
+      );
+    }
+
+    for (const badEmail of [undefined, "", "   "]) {
+      await assert.rejects(
+        () =>
+          verifyGoogleCredential("bad-email-token", {
+            clientId: TEST_CLIENT_ID,
+            verifyFn: async () => buildPayload({ email: badEmail }),
+          }),
+        (err) => err.statusCode === 400 && err.code === "MISSING_GOOGLE_EMAIL"
+      );
+    }
+  });
+
+  await test("U8 (Non-mocked OAuth2Client path): Malformed ID token hits real verifyIdToken and rejects with 401 INVALID_GOOGLE_TOKEN", async () => {
+    await assert.rejects(
+      () =>
+        verifyGoogleCredential("not.a.valid.google.jwt", {
+          clientId: TEST_CLIENT_ID,
+        }),
+      (err) => err.statusCode === 401 && err.code === "INVALID_GOOGLE_TOKEN"
     );
   });
 
@@ -896,6 +933,474 @@ async function run() {
       });
       assert.strictEqual(attackerRetry.status, 401);
       assert.strictEqual(attackerRetry.data.token, undefined);
+    });
+
+    await test("SEC-01 Remediation (Tests A, B, C, D, E, J): Secure pendingEmail OTP change, pre-verification Google/owner checks, atomic rollback, and JWT invalidation", async () => {
+      userRoutes._rateLimitersForTesting.resetAll();
+      const capturedOtps = new Map();
+      let failMailDelivery = false;
+
+      emailService.setTransporterForTesting({
+        async sendMail(opts) {
+          if (failMailDelivery) {
+            throw new Error("Simulated SMTP outage during email change");
+          }
+          const m = String(opts.text || "").match(/\b(\d{6})\b/);
+          if (m) capturedOtps.set(String(opts.to || "").toLowerCase(), m[1]);
+          return { messageId: `ec-${capturedOtps.size}`, accepted: [opts.to] };
+        },
+      });
+
+      const origGoogleEmail = "ec.orig.google@example.com";
+      const pendingNewEmail = "ec.victim.new@example.com";
+      const verifiedNewEmail = "ec.verified.new@example.com";
+      const googleSub = "sub-ec-remediation-1";
+
+      tokenClaims.set(
+        "tok-ec-orig",
+        buildPayload({
+          sub: googleSub,
+          email: origGoogleEmail,
+          name: "EC Original User",
+        })
+      );
+
+      // Initial Google account signup
+      const signupRes = await api(baseUrl, "/auth/google/register", {
+        method: "POST",
+        body: { credential: "tok-ec-orig" },
+      });
+      assert.strictEqual(signupRes.status, 200);
+      const userId = String(signupRes.data.user._id);
+      const initialJwt = signupRes.data.token;
+
+      // Rollback safety: if SMTP fails when requesting email change, neither pendingEmail nor co-submitted fullName persists
+      failMailDelivery = true;
+      const failChangeRes = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: initialJwt,
+        body: {
+          fullName: "Rolled Back Name",
+          email: pendingNewEmail,
+          googleCredential: "tok-ec-orig",
+        },
+      });
+      assert.strictEqual(failChangeRes.status, 502);
+      assert.strictEqual(failChangeRes.data.code, "EMAIL_DELIVERY_FAILED");
+      failMailDelivery = false;
+
+      const dbAfterRollback = await User.findById(userId).lean();
+      assert.strictEqual(dbAfterRollback.fullName, "EC Original User");
+      assert.strictEqual(dbAfterRollback.email, origGoogleEmail);
+      assert.strictEqual(dbAfterRollback.pendingEmail, undefined);
+
+      // Test A: Google-linked account initiates email change -> staged in pendingEmail, primary email & emailVerified unchanged
+      const changeRes = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: initialJwt,
+        body: { email: pendingNewEmail, googleCredential: "tok-ec-orig" },
+      });
+      assert.strictEqual(changeRes.status, 200);
+      assert.strictEqual(changeRes.data.requiresEmailChangeOtp, true);
+      assert.strictEqual(changeRes.data.pendingEmail, pendingNewEmail);
+      assert.strictEqual(changeRes.data.user.email, origGoogleEmail);
+      assert.strictEqual(changeRes.data.user.emailVerified, true);
+      assert.strictEqual(changeRes.data.user.pendingEmail, pendingNewEmail);
+      assert.ok(capturedOtps.get(pendingNewEmail));
+
+      // Test B: Original Google account authenticates again BEFORE verification -> pendingEmail remains unverified & unpromoted
+      const reAuthBeforeVerify = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-ec-orig" },
+      });
+      assert.strictEqual(reAuthBeforeVerify.status, 200);
+      assert.strictEqual(String(reAuthBeforeVerify.data.user._id), userId);
+      assert.strictEqual(reAuthBeforeVerify.data.user.email, origGoogleEmail);
+      assert.strictEqual(reAuthBeforeVerify.data.user.pendingEmail, pendingNewEmail);
+
+      const dbStillPending = await User.findById(userId).lean();
+      assert.strictEqual(dbStillPending.email, origGoogleEmail);
+      assert.strictEqual(dbStillPending.pendingEmail, pendingNewEmail);
+      assert.strictEqual(dbStillPending.emailVerified, true);
+
+      // Test C: Legitimate owner of pendingNewEmail can still register/claim their email via Google before User A verifies!
+      tokenClaims.set(
+        "tok-legit-owner-victim-new",
+        buildPayload({
+          sub: "sub-legit-owner-new-99",
+          email: pendingNewEmail,
+          name: "Real Owner Of New Email",
+        })
+      );
+      const legitOwnerReg = await api(baseUrl, "/auth/google/register", {
+        method: "POST",
+        body: { credential: "tok-legit-owner-victim-new" },
+      });
+      assert.strictEqual(legitOwnerReg.status, 200);
+      assert.strictEqual(legitOwnerReg.data.isNewUser, true);
+      assert.strictEqual(legitOwnerReg.data.user.email, pendingNewEmail);
+      assert.notStrictEqual(String(legitOwnerReg.data.user._id), userId);
+
+      // User A can no longer verify into pendingNewEmail now that the real owner claimed it
+      const stolenSwapAttempt = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: initialJwt,
+        body: { otp: capturedOtps.get(pendingNewEmail) },
+      });
+      assert.strictEqual(stolenSwapAttempt.status, 409);
+      assert.strictEqual(stolenSwapAttempt.data.code, "EMAIL_ALREADY_IN_USE");
+
+      // Clear cooldown timestamp in DB for deterministic test speed, then request legitimate new email
+      await User.updateOne({ _id: userId }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+
+      const validChangeReq = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: initialJwt,
+        body: { email: verifiedNewEmail, googleCredential: "tok-ec-orig" },
+      });
+      assert.strictEqual(validChangeReq.status, 200);
+      const newOtp = capturedOtps.get(verifiedNewEmail);
+      assert.ok(newOtp);
+
+      // Seed a stale passwordResetTokenHash to ensure primary email change clears old reset tokens
+      await User.updateOne(
+        { _id: userId },
+        {
+          $set: {
+            passwordResetTokenHash: "stale-reset-hash",
+            passwordResetExpiresAt: new Date(Date.now() + 60000),
+          },
+        }
+      );
+
+      // Test D & J: Completing OTP verification swaps primary email, clears pendingEmail & reset tokens, and rotates tokenVersion
+      const verifyOtpRes = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: initialJwt,
+        body: { otp: newOtp },
+      });
+      assert.strictEqual(verifyOtpRes.status, 200);
+      assert.strictEqual(verifyOtpRes.data.verified, true);
+      assert.strictEqual(verifyOtpRes.data.user.email, verifiedNewEmail);
+      assert.strictEqual(verifyOtpRes.data.user.emailVerified, true);
+      assert.strictEqual(verifyOtpRes.data.user.pendingEmail, null);
+      assert.ok(verifyOtpRes.data.token);
+
+      const dbAfterVerify = await User.findById(userId)
+        .select("+pendingEmailOtpHash +passwordResetTokenHash")
+        .lean();
+      assert.strictEqual(dbAfterVerify.email, verifiedNewEmail);
+      assert.strictEqual(dbAfterVerify.googleEmail, origGoogleEmail);
+      assert.strictEqual(dbAfterVerify.tokenVersion, 1);
+      assert.strictEqual(dbAfterVerify.pendingEmail, undefined);
+      assert.strictEqual(dbAfterVerify.pendingEmailOtpHash, undefined);
+      assert.strictEqual(dbAfterVerify.passwordResetTokenHash, undefined);
+
+      // Prior v0 JWTs must now be invalidated (Test J)
+      const oldJwtCheck = await api(baseUrl, "/users/me", { token: initialJwt });
+      assert.strictEqual(oldJwtCheck.status, 401);
+      assert.strictEqual(oldJwtCheck.data.code, "SESSION_INVALIDATED");
+
+      const rotatedJwtCheck = await api(baseUrl, "/users/me", {
+        token: verifyOtpRes.data.token,
+      });
+      assert.strictEqual(rotatedJwtCheck.status, 200);
+      assert.strictEqual(rotatedJwtCheck.data.user.email, verifiedNewEmail);
+
+      // Test E: Google authentication AFTER legitimate verified email change stays accessible without reverting verifiedNewEmail
+      const googleAfterVerify = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-ec-orig" },
+      });
+      assert.strictEqual(googleAfterVerify.status, 200);
+      assert.strictEqual(String(googleAfterVerify.data.user._id), userId);
+      assert.strictEqual(googleAfterVerify.data.user.email, verifiedNewEmail);
+      assert.strictEqual(googleAfterVerify.data.user.emailVerified, true);
+    });
+
+    await test("SEC-01 Remediation (Test F): Google identity mismatch vectors are rejected safely without verifying unowned emails", async () => {
+      // F1: DB record matched by googleId has unverified mismatched email (e.g. legacy/tampered state) -> 409 GOOGLE_EMAIL_MISMATCH
+      const f1User = await User.create({
+        fullName: "Mismatch Unverified User",
+        email: "victim.unverified.mismatch@example.com",
+        googleId: "sub-mismatch-unv-1",
+        authProvider: "google",
+        emailVerified: false,
+        registrationOtpPending: false,
+      });
+      tokenClaims.set(
+        "tok-mismatch-f1",
+        buildPayload({
+          sub: "sub-mismatch-unv-1",
+          email: "attacker.google.mismatch@example.com",
+        })
+      );
+      const f1Res = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-mismatch-f1" },
+      });
+      assert.strictEqual(f1Res.status, 409);
+      assert.strictEqual(f1Res.data.code, "GOOGLE_EMAIL_MISMATCH");
+      assert.strictEqual(f1Res.data.token, undefined);
+      const f1Db = await User.findById(f1User._id).lean();
+      assert.strictEqual(f1Db.emailVerified, false);
+
+      // F2: DB record matched by googleId has verified changed email AND recorded googleEmail,
+      // but incoming token presents same googleId with a DIFFERENT third email -> 409 GOOGLE_EMAIL_MISMATCH
+      await User.create({
+        fullName: "Mismatch GoogleEmail User",
+        email: "new.verified.f2@example.com",
+        googleId: "sub-mismatch-f2",
+        googleEmail: "original.google.f2@example.com",
+        authProvider: "google",
+        emailVerified: true,
+        registrationOtpPending: false,
+      });
+      tokenClaims.set(
+        "tok-mismatch-f2",
+        buildPayload({
+          sub: "sub-mismatch-f2",
+          email: "different.third.f2@example.com",
+        })
+      );
+      const f2Res = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-mismatch-f2" },
+      });
+      assert.strictEqual(f2Res.status, 409);
+      assert.strictEqual(f2Res.data.code, "GOOGLE_EMAIL_MISMATCH");
+      assert.strictEqual(f2Res.data.token, undefined);
+
+      // F3: Account A changed email cleanly to new.f3@example.com, and Account B owns old.f3@example.com -> 409 GOOGLE_ACCOUNT_MISMATCH
+      await User.create({
+        fullName: "Account A F3",
+        email: "new.f3@example.com",
+        googleId: "sub-f3-a",
+        googleEmail: "old.f3@example.com",
+        authProvider: "google",
+        emailVerified: true,
+      });
+      await User.create({
+        fullName: "Account B F3",
+        email: "old.f3@example.com",
+        password: "HashedPasswordPlaceholder123!",
+        authProvider: "local",
+        emailVerified: true,
+      });
+      tokenClaims.set(
+        "tok-mismatch-f3",
+        buildPayload({ sub: "sub-f3-a", email: "old.f3@example.com" })
+      );
+      const f3Res = await api(baseUrl, "/auth/google", {
+        method: "POST",
+        body: { credential: "tok-mismatch-f3" },
+      });
+      assert.strictEqual(f3Res.status, 409);
+      assert.strictEqual(f3Res.data.code, "GOOGLE_ACCOUNT_MISMATCH");
+      assert.strictEqual(f3Res.data.token, undefined);
+    });
+
+    await test("SEC-01 Remediation (Tests G & I): Concurrent email-change verification, contested email race, OTP expiry, reuse, attempts lockout & cooldown", async () => {
+      userRoutes._rateLimitersForTesting.resetAll();
+      const otpsByEmail = new Map();
+      emailService.setTransporterForTesting({
+        async sendMail(opts) {
+          const m = String(opts.text || "").match(/\b(\d{6})\b/);
+          if (m) otpsByEmail.set(String(opts.to || "").toLowerCase(), m[1]);
+          return { messageId: "race-ec-mail", accepted: [opts.to] };
+        },
+      });
+
+      const bcrypt = require("bcrypt");
+      const u1 = await User.create({
+        fullName: "EC Race One",
+        email: "ec.race1@example.com",
+        password: await bcrypt.hash("PassWord123", 10),
+        authProvider: "local",
+        emailVerified: true,
+      });
+      const u2 = await User.create({
+        fullName: "EC Race Two",
+        email: "ec.race2@example.com",
+        password: await bcrypt.hash("PassWord123", 10),
+        authProvider: "local",
+        emailVerified: true,
+      });
+      const u3 = await User.create({
+        fullName: "EC Expiry User",
+        email: "ec.expiry@example.com",
+        password: await bcrypt.hash("PassWord123", 10),
+        authProvider: "local",
+        emailVerified: true,
+      });
+
+      const t1 = jwt.sign({ _id: u1._id, tokenVersion: 0 }, process.env.JWT_SECRET, { expiresIn: "1h" });
+      const t2 = jwt.sign({ _id: u2._id, tokenVersion: 0 }, process.env.JWT_SECRET, { expiresIn: "1h" });
+      const t3 = jwt.sign({ _id: u3._id, tokenVersion: 0 }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+      // Test I: Expired OTP, wrong attempts, cooldown & one-time use
+      const req3 = await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: t3,
+        body: { email: "ec.expiry.new@example.com", currentPassword: "PassWord123" },
+      });
+      assert.strictEqual(req3.status, 200);
+      const otp3 = otpsByEmail.get("ec.expiry.new@example.com");
+      assert.ok(otp3);
+
+      // Cooldown check immediately after requesting OTP
+      const cooldownHit = await api(baseUrl, "/users/me/email/resend-otp", {
+        method: "POST",
+        token: t3,
+      });
+      assert.strictEqual(cooldownHit.status, 429);
+      assert.strictEqual(cooldownHit.data.code, "OTP_COOLDOWN");
+
+      // Expired OTP rejected
+      await User.updateOne(
+        { _id: u3._id },
+        { $set: { pendingEmailOtpExpiresAt: new Date(Date.now() - 5000) } }
+      );
+      const expiredVerify = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: t3,
+        body: { otp: otp3 },
+      });
+      assert.strictEqual(expiredVerify.status, 400);
+      assert.strictEqual(expiredVerify.data.code, "EXPIRED_OTP");
+
+      // Resend after clearing cooldown, test wrong attempts lockout -> max attempts 429
+      await User.updateOne({ _id: u3._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+      const resendRes = await api(baseUrl, "/users/me/email/resend-otp", {
+        method: "POST",
+        token: t3,
+      });
+      assert.strictEqual(resendRes.status, 200);
+      const freshOtp3 = otpsByEmail.get("ec.expiry.new@example.com");
+      const wrongOtp3 = freshOtp3 === "000000" ? "111111" : "000000";
+
+      for (let i = 0; i < 4; i += 1) {
+        const wrongRes = await api(baseUrl, "/users/me/email/verify-otp", {
+          method: "POST",
+          token: t3,
+          body: { otp: wrongOtp3 },
+        });
+        assert.strictEqual(wrongRes.status, 400);
+        assert.strictEqual(wrongRes.data.code, "INVALID_OTP");
+      }
+      const lockedRes = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: t3,
+        body: { otp: wrongOtp3 },
+      });
+      assert.strictEqual(lockedRes.status, 429);
+      assert.strictEqual(lockedRes.data.code, "OTP_ATTEMPTS_EXCEEDED");
+
+      // Test G1: Same user submits two concurrent verify-otp calls -> single-use guarantee (1 x 200, 1 x 400)
+      await User.updateOne({ _id: u1._id }, { $unset: { pendingEmailOtpLastSentAt: 1 } });
+      await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: t1,
+        body: { email: "ec.singleuse@example.com", currentPassword: "PassWord123" },
+      });
+      const singleOtp = otpsByEmail.get("ec.singleuse@example.com");
+      const [s1, s2] = await Promise.all([
+        api(baseUrl, "/users/me/email/verify-otp", { method: "POST", token: t1, body: { otp: singleOtp } }),
+        api(baseUrl, "/users/me/email/verify-otp", { method: "POST", token: t1, body: { otp: singleOtp } }),
+      ]);
+      const singleStatuses = [s1.status, s2.status].sort((a, b) => a - b);
+      assert.deepStrictEqual(singleStatuses, [200, 400]);
+
+      // Reusing OTP afterward fails cleanly
+      const t1Rotated = s1.status === 200 ? s1.data.token : s2.data.token;
+      const reuseRes = await api(baseUrl, "/users/me/email/verify-otp", {
+        method: "POST",
+        token: t1Rotated,
+        body: { otp: singleOtp },
+      });
+      assert.strictEqual(reuseRes.status, 400);
+      assert.strictEqual(reuseRes.data.code, "NO_PENDING_EMAIL_CHANGE");
+
+      // Test G2: Two different users race to verify the SAME contested email -> exactly 1 succeeds (200) and 1 fails (409)
+      const contestedEmail = "ec.contested@example.com";
+      await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: t1Rotated,
+        body: { email: contestedEmail, currentPassword: "PassWord123" },
+      });
+      const otpForU1 = otpsByEmail.get(contestedEmail);
+      await api(baseUrl, "/users/me", {
+        method: "PUT",
+        token: t2,
+        body: { email: contestedEmail, currentPassword: "PassWord123" },
+      });
+      const otpForU2 = otpsByEmail.get(contestedEmail);
+
+      const [c1, c2] = await Promise.all([
+        api(baseUrl, "/users/me/email/verify-otp", {
+          method: "POST",
+          token: t1Rotated,
+          body: { otp: otpForU1 },
+        }),
+        api(baseUrl, "/users/me/email/verify-otp", {
+          method: "POST",
+          token: t2,
+          body: { otp: otpForU2 },
+        }),
+      ]);
+      const contestedStatuses = [c1.status, c2.status].sort((a, b) => a - b);
+      assert.deepStrictEqual(contestedStatuses, [200, 409]);
+      assert.strictEqual(await User.countDocuments({ email: contestedEmail }), 1);
+
+      userRoutes._rateLimitersForTesting.resetAll();
+    });
+
+    await test("SEC-01 Concurrency (Case B) & Real app.js route wiring check", async () => {
+      const bcrypt = require("bcrypt");
+      const verConcurrentEmail = "ver.concurrent.caseb@example.com";
+      await User.create({
+        fullName: "Verified Concurrent",
+        email: verConcurrentEmail,
+        password: await bcrypt.hash("VerifiedCaseB123", 10),
+        authProvider: "local",
+        emailVerified: true,
+        registrationOtpPending: false,
+      });
+      tokenClaims.set(
+        "tok-ver-concurrent",
+        buildPayload({ sub: "sub-ver-concurrent-1", email: verConcurrentEmail })
+      );
+
+      const [b1, b2] = await Promise.all([
+        api(baseUrl, "/auth/google", { method: "POST", body: { credential: "tok-ver-concurrent" } }),
+        api(baseUrl, "/auth/google", { method: "POST", body: { credential: "tok-ver-concurrent" } }),
+      ]);
+      assert.strictEqual(b1.status, 200);
+      assert.strictEqual(b2.status, 200);
+      assert.strictEqual(b1.data.user.authProvider, "both");
+      assert.strictEqual(b2.data.user.authProvider, "both");
+      assert.strictEqual(await User.countDocuments({ email: verConcurrentEmail }), 1);
+
+      // Smoke test against full Express app.js (real rate limiter, CORS, security headers, error handler)
+      const realSrv = http.createServer(realApp);
+      await new Promise((resolve) => realSrv.listen(0, "127.0.0.1", resolve));
+      const realBase = `http://127.0.0.1:${realSrv.address().port}/api`;
+      try {
+        const unauthVerify = await api(realBase, "/users/me/email/verify-otp", {
+          method: "POST",
+          body: { otp: "123456" },
+        });
+        assert.strictEqual(unauthVerify.status, 401);
+
+        const badGoogleToken = await api(realBase, "/auth/google", {
+          method: "POST",
+          body: { credential: "malformed.token.on.real.app" },
+        });
+        assert.strictEqual(badGoogleToken.status, 401);
+        assert.strictEqual(badGoogleToken.data.code, "INVALID_GOOGLE_TOKEN");
+      } finally {
+        await new Promise((resolve) => realSrv.close(resolve));
+      }
     });
   } finally {
     emailService.resetTransporter();

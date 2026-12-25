@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Shield } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -19,12 +19,12 @@ const SECTIONS = [
     body: `All data is stored securely. We apply industry-standard encryption in transit (HTTPS/TLS) and at rest. Access to personal data is strictly limited to systems that require it to perform the service. We regularly review our security practices.`,
   },
   {
-    title: "Data Sharing",
-    body: `We do not sell, rent, or share your personal information with third parties for marketing purposes. We may share data with trusted service providers (e.g. hosting, analytics) who process it on our behalf under strict confidentiality obligations. We may disclose information if required by law or a valid court order.`,
+    title: "Data Sharing & AI Processing",
+    body: `We do not sell, rent, or share your personal information with third parties for marketing purposes. When you choose to use Ask ClaimIt AI, AI Discovery, or AI Eligibility Explanations, only your prompt text and generalized, non-identifying context (such as state, occupation, education, residence type, interested scheme categories, and matched scheme/claim summaries) are sent to Google's Gemini API to generate explanations and discovery results. Sensitive personal details—including your name, email, phone number, caste/social category, disability status, minority status, BPL status, gender, and exact age or income—are never sent to Gemini; all eligibility checks involving those attributes run locally on ClaimIt's backend. We may also disclose information if required by law or a valid court order.`,
   },
   {
-    title: "Cookies and Tracking",
-    body: `ClaimIt uses minimal cookies: a theme preference cookie (to persist your light/dark mode selection) and standard analytics cookies. No cross-site tracking cookies are used. See our Cookie Policy for full details.`,
+    title: "Cookies and Browser Storage",
+    body: `ClaimIt uses minimal browser storage solely for your theme preference and authentication session. No analytics or cross-site tracking cookies are used. See our Cookie Policy for full details.`,
   },
   {
     title: "Your Rights",
@@ -54,21 +54,21 @@ function PrivacyPolicy() {
   return (
     <Section className="pt-16 pb-24 lg:pt-24 lg:pb-32">
       <Container>
-        <motion.div initial="hidden" animate="show" variants={fadeUp} className="mx-auto mb-14 flex max-w-xl flex-col items-center gap-4 text-center">
+        <m.div initial="hidden" animate="show" variants={fadeUp} className="mx-auto mb-14 flex max-w-xl flex-col items-center gap-4 text-center">
           <Badge variant="soft"><Shield className="h-3.5 w-3.5" />Legal</Badge>
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">Privacy Policy</h1>
           <p className="text-gray-500 dark:text-[#B5B5B5]">Last updated: July 2026</p>
           <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
             ClaimIt is committed to protecting your privacy. This policy explains what data we collect, how we use it, and what rights you have.
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="mx-auto max-w-3xl flex flex-col gap-10">
           {SECTIONS.map((s, i) => (
-            <motion.div key={s.title} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp} custom={i * 0.04} className="flex flex-col gap-3 border-t border-gray-100 pt-8 first:border-t-0 first:pt-0 dark:border-white/[0.06]">
+            <m.div key={s.title} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp} custom={i * 0.04} className="flex flex-col gap-3 border-t border-gray-100 pt-8 first:border-t-0 first:pt-0 dark:border-white/[0.06]">
               <h2 className="font-display text-xl font-semibold text-ink dark:text-white">{s.title}</h2>
               <p className="leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{s.body}</p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

@@ -378,6 +378,232 @@ async function run() {
     }
   });
 
+  await test("11 (3A). normalizeIpAddress canonicalizes all IPv4-mapped IPv6 forms, preserves IPv4/genuine IPv6, and rejects malformed IPs", () => {
+    const mappedFormsFor203 = [
+      "203.0.113.10",
+      "::ffff:203.0.113.10",
+      "::FFFF:203.0.113.10",
+      "0:0:0:0:0:ffff:203.0.113.10",
+      "0000:0000:0000:0000:0000:ffff:203.0.113.10",
+      "::ffff:cb00:710a",
+      "::FFFF:CB00:710A",
+      "0:0:0:0:0:ffff:cb00:710a",
+      "0000:0000:0000:0000:0000:FFFF:CB00:710A",
+    ];
+    for (const addr of mappedFormsFor203) {
+      assert.strictEqual(
+        normalizeIpAddress(addr),
+        "203.0.113.10",
+        `Expected ${addr} to normalize to 203.0.113.10`
+      );
+    }
+
+    assert.strictEqual(normalizeIpAddress("::ffff:127.0.0.1"), "127.0.0.1");
+    assert.strictEqual(normalizeIpAddress("0:0:0:0:0:ffff:127.0.0.1"), "127.0.0.1");
+    assert.strictEqual(normalizeIpAddress("::ffff:7f00:1"), "127.0.0.1");
+    assert.strictEqual(normalizeIpAddress("::ffff:0.0.0.0"), "0.0.0.0");
+    assert.strictEqual(normalizeIpAddress("::ffff:0.0.0.1"), "0.0.0.1");
+    assert.strictEqual(normalizeIpAddress("::ffff:255.255.255.255"), "255.255.255.255");
+
+    // Genuine IPv6 addresses must remain canonical IPv6 and never be misclassified as IPv4-mapped
+    assert.strictEqual(normalizeIpAddress("::1"), "::1");
+    assert.strictEqual(normalizeIpAddress("2001:0db8:0000:0000::1"), "2001:db8::1");
+    assert.strictEqual(normalizeIpAddress("::203.0.113.10"), "::cb00:710a");
+    assert.strictEqual(normalizeIpAddress("64:ff9b::203.0.113.10"), "64:ff9b::cb00:710a");
+    assert.strictEqual(normalizeIpAddress("2001:db8::ffff:203.0.113.10"), "2001:db8::ffff:cb00:710a");
+    assert.strictEqual(normalizeIpAddress("::ffff:0:1:2"), "::ffff:0:1:2");
+    assert.strictEqual(normalizeIpAddress("::ffff:1234"), "::ffff:1234");
+
+    // Malformed & non-string inputs safely normalize to ""
+    for (const bad of [
+      "",
+      "   ",
+      null,
+      undefined,
+      12345,
+      {},
+      "2001:db8::g",
+      ":::1",
+      "[2001:db8::1]",
+      "999.999.999.999",
+      "203.0.113.10:443",
+    ]) {
+      assert.strictEqual(
+        normalizeIpAddress(bad),
+        "",
+        `Expected invalid input (${String(bad)}) to return empty string`
+      );
+    }
+  });
+
+  await test("12 (3B). Forwarded-header edge cases: empty, whitespace, comma-only, malformed IPv6, duplicate header lines & conflicting X-Real-IP", async () => {
+    // 1. Empty, whitespace, comma-only & invalid IPv6 under loopback and hop-count "1"
+    for (const setting of ["loopback", 1]) {
+      const { limiter, srv } = createProbeServer(setting, { maxRequests: 8 });
+      const url = await startServer(srv);
+      try {
+        for (const edgeXff of [
+          "",
+          "   ",
+          ", , ",
+          "2001:db8::g",
+          ":::1",
+          "[2001:db8::1]",
+        ]) {
+          const res = await api(url, "/probe", {
+            method: "POST",
+            headers: { "X-Forwarded-For": edgeXff },
+          });
+          assert.strictEqual(res.status, 200);
+          assert.strictEqual(
+            res.data.resolvedIp,
+            "127.0.0.1",
+            `Expected fallback to 127.0.0.1 for XFF=${JSON.stringify(edgeXff)} under TRUST_PROXY=${setting}`
+          );
+        }
+        assert.strictEqual(limiter._getStatsForTesting().size, 1);
+        assert.deepStrictEqual(limiter._getStatsForTesting().keys, ["ip:127.0.0.1"]);
+      } finally {
+        await stopServer(srv);
+      }
+    }
+
+    // 2. Duplicate X-Forwarded-For HTTP header lines (raw http.request array header) & conflicting X-Real-IP
+    const { srv } = createProbeServer("loopback", { maxRequests: 5 });
+    const url = await startServer(srv);
+    const parsedUrl = new URL(url);
+    try {
+      const dupResult = await new Promise((resolve, reject) => {
+        const req = http.request(
+          {
+            hostname: parsedUrl.hostname,
+            port: parsedUrl.port,
+            path: "/probe",
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Forwarded-For": ["198.51.100.77", "203.0.113.88"],
+              "X-Real-IP": "198.51.100.5",
+            },
+          },
+          (res) => {
+            let raw = "";
+            res.on("data", (chunk) => {
+              raw += chunk;
+            });
+            res.on("end", () => {
+              resolve({ status: res.statusCode, data: JSON.parse(raw) });
+            });
+          }
+        );
+        req.on("error", reject);
+        req.end();
+      });
+      assert.strictEqual(dupResult.status, 200);
+      assert.strictEqual(dupResult.data.resolvedIp, "203.0.113.88");
+
+      // Conflicting X-Real-IP alone without X-Forwarded-For is ignored; with XFF, XFF governs
+      const conflictOnlyRealIp = await api(url, "/probe", {
+        method: "POST",
+        headers: { "X-Real-IP": "198.51.100.5" },
+      });
+      assert.strictEqual(conflictOnlyRealIp.data.resolvedIp, "127.0.0.1");
+
+      const conflictBoth = await api(url, "/probe", {
+        method: "POST",
+        headers: {
+          "X-Real-IP": "198.51.100.5",
+          "X-Forwarded-For": "203.0.113.89",
+        },
+      });
+      assert.strictEqual(conflictBoth.data.resolvedIp, "203.0.113.89");
+    } finally {
+      await stopServer(srv);
+    }
+  });
+
+  await test("13a (3C). Equivalent IPv4-mapped IPv6 representations share the exact same rate-limit bucket", async () => {
+    const { limiter, srv } = createProbeServer("loopback", { maxRequests: 3 });
+    const url = await startServer(srv);
+
+    try {
+      const r1 = await api(url, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "203.0.113.10" },
+      });
+      assert.strictEqual(r1.status, 200);
+      assert.strictEqual(r1.data.resolvedIp, "203.0.113.10");
+      assert.strictEqual(r1.headers.get("x-ratelimit-remaining"), "2");
+
+      const r2 = await api(url, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "::ffff:203.0.113.10" },
+      });
+      assert.strictEqual(r2.status, 200);
+      assert.strictEqual(r2.data.resolvedIp, "203.0.113.10");
+      assert.strictEqual(r2.headers.get("x-ratelimit-remaining"), "1");
+
+      const r3 = await api(url, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "0:0:0:0:0:ffff:203.0.113.10" },
+      });
+      assert.strictEqual(r3.status, 200);
+      assert.strictEqual(r3.data.resolvedIp, "203.0.113.10");
+      assert.strictEqual(r3.headers.get("x-ratelimit-remaining"), "0");
+
+      // 4th request using compressed hex notation MUST hit the exhausted bucket (429)
+      const r4 = await api(url, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "::ffff:cb00:710a" },
+      });
+      assert.strictEqual(r4.status, 429);
+      assert.strictEqual(r4.data.code, "RATE_LIMITED");
+      assert.strictEqual(limiter._getStatsForTesting().size, 1);
+      assert.deepStrictEqual(limiter._getStatsForTesting().keys, ["ip:203.0.113.10"]);
+    } finally {
+      await stopServer(srv);
+    }
+  });
+
+  await test("14 (3D). Hop-count underflow & direct origin exposure demonstrate why CIDR allowlists or origin firewalling are required", async () => {
+    // When TRUST_PROXY=2 (expecting 2 proxies) receives only 1 proxy hop (or direct 0-hop traffic),
+    // Express walks past the expected hop boundary and trusts attacker-supplied left-side XFF.
+    const hopUnderflowServer = createProbeServer(2, { maxRequests: 5 });
+    const hopUrl = await startServer(hopUnderflowServer.srv);
+    try {
+      const oneHopRes = await api(hopUrl, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "198.51.100.99, 203.0.113.50" },
+      });
+      assert.strictEqual(oneHopRes.status, 200);
+      assert.strictEqual(oneHopRes.data.resolvedIp, "198.51.100.99");
+
+      const directOriginRes = await api(hopUrl, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "198.51.100.200" },
+      });
+      assert.strictEqual(directOriginRes.status, 200);
+      assert.strictEqual(directOriginRes.data.resolvedIp, "198.51.100.200");
+    } finally {
+      await stopServer(hopUnderflowServer.srv);
+    }
+
+    // By contrast, explicit proxy IP/CIDR trust ("loopback, 10.0.0.0/8") stops at the real client IP
+    // even when only 1 trusted hop is traversed instead of 2!
+    const cidrSafeServer = createProbeServer("loopback, 10.0.0.0/8", { maxRequests: 5 });
+    const cidrUrl = await startServer(cidrSafeServer.srv);
+    try {
+      const cidrOneHop = await api(cidrUrl, "/probe", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "198.51.100.99, 203.0.113.50" },
+      });
+      assert.strictEqual(cidrOneHop.status, 200);
+      assert.strictEqual(cidrOneHop.data.resolvedIp, "203.0.113.50");
+    } finally {
+      await stopServer(cidrSafeServer.srv);
+    }
+  });
+
   console.log("\n--- INTEGRATION TESTS: SEC-03 ClaimIt Auth & Contact Endpoints ---");
 
   await mongoose.connect(TEST_MONGO_URI);
@@ -506,6 +732,45 @@ async function run() {
         body: { email: "sec03.user@example.com" },
       });
       assert.strictEqual(clientBAllowed.status, 200);
+    });
+
+    await test("13b (3C). ClaimIt /auth/login enforces shared SEC-02 bucket across all IPv4-mapped IPv6 variants behind trusted proxy", async () => {
+      configureTrustProxy(app, "loopback");
+      authRoutes._rateLimitersForTesting.resetAll();
+
+      const equivalents = [
+        "203.0.113.77",
+        "::ffff:203.0.113.77",
+        "0:0:0:0:0:ffff:203.0.113.77",
+        "::ffff:cb00:714d",
+        "0000:0000:0000:0000:0000:FFFF:CB00:714D",
+      ];
+
+      for (let i = 0; i < 10; i += 1) {
+        const res = await api(baseUrl, "/auth/login", {
+          method: "POST",
+          headers: { "X-Forwarded-For": equivalents[i % equivalents.length] },
+          body: { email: "sec03.user@example.com", password: "WrongPassword" },
+        });
+        assert.strictEqual(res.status, 401);
+      }
+
+      // 11th request using hex form MUST share the same bucket and return 429 RATE_LIMITED
+      const blocked = await api(baseUrl, "/auth/login", {
+        method: "POST",
+        headers: { "X-Forwarded-For": "::ffff:cb00:714d" },
+        body: { email: "sec03.user@example.com", password: "WrongPassword" },
+      });
+      assert.strictEqual(blocked.status, 429);
+      assert.strictEqual(blocked.data.code, "RATE_LIMITED");
+      assert.strictEqual(
+        authRoutes._rateLimitersForTesting.loginAccountLimiter._getStatsForTesting().size,
+        1
+      );
+      assert.deepStrictEqual(
+        authRoutes._rateLimitersForTesting.loginAccountLimiter._getStatsForTesting().keys,
+        ["ip:203.0.113.77:email:sec03.user@example.com"]
+      );
     });
   } finally {
     // Restore fail-closed default trust proxy before closing

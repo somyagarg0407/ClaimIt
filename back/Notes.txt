@@ -214,7 +214,18 @@ eligibility.service.js
                       JSON
 
 ======================================================================
+ReDoS stands for Regular Expression Denial of Service.
 
+Some regular expressions can take an extremely long time to process specially crafted input.
+
+For example, certain nested patterns can cause a regex engine to repeatedly explore many possible matching paths.
+
+An attacker could exploit this to:
+- Consume excessive backend CPU.
+- Slow down requests for other users.
+- Make search endpoints unresponsive.
+- Potentially cause service disruption.
+=====================================================
 
 
 

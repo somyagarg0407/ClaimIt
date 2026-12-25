@@ -120,6 +120,8 @@ claimSchema.pre("validate", function normalizeLegacyValues() {
 });
 
 claimSchema.index({ user: 1, scheme: 1 }, { unique: true });
+claimSchema.index({ user: 1, updatedAt: -1, _id: -1 });
+claimSchema.index({ status: 1, updatedAt: 1 });
 
 const Claim = mongoose.model("Claim", claimSchema);
 

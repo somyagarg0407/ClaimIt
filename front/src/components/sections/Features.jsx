@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { BrainCircuit, ShieldCheck, Languages, Lock } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -58,7 +58,7 @@ function Features() {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature, i) => (
-            <motion.div
+            <m.div
               key={feature.title}
               initial="hidden"
               whileInView="show"
@@ -67,7 +67,7 @@ function Features() {
               custom={i * 0.1}
             >
               <FeatureCard {...feature} />
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

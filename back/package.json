@@ -6,7 +6,12 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node src/scripts/eligibility.test.js && node src/scripts/claim.test.js && node src/scripts/notification.test.js && node src/scripts/ai.test.js && node src/scripts/ai.chat.test.js && node src/scripts/schemeIntegration.test.js && node src/scripts/googleAuth.test.js && node src/scripts/passwordReset.test.js && node src/scripts/mobileCorsAndHealth.test.js && node src/scripts/securityAndIntegrity.test.js && node src/scripts/otpAndAccountDelete.test.js && node src/scripts/emailBrandingAndDeliverability.test.js && node src/scripts/authRateLimit.test.js && node src/scripts/proxyIpRateLimit.test.js && node src/scripts/jwtRevocation.test.js",
+    "test": "node src/scripts/eligibility.test.js && node src/scripts/claim.test.js && node src/scripts/notification.test.js && node src/scripts/ai.test.js && node src/scripts/ai.chat.test.js && node src/scripts/schemeIntegration.test.js && node src/scripts/googleAuth.test.js && node src/scripts/passwordReset.test.js && node src/scripts/mobileCorsAndHealth.test.js && node src/scripts/securityAndIntegrity.test.js && node src/scripts/otpAndAccountDelete.test.js && node src/scripts/emailBrandingAndDeliverability.test.js && node src/scripts/authRateLimit.test.js && node src/scripts/proxyIpRateLimit.test.js && node src/scripts/jwtRevocation.test.js && node src/scripts/securityHeadersAndCsp.test.js && node src/scripts/regexAndMalformedInput.test.js && node src/scripts/productionErrorHandling.test.js && node src/scripts/phase07AuditFixes.test.js && node src/scripts/phase08Performance.test.js",
+    "test:performance": "node src/scripts/phase08Performance.test.js",
+    "test:phase07-fixes": "node src/scripts/phase07AuditFixes.test.js",
+    "test:production-security": "node src/scripts/productionErrorHandling.test.js",
+    "test:regex-security": "node src/scripts/regexAndMalformedInput.test.js",
+    "test:security-headers": "node src/scripts/securityHeadersAndCsp.test.js",
     "test:jwt-revocation": "node src/scripts/jwtRevocation.test.js",
     "test:proxy-security": "node src/scripts/proxyIpRateLimit.test.js",
     "test:auth-ratelimit": "node src/scripts/authRateLimit.test.js",
@@ -22,7 +27,8 @@
     "test:eligibility": "node src/scripts/eligibility.test.js",
     "test:schemes": "node src/scripts/schemeIntegration.test.js",
     "validate:schemes": "node src/scripts/validateSchemeData.js",
-    "seed": "node src/scripts/seedSchemes.js"
+    "seed": "node src/scripts/seedSchemes.js",
+    "ingest:deadlines": "node src/scripts/ingestVerifiedDeadlines.js"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +41,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "google-auth-library": "^11.4.1",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.4",
     "node-cron": "^4.6.0",
@@ -44,5 +51,10 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

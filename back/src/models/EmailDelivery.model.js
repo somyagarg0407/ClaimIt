@@ -13,7 +13,6 @@ const emailDeliverySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
 
     recipient: {
@@ -49,7 +48,6 @@ const emailDeliverySchema = new mongoose.Schema(
       type: String,
       enum: EMAIL_DELIVERY_STATUSES,
       default: "Pending",
-      index: true,
     },
 
     attemptCount: {
@@ -98,6 +96,7 @@ const emailDeliverySchema = new mongoose.Schema(
 
 emailDeliverySchema.index({ user: 1, dedupeKey: 1 }, { unique: true });
 emailDeliverySchema.index({ status: 1, nextRetryAt: 1 });
+emailDeliverySchema.index({ user: 1, notification: 1, status: 1 });
 
 const EmailDelivery = mongoose.model("EmailDelivery", emailDeliverySchema);
 

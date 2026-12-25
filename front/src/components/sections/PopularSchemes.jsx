@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -104,7 +104,7 @@ function PopularSchemes() {
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {POPULAR_SCHEMES.map((scheme, i) => (
-            <motion.div
+            <m.div
               key={scheme.name}
               initial="hidden"
               whileInView="show"
@@ -119,7 +119,7 @@ function PopularSchemes() {
               >
                 <SchemeCard {...scheme} />
               </Link>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

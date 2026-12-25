@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -24,7 +24,7 @@ function ChatMessageCard({ message, onFollowUpClick }) {
 
   if (isUser) {
     return (
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -33,7 +33,7 @@ function ChatMessageCard({ message, onFollowUpClick }) {
         <div className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-800 px-4 py-3 text-sm leading-relaxed text-white shadow-soft sm:max-w-[75%]">
           <p className="whitespace-pre-wrap">{message.content}</p>
         </div>
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -50,7 +50,7 @@ function ChatMessageCard({ message, onFollowUpClick }) {
     : null;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
@@ -538,7 +538,7 @@ function ChatMessageCard({ message, onFollowUpClick }) {
             "ClaimIt AI provides informational guidance only. Final eligibility and application decisions are determined by the relevant government department."}
         </p>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

@@ -1,5 +1,9 @@
 const emailService = require("../services/email.service");
 const { buildContactEmail } = require("../templates/emailTemplates");
+const {
+  sanitizeErrorForLog,
+  forwardUnexpectedError,
+} = require("../middlewares/errorHandler.middleware");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_TOPICS = new Set([
@@ -11,7 +15,7 @@ const ALLOWED_TOPICS = new Set([
   "Other",
 ]);
 
-const submitContactForm = async (req, res) => {
+const submitContactForm = async (req, res, next) => {
   try {
     const { name, email, topic, message } = req.body || {};
 
@@ -75,25 +79,32 @@ const submitContactForm = async (req, res) => {
       message: message.trim(),
     });
 
-    await emailService.sendMail({
-      to: supportRecipient,
-      replyTo: cleanEmail,
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-    });
+    try {
+      await emailService.sendMail({
+        to: supportRecipient,
+        replyTo: cleanEmail,
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+      });
+    } catch (sendErr) {
+      console.error(
+        "[Contact] Failed to deliver contact inquiry:",
+        sanitizeErrorForLog(sendErr)
+      );
+      return res.status(502).json({
+        success: false,
+        message:
+          "We could not deliver your message right now. Please email claimit.india@gmail.com directly.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "Your message has been sent. We'll respond within one business day.",
     });
   } catch (error) {
-    console.error("[Contact] Failed to deliver contact inquiry:", error?.message || "Unknown error");
-    return res.status(502).json({
-      success: false,
-      message:
-        "We could not deliver your message right now. Please email claimit.india@gmail.com directly.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 

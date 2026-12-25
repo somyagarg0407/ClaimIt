@@ -8,14 +8,12 @@ const chatMessageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Conversation",
       required: true,
-      index: true,
     },
 
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
 
     role: {
@@ -55,7 +53,7 @@ const chatMessageSchema = new mongoose.Schema(
 );
 
 chatMessageSchema.index({ conversation: 1, createdAt: 1 });
-chatMessageSchema.index({ user: 1, conversation: 1, createdAt: 1 });
+chatMessageSchema.index({ user: 1, conversation: 1, createdAt: -1, _id: -1 });
 chatMessageSchema.index(
   { user: 1, conversation: 1, clientMessageId: 1, role: 1 },
   {

@@ -361,18 +361,28 @@ function buildContactEmail({ name, email, topic, message }) {
   };
 }
 
-function buildRegistrationOtpEmail({ userName, otp, expiresMinutes = 10 }) {
+function buildOtpEmailContent({
+  userName,
+  otp,
+  expiresMinutes = 10,
+  subject,
+  preheader,
+  subtitle,
+  badge,
+  heading,
+  introHtml,
+  introText,
+  ignoreNote,
+}) {
   const safeName = escapeHtml(userName || "there");
   const safeOtp = escapeHtml(String(otp || "").trim());
   const safeMinutes = Number(expiresMinutes) || 10;
-  const cleanSubject = sanitizeHeaderText(
-    "Verify your email address — ClaimIt OTP"
-  );
+  const cleanSubject = sanitizeHeaderText(subject);
 
   const bodyHtml = `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${EMAIL_THEME.body};">Hi ${safeName},</p>
-<h1 style="margin:0 0 10px;font-size:21px;line-height:1.35;font-weight:700;color:${EMAIL_THEME.ink};">Verify Your Email Address</h1>
+<h1 style="margin:0 0 10px;font-size:21px;line-height:1.35;font-weight:700;color:${EMAIL_THEME.ink};">${escapeHtml(heading)}</h1>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.65;color:${EMAIL_THEME.bodySecondary};">
-  Enter this 6-digit verification code on ClaimIt to confirm your email address and activate your account.
+  ${introHtml}
 </p>
 <div style="margin:0 0 20px;padding:18px 20px;background-color:${EMAIL_THEME.mintTint};border:1px solid ${EMAIL_THEME.mintBorder};border-radius:14px;text-align:center;">
   <span style="display:inline-block;font-family:${EMAIL_THEME.monoFont};font-size:32px;font-weight:700;letter-spacing:0.32em;color:${EMAIL_THEME.tealPrimary};">${safeOtp}</span>
@@ -383,7 +393,7 @@ function buildRegistrationOtpEmail({ userName, otp, expiresMinutes = 10 }) {
   </p>
 </div>
 <p style="margin:0;font-size:13px;line-height:1.6;color:${EMAIL_THEME.muted};">
-  If you did not create a ClaimIt account, you can safely ignore this email.
+  ${escapeHtml(ignoreNote)}
 </p>`;
 
   const footerHtml = `<p style="margin:0;font-size:12px;line-height:1.55;color:${EMAIL_THEME.muted};">
@@ -392,19 +402,20 @@ function buildRegistrationOtpEmail({ userName, otp, expiresMinutes = 10 }) {
 
   const html = renderBrandedEmailShell({
     subject: cleanSubject,
-    preheader: `Your ClaimIt verification code is valid for ${safeMinutes} minutes.`,
-    subtitle: "Account Email Verification",
-    badge: "Email OTP",
+    preheader,
+    subtitle,
+    badge,
     bodyHtml,
     footerHtml,
   });
 
   const text = [
     `Hi ${userName || "there"},`,
-    "Verify Your Email Address — ClaimIt",
+    `${heading} — ClaimIt`,
+    introText,
     `Your 6-digit verification code is: ${String(otp || "").trim()}`,
     `This code expires in ${safeMinutes} minutes and can only be used once.`,
-    "If you did not create a ClaimIt account, you can safely ignore this email.",
+    ignoreNote,
   ].join("\n\n");
 
   return {
@@ -412,6 +423,46 @@ function buildRegistrationOtpEmail({ userName, otp, expiresMinutes = 10 }) {
     html,
     text,
   };
+}
+
+function buildRegistrationOtpEmail({ userName, otp, expiresMinutes = 10 }) {
+  const safeMinutes = Number(expiresMinutes) || 10;
+  return buildOtpEmailContent({
+    userName,
+    otp,
+    expiresMinutes: safeMinutes,
+    subject: "Verify your email address — ClaimIt OTP",
+    preheader: `Your ClaimIt verification code is valid for ${safeMinutes} minutes.`,
+    subtitle: "Account Email Verification",
+    badge: "Email OTP",
+    heading: "Verify Your Email Address",
+    introHtml:
+      "Enter this 6-digit verification code on ClaimIt to confirm your email address and activate your account.",
+    introText:
+      "Enter this 6-digit verification code on ClaimIt to confirm your email address and activate your account.",
+    ignoreNote:
+      "If you did not create a ClaimIt account, you can safely ignore this email.",
+  });
+}
+
+function buildEmailChangeOtpEmail({ userName, newEmail, otp, expiresMinutes = 10 }) {
+  const safeMinutes = Number(expiresMinutes) || 10;
+  const safeNewEmail = escapeHtml(sanitizeHeaderText(newEmail || ""));
+  const cleanNewEmail = sanitizeHeaderText(newEmail || "");
+  return buildOtpEmailContent({
+    userName,
+    otp,
+    expiresMinutes: safeMinutes,
+    subject: "Confirm your new email address — ClaimIt OTP",
+    preheader: `Your ClaimIt email-change verification code is valid for ${safeMinutes} minutes.`,
+    subtitle: "Email Change Verification",
+    badge: "Security OTP",
+    heading: "Confirm Your New Email Address",
+    introHtml: `Enter this 6-digit verification code on ClaimIt to confirm changing your account email to <strong>${safeNewEmail}</strong>.`,
+    introText: `Enter this 6-digit verification code on ClaimIt to confirm changing your account email to ${cleanNewEmail}.`,
+    ignoreNote:
+      "If you did not request this email change, you can safely ignore this email — your existing email address remains unchanged.",
+  });
 }
 
 module.exports = {
@@ -423,6 +474,7 @@ module.exports = {
   buildNotificationEmail,
   buildVerificationEmail,
   buildRegistrationOtpEmail,
+  buildEmailChangeOtpEmail,
   buildPasswordResetEmail,
   buildContactEmail,
 };

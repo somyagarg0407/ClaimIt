@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 /**
  * The eligibility score ring is ClaimIt's signature visual motif — it shows
@@ -30,7 +30,7 @@ function ScoreRing({ value = 92, size = 88, strokeWidth = 8, label }) {
           className="text-brand-100 dark:text-white/[0.08]"
           strokeWidth={strokeWidth}
         />
-        <motion.circle
+        <m.circle
           cx={size / 2}
           cy={size / 2}
           r={radius}

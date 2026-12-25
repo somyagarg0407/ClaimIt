@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Mail } from "lucide-react";
 import { Section } from "@/components/ui/Section";
@@ -17,6 +17,7 @@ function VerifyEmail() {
 
   const [status, setStatus] = useState("verifying"); // verifying | success | error
   const [message, setMessage] = useState("Verifying your email address...");
+  const handledTokenRef = useRef(null);
 
   useEffect(() => {
     if (!tokenParam) {
@@ -25,11 +26,16 @@ function VerifyEmail() {
       return;
     }
 
-    let cancelled = false;
+    if (handledTokenRef.current === tokenParam) {
+      return;
+    }
+    handledTokenRef.current = tokenParam;
 
-    apiRequest(`/auth/verify-email?token=${encodeURIComponent(tokenParam)}`)
+    apiRequest("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token: tokenParam }),
+    })
       .then(async (data) => {
-        if (cancelled) return;
         setStatus("success");
         setMessage(data.message || "Email verified successfully.");
         if (isAuthenticated) {
@@ -37,14 +43,9 @@ function VerifyEmail() {
         }
       })
       .catch((err) => {
-        if (cancelled) return;
         setStatus("error");
         setMessage(err.message || "Verification link is invalid or expired.");
       });
-
-    return () => {
-      cancelled = true;
-    };
   }, [tokenParam, isAuthenticated, refreshUser]);
 
   return (

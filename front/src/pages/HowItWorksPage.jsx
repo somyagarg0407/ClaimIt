@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -232,7 +232,7 @@ function HowItWorksPage() {
             const isEven = index % 2 === 1;
 
             return (
-              <motion.div
+              <m.div
                 key={step.id}
                 id={step.id}
                 initial="hidden"
@@ -326,7 +326,7 @@ function HowItWorksPage() {
                     </div>
                   </div>
                 </Card>
-              </motion.div>
+              </m.div>
             );
           })}
 

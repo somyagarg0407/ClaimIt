@@ -228,10 +228,10 @@ async function run() {
     });
 
     await test("Verify email flow marks user emailVerified = true", async () => {
-      const verifyRes = await api(
-        baseUrl,
-        `/auth/verify-email?token=${encodeURIComponent(rawToken)}`
-      );
+      const verifyRes = await api(baseUrl, "/auth/verify-email", {
+        method: "POST",
+        body: { token: rawToken },
+      });
       assert.strictEqual(verifyRes.status, 200);
       assert.strictEqual(verifyRes.data.emailVerified, true);
 

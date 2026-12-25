@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Compass, Layers } from "lucide-react";
 import { ClaimItAiIcon } from "@/components/shared/ClaimItAiIcon";
@@ -29,14 +29,14 @@ function Hero() {
 
       <Container className="relative grid grid-cols-1 items-center gap-12 pt-4 pb-16 lg:grid-cols-2 lg:gap-14 lg:pt-6 lg:pb-24">
         <div className="flex flex-col items-start gap-7">
-          <motion.div initial="hidden" animate="show" variants={fadeUp} custom={0}>
+          <m.div initial="hidden" animate="show" variants={fadeUp} custom={0}>
             <Badge variant="soft">
               <Compass className="h-3.5 w-3.5" />
               India&apos;s Personal Benefits Platform
             </Badge>
-          </motion.div>
+          </m.div>
 
-          <motion.h1
+          <m.h1
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -46,9 +46,9 @@ function Hero() {
             Find. Understand.
             <br />
             <span className="text-brand-600 dark:text-brand-400">Claim What&apos;s Yours.</span>
-          </motion.h1>
+          </m.h1>
 
-          <motion.p
+          <m.p
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -58,9 +58,9 @@ function Hero() {
             ClaimIt helps match you against verified government schemes,
             scholarships and subsidies — then shows you what
             you&apos;re eligible for and how to track your application.
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -74,9 +74,9 @@ function Hero() {
             <Button as={Link} to="/discover" size="lg" variant="secondary" className="w-full sm:w-auto">
               Explore Schemes
             </Button>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -89,7 +89,7 @@ function Hero() {
                 {label}
               </div>
             ))}
-          </motion.div>
+          </m.div>
         </div>
 
         <div className="flex justify-center lg:justify-end">

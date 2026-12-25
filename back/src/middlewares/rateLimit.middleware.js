@@ -3,31 +3,46 @@ const net = require("net");
 const DEFAULT_CLEANUP_BATCH_SIZE = 32;
 const DEFAULT_MAX_BUCKETS = 5000;
 
+function extractMappedIpv4FromCanonicalV6(canonicalV6) {
+  const parts = String(canonicalV6 || "").split(":");
+  // RFC 5952 canonical IPv4-mapped IPv6 (::ffff:0:0/96) is always ["", "", "ffff", hiHex, loHex]
+  if (
+    parts.length !== 5 ||
+    parts[0] !== "" ||
+    parts[1] !== "" ||
+    parts[2] !== "ffff" ||
+    !/^[0-9a-f]{1,4}$/.test(parts[3]) ||
+    !/^[0-9a-f]{1,4}$/.test(parts[4])
+  ) {
+    return null;
+  }
+
+  const hi = Number.parseInt(parts[3], 16);
+  const lo = Number.parseInt(parts[4], 16);
+  return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+}
+
 function normalizeIpAddress(rawIp) {
   if (typeof rawIp !== "string") return "";
-  let candidate = rawIp.trim();
+  const candidate = rawIp.trim();
   if (!candidate) return "";
-
-  // Canonicalize IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1 -> 127.0.0.1)
-  if (/^::ffff:/i.test(candidate)) {
-    const mappedV4 = candidate.slice(7);
-    if (net.isIPv4(mappedV4)) {
-      candidate = mappedV4;
-    }
-  }
 
   const version = net.isIP(candidate);
   if (version === 0) {
     return "";
   }
+
   if (version === 6) {
     try {
-      const parsed = new URL(`http://[${candidate}]`).hostname;
-      return parsed.slice(1, -1).toLowerCase();
+      const canonicalV6 = new URL(`http://[${candidate}]`).hostname
+        .slice(1, -1)
+        .toLowerCase();
+      return extractMappedIpv4FromCanonicalV6(canonicalV6) || canonicalV6;
     } catch {
       return candidate.toLowerCase();
     }
   }
+
   return candidate;
 }
 
@@ -59,23 +74,57 @@ function parsePositiveInt(value, fallback) {
   return Number.isInteger(num) && num > 0 ? num : fallback;
 }
 
+/**
+ * Groups genuine IPv6 addresses to their /64 prefix for rate-limit bucketing
+ * so an attacker rotating SLAAC interface IDs cannot bypass per-IP limits (N-10).
+ */
+function resolveRateLimitIpKey(req) {
+  const ip = resolveClientIp(req);
+  if (net.isIP(ip) === 6) {
+    // Expand canonical v6 via URL to take first 4 hextets (/64)
+    const parts = ip.split(":");
+    if (parts.length >= 4 && !ip.includes("::")) {
+      return `${parts.slice(0, 4).join(":")}::/64`;
+    }
+    const [head = "", tail = ""] = ip.split("::");
+    const headParts = head ? head.split(":") : [];
+    const tailParts = tail ? tail.split(":") : [];
+    const missing = Math.max(0, 8 - headParts.length - tailParts.length);
+    const full = [...headParts, ...Array(missing).fill("0"), ...tailParts];
+    return `${full.slice(0, 4).map((h) => h.padStart(1, "0")).join(":")}::/64`;
+  }
+  return ip;
+}
+
 function defaultKeyGenerator(req) {
   return req.user?._id
     ? `user:${String(req.user._id)}`
-    : `ip:${resolveClientIp(req)}`;
+    : `ip:${resolveRateLimitIpKey(req)}`;
 }
 
 function createRateLimiter({
-  windowMs = process.env.AI_RATE_LIMIT_WINDOW_MS || 60 * 1000,
-  maxRequests = process.env.AI_RATE_LIMIT_MAX || 12,
+  windowMs,
+  maxRequests,
+  defaultWindowMs = 60 * 1000,
+  defaultMaxRequests = 12,
   maxEntries = process.env.RATE_LIMIT_MAX_BUCKETS || DEFAULT_MAX_BUCKETS,
   cleanupBatchSize = DEFAULT_CLEANUP_BATCH_SIZE,
   message = "You have reached the temporary AI request limit. Please wait a moment and try again.",
   code = "RATE_LIMITED",
   keyGenerator = defaultKeyGenerator,
 } = {}) {
-  const safeWindowMs = parsePositiveInt(windowMs, 60 * 1000);
-  const safeMaxRequests = parsePositiveInt(maxRequests, 12);
+  const safeDefaultWindowMs = parsePositiveInt(defaultWindowMs, 60 * 1000);
+  const safeDefaultMax = parsePositiveInt(defaultMaxRequests, 12);
+  const hasExplicitWindow = arguments[0] && Object.prototype.hasOwnProperty.call(arguments[0], "windowMs");
+  const hasExplicitMax = arguments[0] && Object.prototype.hasOwnProperty.call(arguments[0], "maxRequests");
+  const safeWindowMs = parsePositiveInt(
+    hasExplicitWindow ? windowMs : process.env.AI_RATE_LIMIT_WINDOW_MS,
+    safeDefaultWindowMs
+  );
+  const safeMaxRequests = parsePositiveInt(
+    hasExplicitMax ? maxRequests : process.env.AI_RATE_LIMIT_MAX,
+    safeDefaultMax
+  );
   const safeMaxEntries = parsePositiveInt(maxEntries, DEFAULT_MAX_BUCKETS);
   const safeBatchSize = parsePositiveInt(cleanupBatchSize, DEFAULT_CLEANUP_BATCH_SIZE);
   const buckets = new Map();

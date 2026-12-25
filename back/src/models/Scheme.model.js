@@ -293,6 +293,12 @@ const schemeSchema = new mongoose.Schema(
   }
 );
 
+schemeSchema.index({ "application.status": 1, createdAt: -1 });
+schemeSchema.index({ "application.status": 1, "application.endDate": 1, "application.deadlineType": 1 });
+schemeSchema.index({ "application.status": 1, category: 1, createdAt: -1 });
+schemeSchema.index({ "application.status": 1, featured: 1, createdAt: -1 });
+schemeSchema.index({ "application.status": 1, "application.deadlineVerified": 1, "application.endDate": 1 });
+
 const Scheme = mongoose.model("Scheme", schemeSchema);
 
 module.exports = Scheme;

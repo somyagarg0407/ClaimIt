@@ -287,6 +287,22 @@ function AuthProvider({ children }) {
     return restoreSession(activeToken);
   }, [token, clearSession, restoreSession]);
 
+  const applySessionUpdate = useCallback((nextToken, nextUser) => {
+    const remember = Boolean(
+      typeof window !== "undefined" &&
+        window.localStorage?.getItem(AUTH_TOKEN_KEY)
+    );
+    if (nextToken) {
+      verifiedTokenRef.current = nextToken;
+      sessionClearedRef.current = false;
+      setStoredToken(nextToken, { remember });
+    }
+    if (!mountedRef.current) return;
+    if (nextToken) setToken(nextToken);
+    if (nextUser) setUser(nextUser);
+    setAuthError(null);
+  }, []);
+
   const authStatus = loading
     ? "initializing"
     : token && user
@@ -308,6 +324,7 @@ function AuthProvider({ children }) {
       logout,
       refreshUser,
       retrySessionRestore,
+      applySessionUpdate,
     }),
     [
       user,
@@ -322,6 +339,7 @@ function AuthProvider({ children }) {
       logout,
       refreshUser,
       retrySessionRestore,
+      applySessionUpdate,
     ]
   );
 

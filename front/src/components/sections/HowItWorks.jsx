@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -85,7 +85,7 @@ function HowItWorks() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((step, i) => (
-            <motion.div
+            <m.div
               key={step.number}
               initial="hidden"
               whileInView="show"
@@ -110,7 +110,7 @@ function HowItWorks() {
               <p className="text-sm leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
                 {step.description}
               </p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

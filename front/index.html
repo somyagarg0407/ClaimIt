@@ -20,23 +20,12 @@
 
     <!--
       Flash-of-unstyled-theme prevention.
-      Runs synchronously before React hydrates so users with a stored dark
-      preference never see a white flash on reload. Matches the exact logic
-      in ThemeContext.jsx so the two stay in sync.
+      Loaded synchronously as an external same-origin script before React
+      hydrates so strict CSP can disallow 'unsafe-inline' in script-src while
+      users with a stored dark preference still avoid a white flash on reload.
+      Matches the exact logic in ThemeContext.jsx so the two stay in sync.
     -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("claimit-theme");
-          if (
-            stored === "dark" ||
-            (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)
-          ) {
-            document.documentElement.classList.add("dark");
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

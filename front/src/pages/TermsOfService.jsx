@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { FileText } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -62,21 +62,21 @@ function TermsOfService() {
   return (
     <Section className="pt-16 pb-24 lg:pt-24 lg:pb-32">
       <Container>
-        <motion.div initial="hidden" animate="show" variants={fadeUp} className="mx-auto mb-14 flex max-w-xl flex-col items-center gap-4 text-center">
+        <m.div initial="hidden" animate="show" variants={fadeUp} className="mx-auto mb-14 flex max-w-xl flex-col items-center gap-4 text-center">
           <Badge variant="soft"><FileText className="h-3.5 w-3.5" />Legal</Badge>
           <h1 className="text-balance text-display-sm font-bold text-ink dark:text-white sm:text-display-md">Terms of Service</h1>
           <p className="text-gray-500 dark:text-[#B5B5B5]">Last updated: July 2026</p>
           <p className="text-lg leading-relaxed text-gray-500 dark:text-[#B5B5B5]">
             Please read these terms carefully before using ClaimIt. They govern your use of our platform and the relationship between you and ClaimIt AI.
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="mx-auto max-w-3xl flex flex-col gap-10">
           {SECTIONS.map((s, i) => (
-            <motion.div key={s.title} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp} custom={i * 0.04} className="flex flex-col gap-3 border-t border-gray-100 pt-8 first:border-t-0 first:pt-0 dark:border-white/[0.06]">
+            <m.div key={s.title} initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp} custom={i * 0.04} className="flex flex-col gap-3 border-t border-gray-100 pt-8 first:border-t-0 first:pt-0 dark:border-white/[0.06]">
               <h2 className="font-display text-xl font-semibold text-ink dark:text-white">{s.title}</h2>
               <p className="leading-relaxed text-gray-500 dark:text-[#B5B5B5]">{s.body}</p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </Container>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AlertCircle, Mail, MessageSquare, Send, MapPin, Clock } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -118,7 +118,7 @@ function Contact() {
     <>
       <Section className="pt-16 pb-10 lg:pt-24 lg:pb-14">
         <Container>
-          <motion.div
+          <m.div
             initial="hidden"
             animate="show"
             variants={fadeUp}
@@ -135,7 +135,7 @@ function Contact() {
               Have a question, found a bug, or want to share feedback? We&apos;d love to
               hear from you — every message is read personally.
             </p>
-          </motion.div>
+          </m.div>
         </Container>
       </Section>
 
@@ -143,7 +143,7 @@ function Contact() {
         <Container>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.6fr]">
             {/* Left — channels */}
-            <motion.div
+            <m.div
               initial="hidden"
               whileInView="show"
               viewport={{ once: true }}
@@ -175,10 +175,10 @@ function Contact() {
                   </div>
                 </Card>
               ))}
-            </motion.div>
+            </m.div>
 
             {/* Right — form */}
-            <motion.div
+            <m.div
               initial="hidden"
               whileInView="show"
               viewport={{ once: true }}
@@ -288,7 +288,7 @@ function Contact() {
                   </form>
                 )}
               </Card>
-            </motion.div>
+            </m.div>
           </div>
         </Container>
       </Section>

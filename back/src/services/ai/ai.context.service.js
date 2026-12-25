@@ -40,6 +40,27 @@ function buildSafeUserProfile(userDoc) {
   return safe;
 }
 
+function buildMinimizedAiProfile(profile) {
+  if (!profile || typeof profile !== "object") return {};
+
+  // N-04: Sensitive eligibility attributes (caste/category, BPL, minority, disability,
+  // gender, exact age, exact income) are evaluated locally by the deterministic engine
+  // and must NOT be sent to Gemini. Only generalized non-identifying context is included.
+  const minimized = {};
+  if (profile.state) minimized.state = profile.state;
+  if (profile.occupation) minimized.occupation = profile.occupation;
+  if (profile.education) minimized.education = profile.education;
+  if (profile.residenceType) minimized.residenceType = profile.residenceType;
+  if (
+    Array.isArray(profile.interestedCategories) &&
+    profile.interestedCategories.length > 0
+  ) {
+    minimized.interestedCategories = profile.interestedCategories.slice(0, 10);
+  }
+
+  return minimized;
+}
+
 function getMissingProfileFields(safeProfile) {
   const missing = [];
   if (safeProfile.age === undefined) missing.push("Age");
@@ -114,7 +135,8 @@ async function getBoundedConversationContext(conversation, userId) {
     conversation: conversation._id,
     user: userId,
   })
-    .sort({ createdAt: -1 })
+    .select("role content intent")
+    .sort({ createdAt: -1, _id: -1 })
     .limit(RECENT_MESSAGE_LIMIT)
     .lean();
 
@@ -150,7 +172,14 @@ function buildUpdatedContextSummary(existingSummary, newUserMessage, schemesRefe
 }
 
 async function loadUserAndClaimsContext(userId) {
-  const userDoc = await User.findById(userId).select("-password").lean();
+  const [userDoc, claimsContext] = await Promise.all([
+    User.findById(userId)
+      .select(
+        "fullName age gender state annualIncome occupation category education residenceType isBpl isMinority hasDisability disabilityPercentage interestedCategories"
+      )
+      .lean(),
+    getUserClaimsContext(userId),
+  ]);
   if (!userDoc) {
     const err = new Error("User not found.");
     err.statusCode = 404;
@@ -159,7 +188,6 @@ async function loadUserAndClaimsContext(userId) {
 
   const safeProfile = buildSafeUserProfile(userDoc);
   const missingProfileFields = getMissingProfileFields(safeProfile);
-  const claimsContext = await getUserClaimsContext(userId);
 
   return {
     userFirstName: String(userDoc.fullName || "").trim().split(/\s+/)[0] || "there",
@@ -172,6 +200,7 @@ async function loadUserAndClaimsContext(userId) {
 module.exports = {
   RECENT_MESSAGE_LIMIT,
   buildSafeUserProfile,
+  buildMinimizedAiProfile,
   getMissingProfileFields,
   getUserClaimsContext,
   getBoundedConversationContext,

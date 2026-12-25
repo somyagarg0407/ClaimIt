@@ -32,7 +32,7 @@ function getOAuthClient(clientId) {
  */
 async function verifyGoogleCredential(
   credential,
-  { clientId = process.env.GOOGLE_CLIENT_ID, verifyFn } = {}
+  { clientId = process.env.GOOGLE_CLIENT_ID, verifyFn, maxTokenAgeSeconds } = {}
 ) {
   const normalizedClientId = String(clientId || "").trim();
   if (!normalizedClientId) {
@@ -109,7 +109,20 @@ async function verifyGoogleCredential(
     );
   }
 
-  if (!payload.sub || typeof payload.sub !== "string") {
+  if (
+    typeof maxTokenAgeSeconds === "number" &&
+    maxTokenAgeSeconds > 0 &&
+    typeof payload.iat === "number" &&
+    Date.now() - payload.iat * 1000 > maxTokenAgeSeconds * 1000
+  ) {
+    throw createAuthError(
+      "Google verification token is too old for this action. Please sign in with Google again.",
+      401,
+      "STALE_GOOGLE_REAUTH"
+    );
+  }
+
+  if (typeof payload.sub !== "string" || payload.sub.trim().length === 0) {
     throw createAuthError(
       "Google account identifier is missing.",
       401,
@@ -117,7 +130,7 @@ async function verifyGoogleCredential(
     );
   }
 
-  if (!payload.email || typeof payload.email !== "string") {
+  if (typeof payload.email !== "string" || payload.email.trim().length === 0) {
     throw createAuthError(
       "Google account email is missing.",
       400,

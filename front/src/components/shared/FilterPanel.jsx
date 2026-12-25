@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
@@ -179,7 +179,7 @@ function FilterPanel({ values = DEFAULT_FILTERS, onChange, onReset }) {
 
       <AnimatePresence initial={false}>
         {expanded && (
-          <motion.div
+          <m.div
             key="filter-grid"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -198,7 +198,7 @@ function FilterPanel({ values = DEFAULT_FILTERS, onChange, onReset }) {
                 />
               ))}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

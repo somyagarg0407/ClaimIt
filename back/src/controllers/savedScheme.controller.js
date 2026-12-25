@@ -1,8 +1,9 @@
 const mongoose = require("mongoose");
-const SavedScheme = require("../models/savedScheme.model");
+const SavedScheme = require("../models/SavedScheme.model");
 const Scheme = require("../models/Scheme.model");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
-const saveScheme = async (req, res) => {
+const saveScheme = async (req, res, next) => {
   const { schemeId } = req.body || {};
   const userId = req.user._id;
 
@@ -15,21 +16,18 @@ const saveScheme = async (req, res) => {
       });
     }
 
-    // 2. Check if scheme exists
-    const scheme = await Scheme.findById(schemeId);
+    // 2 & 3. Check scheme existence and duplicate save concurrently using lean ID checks
+    const [schemeExists, alreadySaved] = await Promise.all([
+      Scheme.exists({ _id: schemeId }),
+      SavedScheme.findOne({ user: userId, scheme: schemeId }).select("_id").lean(),
+    ]);
 
-    if (!scheme) {
+    if (!schemeExists) {
       return res.status(404).json({
         success: false,
         message: "Scheme not found.",
       });
     }
-
-    // 3. Check if already saved
-    const alreadySaved = await SavedScheme.findOne({
-      user: userId,
-      scheme: schemeId,
-    });
 
     if (alreadySaved) {
       return res.status(409).json({
@@ -51,37 +49,57 @@ const saveScheme = async (req, res) => {
       data: savedScheme,
     });
   } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getSavedSchemes = async (req, res) => {
-    const userId = req.user._id;
+const getSavedSchemes = async (req, res, next) => {
+  const userId = req.user._id;
 
-    try {
-      const savedSchemes = await SavedScheme.find({ user: userId })
-        .populate("scheme","name estimatedBenefit category application.status")
-        .lean();
-      return res.status(200).json({
-        success: true,
-        message: "Saved schemes fetched successfully.",
-        data: savedSchemes,
-      });
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({
-        success: false,
-        message: "Internal Server Error.",
-      });
+  try {
+    const hasPagination =
+      req.query?.page !== undefined || req.query?.limit !== undefined;
+    const pageNumber = Math.max(1, parseInt(req.query?.page, 10) || 1);
+    const limitNumber = hasPagination
+      ? Math.min(100, Math.max(1, parseInt(req.query?.limit, 10) || 20))
+      : 100;
+    const skip = hasPagination ? (pageNumber - 1) * limitNumber : 0;
+
+    const [totalItems, savedSchemes] = await Promise.all([
+      hasPagination ? SavedScheme.countDocuments({ user: userId }) : Promise.resolve(null),
+      SavedScheme.find({ user: userId })
+        .populate("scheme", "name estimatedBenefit category application.status")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limitNumber)
+        .lean(),
+    ]);
+
+    const payload = {
+      success: true,
+      message: "Saved schemes fetched successfully.",
+      data: savedSchemes,
+    };
+
+    if (hasPagination) {
+      const totalPages = Math.max(1, Math.ceil(totalItems / limitNumber));
+      payload.pagination = {
+        currentPage: pageNumber,
+        limit: limitNumber,
+        totalItems,
+        totalPages,
+        hasNextPage: pageNumber < totalPages,
+        hasPreviousPage: pageNumber > 1,
+      };
     }
-  };
 
-const deleteSavedScheme = async (req, res) => {
+    return res.status(200).json(payload);
+  } catch (error) {
+    return forwardUnexpectedError(error, req, res, next);
+  }
+};
+
+const deleteSavedScheme = async (req, res, next) => {
   const { schemeId } = req.params;
   const userId = req.user._id;
 
@@ -110,11 +128,7 @@ const deleteSavedScheme = async (req, res) => {
       message: "Scheme deleted from saved list.",
     });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +66,7 @@ function ToastProvider({ children }) {
           {toasts.map((toast) => {
             const Icon = TOAST_ICONS[toast.variant] || Info;
             return (
-              <motion.div
+              <m.div
                 key={toast.id}
                 layout
                 initial={{ opacity: 0, y: 12, scale: 0.97 }}
@@ -125,7 +125,7 @@ function ToastProvider({ children }) {
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
-              </motion.div>
+              </m.div>
             );
           })}
         </AnimatePresence>

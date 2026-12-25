@@ -233,7 +233,7 @@ async function run() {
       const dup = await reqRaw(port, "/api/users/me", {
         method: "PUT",
         token: token1,
-        bodyStr: JSON.stringify({ email: "user2@example.com" }),
+        bodyStr: JSON.stringify({ email: "user2@example.com", currentPassword: "Password123" }),
       });
       assert.equal(dup.status, 409);
       assert.ok(!JSON.stringify(dup.json).includes("E11000"));
@@ -272,6 +272,8 @@ async function run() {
         email: "admin.qa@claimit.in",
         password: await bcrypt.hash("AdminPass123", 10),
         authProvider: "local",
+        emailVerified: true,
+        registrationOtpPending: false,
         tokenVersion: 1,
       });
 

@@ -3,6 +3,7 @@ const Scheme = require("../../models/Scheme.model");
 const User = require("../../models/User.model");
 const aiProvider = require("./ai.provider");
 const { aiCache } = require("./ai.cache");
+const { detectPromptInjection } = require("./ai.intent.service");
 const {
   ALLOWED_CATEGORIES,
   ALLOWED_EDUCATION,
@@ -802,29 +803,35 @@ async function discoverSchemesWithAi({
   let fallbackUsed = false;
   let fallbackReason = null;
   let intent = deterministicIntent;
+  const injectionDetected = detectPromptInjection(cleanQuery);
 
-  // Step 1: AI query understanding (falls back gracefully to deterministic extraction)
-  const extractPrompt = buildQueryExtractionPrompt({
-    query: cleanQuery,
-    profileSummary,
-    language,
-  });
-  const extractRes = await aiProvider.generateJson({
-    ...extractPrompt,
-    maxOutputTokens: 350,
-  });
-
-  if (extractRes.ok) {
-    intent = sanitizeExtractedIntent(extractRes.data, deterministicIntent);
-    aiUsed = true;
-  } else {
-    console.warn(
-      `[AI Discover] NLU extraction fallback (${extractRes.reason || "ai_unavailable"}): ${
-        extractRes.error || "no error detail"
-      }`
-    );
+  // Step 1: AI query understanding (skipped when prompt injection is detected; falls back cleanly)
+  if (injectionDetected) {
     fallbackUsed = true;
-    fallbackReason = extractRes.reason || "ai_unavailable";
+    fallbackReason = "prompt_injection_screened";
+  } else {
+    const extractPrompt = buildQueryExtractionPrompt({
+      query: cleanQuery,
+      profileSummary,
+      language,
+    });
+    const extractRes = await aiProvider.generateJson({
+      ...extractPrompt,
+      maxOutputTokens: 350,
+    });
+
+    if (extractRes.ok) {
+      intent = sanitizeExtractedIntent(extractRes.data, deterministicIntent);
+      aiUsed = true;
+    } else {
+      console.warn(
+        `[AI Discover] NLU extraction fallback (${extractRes.reason || "ai_unavailable"}): ${
+          extractRes.error || "no error detail"
+        }`
+      );
+      fallbackUsed = true;
+      fallbackReason = extractRes.reason || "ai_unavailable";
+    }
   }
 
   const { merged: effectiveProfile, missingProfileFields } =

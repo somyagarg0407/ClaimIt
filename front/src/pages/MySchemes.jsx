@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { AlertTriangle, ArrowRight, Bookmark, Compass, SearchX } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
@@ -255,7 +255,7 @@ function MySchemes() {
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                   <AnimatePresence initial={false}>
                     {visibleRecords.map((record) => (
-                      <motion.div key={record.slug} layout
+                      <m.div key={record.slug} layout
                         initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
                         <SavedSchemeCard
@@ -264,7 +264,7 @@ function MySchemes() {
                           onTrack={() => setTrackingTarget(record)}
                           onRemove={() => handleRemove(record.slug)}
                         />
-                      </motion.div>
+                      </m.div>
                     ))}
                   </AnimatePresence>
                 </div>

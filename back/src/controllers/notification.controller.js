@@ -4,8 +4,9 @@ const {
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_PRIORITIES,
 } = require("../constants/notification.constants");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
-const getNotifications = async (req, res) => {
+const getNotifications = async (req, res, next) => {
   const userId = req.user._id;
 
   try {
@@ -21,7 +22,7 @@ const getNotifications = async (req, res) => {
     const limitNumber = Math.min(50, Math.max(1, Number(limit) || 10));
     const skip = (pageNumber - 1) * limitNumber;
 
-    const query = { user: userId };
+    const query = { user: userId, isDeleted: { $ne: true } };
 
     if (filter === "unread") {
       query.isRead = false;
@@ -45,12 +46,12 @@ const getNotifications = async (req, res) => {
 
     const [totalItems, totalCount, unreadCount, notifications] = await Promise.all([
       Notification.countDocuments(query),
-      Notification.countDocuments({ user: userId }),
-      Notification.countDocuments({ user: userId, isRead: false }),
+      Notification.countDocuments({ user: userId, isDeleted: { $ne: true } }),
+      Notification.countDocuments({ user: userId, isRead: false, isDeleted: { $ne: true } }),
       Notification.find(query)
         .populate("scheme", "name")
         .populate("claim", "status")
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limitNumber)
         .lean(),
@@ -71,20 +72,18 @@ const getNotifications = async (req, res) => {
       },
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch notifications.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getUnreadCount = async (req, res) => {
+const getUnreadCount = async (req, res, next) => {
   const userId = req.user._id;
 
   try {
     const unreadCount = await Notification.countDocuments({
       user: userId,
       isRead: false,
+      isDeleted: { $ne: true },
     });
 
     return res.status(200).json({
@@ -92,14 +91,11 @@ const getUnreadCount = async (req, res) => {
       unreadCount,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch unread notification count.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const markAsRead = async (req, res) => {
+const markAsRead = async (req, res, next) => {
   const { notificationId } = req.params;
   const userId = req.user._id;
 
@@ -112,7 +108,7 @@ const markAsRead = async (req, res) => {
     }
 
     const notification = await Notification.findById(notificationId);
-    if (!notification) {
+    if (!notification || notification.isDeleted) {
       return res.status(404).json({
         success: false,
         message: "Notification not found.",
@@ -135,6 +131,7 @@ const markAsRead = async (req, res) => {
     const unreadCount = await Notification.countDocuments({
       user: userId,
       isRead: false,
+      isDeleted: { $ne: true },
     });
 
     return res.status(200).json({
@@ -144,19 +141,16 @@ const markAsRead = async (req, res) => {
       unreadCount,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to mark notification as read.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const markAllAsRead = async (req, res) => {
+const markAllAsRead = async (req, res, next) => {
   const userId = req.user._id;
 
   try {
     const result = await Notification.updateMany(
-      { user: userId, isRead: false },
+      { user: userId, isRead: false, isDeleted: { $ne: true } },
       { $set: { isRead: true, readAt: new Date() } }
     );
 
@@ -167,42 +161,42 @@ const markAllAsRead = async (req, res) => {
       unreadCount: 0,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to mark all notifications as read.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const clearReadNotifications = async (req, res) => {
+const clearReadNotifications = async (req, res, next) => {
   const userId = req.user._id;
 
   try {
-    const result = await Notification.deleteMany({
-      user: userId,
-      isRead: true,
-    });
+    const now = new Date();
+    const result = await Notification.updateMany(
+      {
+        user: userId,
+        isRead: true,
+        isDeleted: { $ne: true },
+      },
+      { $set: { isDeleted: true, deletedAt: now } }
+    );
 
     const unreadCount = await Notification.countDocuments({
       user: userId,
       isRead: false,
+      isDeleted: { $ne: true },
     });
 
     return res.status(200).json({
       success: true,
       message: "Read notifications cleared.",
-      deletedCount: result.deletedCount || 0,
+      deletedCount: result.modifiedCount || 0,
       unreadCount,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to clear read notifications.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const deleteNotification = async (req, res) => {
+const deleteNotification = async (req, res, next) => {
   const { notificationId } = req.params;
   const userId = req.user._id;
 
@@ -229,11 +223,14 @@ const deleteNotification = async (req, res) => {
       });
     }
 
-    await notification.deleteOne();
+    notification.isDeleted = true;
+    notification.deletedAt = new Date();
+    await notification.save();
 
     const unreadCount = await Notification.countDocuments({
       user: userId,
       isRead: false,
+      isDeleted: { $ne: true },
     });
 
     return res.status(200).json({
@@ -242,10 +239,7 @@ const deleteNotification = async (req, res) => {
       unreadCount,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to delete notification.",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 

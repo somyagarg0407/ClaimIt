@@ -8,6 +8,10 @@ const {
 const { normalizeDocumentStatus } = require("../constants/claim.constants");
 const { buildNotificationEmail } = require("../templates/emailTemplates");
 const emailService = require("./email.service");
+const {
+  redactSensitiveText,
+  sanitizeErrorForLog,
+} = require("../middlewares/errorHandler.middleware");
 
 const RETRY_DELAYS_MS = [2 * 60 * 1000, 10 * 60 * 1000];
 
@@ -71,18 +75,37 @@ function buildDeadlineDedupeKey({
 
 async function attemptEmailDelivery(deliveryId) {
   try {
-    const delivery = await EmailDelivery.findById(deliveryId);
-    if (!delivery) return null;
-    if (delivery.status !== "Pending") return delivery;
-    if (delivery.attemptCount >= delivery.maxAttempts) {
-      delivery.status = "Failed";
-      delivery.nextRetryAt = null;
-      await delivery.save();
-      return delivery;
-    }
+    const now = new Date();
+    const claimLeaseUntil = new Date(now.getTime() + 60 * 1000);
+    // Atomically claim a Pending row by pushing nextRetryAt forward and incrementing attemptCount
+    // so concurrent retry sweeps / setImmediate invocations cannot double-send the same email.
+    const delivery = await EmailDelivery.findOneAndUpdate(
+      {
+        _id: deliveryId,
+        status: "Pending",
+        $or: [{ nextRetryAt: null }, { nextRetryAt: { $lte: now } }],
+        $expr: { $lt: ["$attemptCount", "$maxAttempts"] },
+      },
+      {
+        $inc: { attemptCount: 1 },
+        $set: { lastAttemptAt: now, nextRetryAt: claimLeaseUntil },
+      },
+      { returnDocument: "after" }
+    );
 
-    delivery.attemptCount += 1;
-    delivery.lastAttemptAt = new Date();
+    if (!delivery) {
+      const existing = await EmailDelivery.findById(deliveryId);
+      if (
+        existing &&
+        existing.status === "Pending" &&
+        existing.attemptCount >= existing.maxAttempts
+      ) {
+        existing.status = "Failed";
+        existing.nextRetryAt = null;
+        await existing.save();
+      }
+      return existing;
+    }
 
     try {
       const result = await emailService.sendMail({
@@ -100,10 +123,10 @@ async function attemptEmailDelivery(deliveryId) {
       await delivery.save();
       return delivery;
     } catch (err) {
-      delivery.lastError = (err && err.message ? err.message : "Email send failed").slice(
-        0,
-        500
+      const safeErrMsg = redactSensitiveText(
+        err && err.message ? err.message : "Email send failed"
       );
+      delivery.lastError = safeErrMsg.slice(0, 500);
 
       if (delivery.attemptCount >= delivery.maxAttempts) {
         delivery.status = "Failed";
@@ -121,7 +144,7 @@ async function attemptEmailDelivery(deliveryId) {
       return delivery;
     }
   } catch (err) {
-    console.error("[NotificationService] attemptEmailDelivery error:", err.message);
+    console.error("[NotificationService] attemptEmailDelivery error:", sanitizeErrorForLog(err));
     return null;
   }
 }
@@ -237,6 +260,7 @@ async function dispatchNotification({
           text,
           dedupeKey,
           status: "Pending",
+          nextRetryAt: new Date(),
           maxAttempts: 3,
         });
 
@@ -253,7 +277,7 @@ async function dispatchNotification({
         } else {
           console.error(
             "[NotificationService] Failed to queue email delivery:",
-            err.message
+            sanitizeErrorForLog(err)
           );
         }
       }
@@ -276,8 +300,8 @@ async function dispatchNotification({
       emailQueued: Boolean(emailDelivery),
     };
   } catch (err) {
-    console.error("[NotificationService] dispatchNotification error:", err.message);
-    return { error: err.message };
+    console.error("[NotificationService] dispatchNotification error:", sanitizeErrorForLog(err));
+    return { error: redactSensitiveText(err?.message || "Notification dispatch failed") };
   }
 }
 

@@ -282,6 +282,108 @@ async function run() {
     }
   });
 
+  await test("11. HTTP 429 RATE_LIMITED surfaces helpful rate-limit message, preserves retryAfterSeconds, and does not log out session", async () => {
+    const originalFetch = globalThis.fetch;
+    const originalWindow = globalThis.window;
+    const dispatched = [];
+    globalThis.window = {
+      location: { protocol: "http:", hostname: "localhost", origin: "http://localhost:5173" },
+      dispatchEvent(ev) {
+        dispatched.push(ev.type);
+      },
+    };
+
+    try {
+      // Structured backend 429 RATE_LIMITED response on /auth/login
+      globalThis.fetch = async () => ({
+        ok: false,
+        status: 429,
+        async json() {
+          return {
+            success: false,
+            code: "RATE_LIMITED",
+            message:
+              "Too many login attempts for this account from your network. Please wait a few minutes and try again.",
+            retryAfterSeconds: 420,
+          };
+        },
+      });
+
+      await assert.rejects(
+        () =>
+          apiRequest("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ email: "user@example.com", password: "wrong" }),
+          }),
+        (err) =>
+          err.status === 429 &&
+          err.code === "RATE_LIMITED" &&
+          err.data?.retryAfterSeconds === 420 &&
+          /Too many login attempts/i.test(err.message)
+      );
+
+      // Authenticated 429 on /users/me/email/verify-otp must NOT dispatch AUTH_EXPIRED_EVENT
+      await assert.rejects(
+        () =>
+          apiRequest("/users/me/email/verify-otp", {
+            method: "POST",
+            headers: { Authorization: "Bearer active-token" },
+            body: JSON.stringify({ otp: "000000" }),
+          }),
+        (err) => err.status === 429 && err.code === "RATE_LIMITED"
+      );
+      assert.equal(dispatched.length, 0);
+
+      // Non-JSON 429 fallback uses buildUserFriendlyHttpMessage(429)
+      globalThis.fetch = async () => ({
+        ok: false,
+        status: 429,
+        async json() {
+          throw new Error("Invalid JSON");
+        },
+      });
+
+      await assert.rejects(
+        () =>
+          apiRequest("/auth/google", {
+            method: "POST",
+            body: JSON.stringify({ credential: "tok" }),
+          }),
+        (err) =>
+          err.status === 429 &&
+          err.code === "HTTP_429" &&
+          /Too many requests right now/i.test(err.message)
+      );
+      assert.equal(
+        buildUserFriendlyHttpMessage(429, ""),
+        "Too many requests right now. Please wait a moment and try again."
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      globalThis.window = originalWindow;
+    }
+  });
+
+  await test("12. 172.26.83.162 LAN origin resolves matching LAN backend URL while preserving Google OAuth HTTPS warning", () => {
+    assert.equal(
+      resolveApiBaseUrl({
+        envUrl: "",
+        locationObj: {
+          protocol: "http:",
+          hostname: "172.26.83.162",
+          origin: "http://172.26.83.162:5173",
+        },
+      }),
+      "http://172.26.83.162:5000/api"
+    );
+
+    const oauthWarn = getGoogleOriginContextWarning({
+      locationObj: { protocol: "http:", hostname: "172.26.83.162" },
+      userAgent: "Mozilla/5.0 Chrome/120.0 Mobile Safari/537.36",
+    });
+    assert.ok(oauthWarn && /HTTPS/i.test(oauthWarn));
+  });
+
   console.log(`\nMobile API/Auth tests complete: ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

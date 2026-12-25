@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LogOut, Menu, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -108,7 +108,7 @@ function Navbar() {
                   )}
                 >
                   {active && (
-                    <motion.span
+                    <m.span
                       layoutId="navbar-liquid-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       aria-hidden="true"

@@ -1,25 +1,29 @@
 const conversationService = require("../services/ai/ai.conversation.service");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
-const listConversations = async (req, res) => {
+const listConversations = async (req, res, next) => {
   try {
+    const { page, limit } = req.query || {};
     const conversations = await conversationService.listConversations(
-      req.user._id
+      req.user._id,
+      { page, limit }
     );
     return res.status(200).json({
       success: true,
       conversations,
     });
   } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Failed to load conversations.",
-    });
+    if (error?.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const createConversation = async (req, res) => {
+const createConversation = async (req, res, next) => {
   try {
     const { title } = req.body || {};
     if (title !== undefined && typeof title !== "string") {
@@ -39,16 +43,17 @@ const createConversation = async (req, res) => {
       conversation,
     });
   } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Failed to create conversation.",
-    });
+    if (error?.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getConversation = async (req, res) => {
+const getConversation = async (req, res, next) => {
   try {
     const { id } = req.params;
     const result = await conversationService.getConversationWithMessages(
@@ -60,16 +65,17 @@ const getConversation = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Failed to fetch conversation.",
-    });
+    if (error?.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const patchConversation = async (req, res) => {
+const patchConversation = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { title, action } = req.body || {};
@@ -92,16 +98,17 @@ const patchConversation = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Failed to update conversation.",
-    });
+    if (error?.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const deleteConversation = async (req, res) => {
+const deleteConversation = async (req, res, next) => {
   try {
     const { id } = req.params;
     const result = await conversationService.deleteConversation(id, req.user._id);
@@ -110,12 +117,13 @@ const deleteConversation = async (req, res) => {
       ...result,
     });
   } catch (error) {
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.statusCode
-        ? error.message
-        : "Failed to delete conversation.",
-    });
+    if (error?.statusCode && error.statusCode < 500) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 

@@ -5,26 +5,23 @@ const {
   configureTrustProxy,
   parseTrustProxyConfig,
 } = require("./config/proxy.config");
+const { normalizeOrigin } = require("./config/env.config");
+const {
+  securityHeadersMiddleware,
+} = require("./config/securityHeaders.config");
+const {
+  requestIdMiddleware,
+  notFoundHandler,
+  errorHandler,
+} = require("./middlewares/errorHandler.middleware");
+const compressionMiddleware = require("./middlewares/compression.middleware");
 
 const app = express();
 app.disable("x-powered-by");
 configureTrustProxy(app);
 
-app.use((req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  // Express req.secure respects X-Forwarded-Proto ONLY when trust proxy trusts the socket peer
-  if (req.secure) {
-    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  }
-  next();
-});
-
-function normalizeOrigin(origin) {
-  return String(origin || "").trim().replace(/\/+$/, "");
-}
+app.use(requestIdMiddleware);
+app.use(securityHeadersMiddleware);
 
 function buildAllowedOrigins() {
   const configured = [
@@ -52,6 +49,7 @@ const PRIVATE_LAN_ORIGIN_RE =
 function isOriginAllowed(origin, allowedOrigins = buildAllowedOrigins()) {
   if (!origin) return true;
   const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
   if (allowedOrigins.has(normalized)) return true;
 
   // In local development, allow phones on the same private LAN Wi-Fi
@@ -80,6 +78,14 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+app.use(compressionMiddleware);
+
+// Enforce tighter route-specific body limits before the global 100kb JSON parser (N-06)
+app.use("/api/contact", express.json({ limit: "16kb" }));
+app.use("/api/ai/scheme-discovery", express.json({ limit: "16kb" }));
+app.use("/api/ai/eligibility-explanation", express.json({ limit: "16kb" }));
+app.use("/api/ai/chat", express.json({ limit: "16kb" }));
+app.use("/api/ai/conversations", express.json({ limit: "8kb" }));
 
 app.use(express.json());
 
@@ -92,26 +98,8 @@ app.get("/", (req, res) => {
 
 app.use("/api", indexRoutes);
 
-app.use((err, req, res, next) => {
-  if (err && err.statusCode === 403 && /CORS/i.test(err.message)) {
-    return res.status(403).json({
-      success: false,
-      message: "Cross-origin request blocked by server policy.",
-    });
-  }
-  if (
-    err &&
-    (err.type === "entity.parse.failed" ||
-      (err instanceof SyntaxError && err.status === 400 && "body" in err))
-  ) {
-    return res.status(400).json({
-      success: false,
-      code: "INVALID_JSON",
-      message: "Invalid JSON request body.",
-    });
-  }
-  return next(err);
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
 module.exports._internal = {

@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Claim = require("../models/Claim.model");
 const Scheme = require("../models/Scheme.model");
+const Notification = require("../models/Notification.model");
+const EmailDelivery = require("../models/EmailDelivery.model");
 const {
   CLAIM_STATUSES,
   DOCUMENT_STATUSES,
@@ -8,6 +10,7 @@ const {
   normalizeDocumentStatus,
 } = require("../constants/claim.constants");
 const notificationService = require("../services/notification.service");
+const { forwardUnexpectedError } = require("../middlewares/errorHandler.middleware");
 
 const SCHEME_POPULATE_FIELDS =
   "name estimatedBenefit category department officialLinks application.processingTime application.status requiredDocuments description.shortDescription";
@@ -30,6 +33,47 @@ function serializeClaim(claimDoc) {
         }))
       : [],
     timeline: Array.isArray(obj.timeline) ? obj.timeline : [],
+  };
+}
+
+function computeSummaryFromStatusCounts(statusCounts) {
+  let total = 0;
+  let planningOrPreparing = 0;
+  let submittedOrUnderReview = 0;
+  let approved = 0;
+  let needsAttention = 0;
+
+  for (const entry of statusCounts || []) {
+    const count = Number(entry?.count) || 0;
+    total += count;
+    const normalized = normalizeClaimStatus(entry?._id) || "Planning to Apply";
+    if (
+      normalized === "Planning to Apply" ||
+      normalized === "Preparing Documents"
+    ) {
+      planningOrPreparing += count;
+    } else if (
+      normalized === "Application Submitted" ||
+      normalized === "Under Review"
+    ) {
+      submittedOrUnderReview += count;
+    } else if (normalized === "Approved") {
+      approved += count;
+    } else if (
+      normalized === "Ready to Submit" ||
+      normalized === "On Hold" ||
+      normalized === "Rejected"
+    ) {
+      needsAttention += count;
+    }
+  }
+
+  return {
+    total,
+    planningOrPreparing,
+    submittedOrUnderReview,
+    approved,
+    needsAttention,
   };
 }
 
@@ -107,33 +151,75 @@ async function findOwnedClaim(claimId, userId, { populate = false } = {}) {
   return { claim };
 }
 
-const getMyClaims = async (req, res) => {
+const getMyClaims = async (req, res, next) => {
   const userId = req.user._id;
 
   try {
+    const hasPagination =
+      req.query?.page !== undefined || req.query?.limit !== undefined;
+
+    if (hasPagination) {
+      const pageNumber = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limitNumber = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+      const skip = (pageNumber - 1) * limitNumber;
+      const userMatchValue = mongoose.Types.ObjectId.isValid(String(userId))
+        ? new mongoose.Types.ObjectId(String(userId))
+        : userId;
+
+      const [statusCounts, rawPageClaims] = await Promise.all([
+        Claim.aggregate([
+          { $match: { user: userMatchValue } },
+          { $group: { _id: "$status", count: { $sum: 1 } } },
+        ]),
+        Claim.find({ user: userId })
+          .populate("scheme", SCHEME_POPULATE_FIELDS)
+          .sort({ updatedAt: -1, _id: -1 })
+          .skip(skip)
+          .limit(limitNumber)
+          .lean(),
+      ]);
+
+      const summary = computeSummaryFromStatusCounts(statusCounts);
+      const totalItems = summary.total;
+      const totalPages = Math.max(1, Math.ceil(totalItems / limitNumber));
+      const paginatedClaims = rawPageClaims.map(serializeClaim);
+
+      return res.status(200).json({
+        success: true,
+        message: "Claims fetched successfully.",
+        claims: paginatedClaims,
+        summary,
+        pagination: {
+          currentPage: pageNumber,
+          limit: limitNumber,
+          totalItems,
+          totalPages,
+          hasNextPage: pageNumber < totalPages,
+          hasPreviousPage: pageNumber > 1,
+        },
+      });
+    }
+
     const rawClaims = await Claim.find({ user: userId })
       .populate("scheme", SCHEME_POPULATE_FIELDS)
-      .sort({ updatedAt: -1 })
+      .sort({ updatedAt: -1, _id: -1 })
       .lean();
 
-    const claims = rawClaims.map(serializeClaim);
-    const summary = computeSummary(claims);
+    const allClaims = rawClaims.map(serializeClaim);
+    const summary = computeSummary(allClaims);
 
     return res.status(200).json({
       success: true,
       message: "Claims fetched successfully.",
-      claims,
+      claims: allClaims,
       summary,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getClaimById = async (req, res) => {
+const getClaimById = async (req, res, next) => {
   const { claimId } = req.params;
   const userId = req.user._id;
 
@@ -155,14 +241,11 @@ const getClaimById = async (req, res) => {
       claim: serializeClaim(claim),
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const createClaim = async (req, res) => {
+const createClaim = async (req, res, next) => {
   const { schemeId, applicationId, notes } = req.body || {};
   const userId = req.user._id;
 
@@ -269,14 +352,11 @@ const createClaim = async (req, res) => {
       });
     }
 
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const updateClaimStatus = async (req, res) => {
+const updateClaimStatus = async (req, res, next) => {
   const { claimId } = req.params;
   const { status, applicationId, note } = req.body || {};
   const userId = req.user._id;
@@ -394,14 +474,11 @@ const updateClaimStatus = async (req, res) => {
       claim: serialized,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const updateApplicationId = async (req, res) => {
+const updateApplicationId = async (req, res, next) => {
   const { claimId } = req.params;
   const { applicationId } = req.body || {};
   const userId = req.user._id;
@@ -451,14 +528,11 @@ const updateApplicationId = async (req, res) => {
       claim: serializeClaim(claim),
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const updateDocumentStatus = async (req, res) => {
+const updateDocumentStatus = async (req, res, next) => {
   const { claimId, documentId } = req.params;
   const { status } = req.body || {};
   const userId = req.user._id;
@@ -544,14 +618,11 @@ const updateDocumentStatus = async (req, res) => {
       claim: serialized,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const updateClaimNotes = async (req, res) => {
+const updateClaimNotes = async (req, res, next) => {
   const { claimId } = req.params;
   const { notes } = req.body || {};
   const userId = req.user._id;
@@ -612,14 +683,11 @@ const updateClaimNotes = async (req, res) => {
       claim: serializeClaim(claim),
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const getClaimTimeline = async (req, res) => {
+const getClaimTimeline = async (req, res, next) => {
   const { claimId } = req.params;
   const userId = req.user._id;
 
@@ -639,14 +707,11 @@ const getClaimTimeline = async (req, res) => {
       timeline: serializeClaim(claim).timeline,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
-const deleteClaim = async (req, res) => {
+const deleteClaim = async (req, res, next) => {
   const { claimId } = req.params;
   const userId = req.user._id;
 
@@ -660,17 +725,36 @@ const deleteClaim = async (req, res) => {
       });
     }
 
+    const claimNotifications = await Notification.find({
+      user: userId,
+      claim: claim._id,
+    })
+      .select("_id")
+      .lean();
+    const claimNotificationIds = claimNotifications.map((n) => n._id);
+
     await claim.deleteOne();
+
+    if (claimNotificationIds.length > 0) {
+      await Promise.all([
+        EmailDelivery.deleteMany({
+          user: userId,
+          notification: { $in: claimNotificationIds },
+          status: "Pending",
+        }),
+        Notification.updateMany(
+          { _id: { $in: claimNotificationIds }, user: userId, isDeleted: { $ne: true } },
+          { $set: { isDeleted: true, deletedAt: new Date() } }
+        ),
+      ]);
+    }
 
     return res.status(200).json({
       success: true,
       message: "Application removed from My Claims.",
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    return forwardUnexpectedError(error, req, res, next);
   }
 };
 
@@ -687,5 +771,6 @@ module.exports = {
   _internal: {
     serializeClaim,
     computeSummary,
+    computeSummaryFromStatusCounts,
   },
 };

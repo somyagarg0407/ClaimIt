@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +56,7 @@ function Dialog({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6">
-          <motion.div
+          <m.div
             key="dialog-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -67,7 +67,7 @@ function Dialog({
             className="fixed inset-0 bg-ink/40 backdrop-blur-sm dark:bg-black/70"
           />
 
-          <motion.div
+          <m.div
             ref={panelRef}
             tabIndex={-1}
             key="dialog-panel"
@@ -115,7 +115,7 @@ function Dialog({
             </div>
 
             {children && <div className="mt-5">{children}</div>}
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

@@ -1,6 +1,9 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
+
+const loadMotionFeatures = () =>
+  import("@/lib/motionFeatures").then((mod) => mod.default);
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
@@ -35,7 +38,7 @@ const NotFound = lazy(() => import("@/pages/NotFound"));
 
 function RouteFallback() {
   return (
-    <div className="mx-auto flex min-h-[50vh] w-full max-w-[1200px] items-center justify-center px-6 py-16">
+    <div className="mx-auto flex min-h-[85vh] w-full max-w-[1200px] items-center justify-center px-6 py-16">
       <div className="flex flex-col items-center gap-3">
         <div className="h-9 w-9 animate-pulse rounded-full bg-brand-100 dark:bg-brand-600/20" />
         <span className="text-xs font-medium text-gray-500 dark:text-[#8A8A8A]">
@@ -52,7 +55,8 @@ function RouteFallback() {
  */
 function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <LazyMotion features={loadMotionFeatures} strict>
+      <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col">
         <ScrollToTop />
 
@@ -129,7 +133,8 @@ function App() {
 
         <Footer />
       </div>
-    </MotionConfig>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

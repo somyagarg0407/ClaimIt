@@ -1,4 +1,12 @@
 const validateUserProfile = (req, res, next) => {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res.status(400).json({
+      success: false,
+      code: "INVALID_REQUEST_BODY",
+      message: "Request body must be a valid JSON object.",
+    });
+  }
+
   const allowedFields = [
     "fullName",
     "email",
@@ -17,6 +25,8 @@ const validateUserProfile = (req, res, next) => {
     "mobile",
     "language",
     "interestedCategories",
+    "currentPassword",
+    "googleCredential",
   ];
 
   const receivedFields = Object.keys(req.body); // Get the fields received in the request body
@@ -51,21 +61,49 @@ const validateUserProfile = (req, res, next) => {
     mobile,
     language,
     interestedCategories,
+    currentPassword,
+    googleCredential,
   } = req.body;
 
   if (
-    fullName !== undefined &&
-    (typeof fullName !== "string" || fullName.trim().length === 0)
+    currentPassword !== undefined &&
+    (typeof currentPassword !== "string" || currentPassword.length > 128)
   ) {
     return res.status(400).json({
       success: false,
-      message: "Full name must be a non-empty string",
+      code: "INVALID_REAUTH_INPUT",
+      message: "Current password must be a valid string (up to 128 characters).",
+    });
+  }
+
+  if (
+    googleCredential !== undefined &&
+    (typeof googleCredential !== "string" || googleCredential.length > 8192)
+  ) {
+    return res.status(400).json({
+      success: false,
+      code: "INVALID_REAUTH_INPUT",
+      message: "Google verification token must be a valid string.",
+    });
+  }
+
+  if (
+    fullName !== undefined &&
+    (typeof fullName !== "string" ||
+      fullName.trim().length === 0 ||
+      fullName.trim().length > 120)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Full name must be a non-empty string (up to 120 characters)",
     });
   }
 
   if (
     email !== undefined &&
-    (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    (typeof email !== "string" ||
+      email.trim().length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
   ) {
     return res.status(400).json({
       success: false,
@@ -75,7 +113,7 @@ const validateUserProfile = (req, res, next) => {
 
   if (
     age !== undefined &&
-    (typeof age !== "number" || Number.isNaN(age) || age < 0 || age > 120)
+    (typeof age !== "number" || !Number.isFinite(age) || age < 0 || age > 120)
   ) {
     return res.status(400).json({
       success: false,
@@ -85,7 +123,7 @@ const validateUserProfile = (req, res, next) => {
 
   if (
     annualIncome !== undefined &&
-    (typeof annualIncome !== "number" || annualIncome < 0)
+    (typeof annualIncome !== "number" || !Number.isFinite(annualIncome) || annualIncome < 0)
   ) {
     return res.status(400).json({
       success: false,
@@ -110,6 +148,12 @@ const validateUserProfile = (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: `${field} must be a string`,
+      });
+    }
+    if (typeof value === "string" && value.length > 120) {
+      return res.status(400).json({
+        success: false,
+        message: `${field} must be 120 characters or fewer`,
       });
     }
   }
@@ -152,11 +196,14 @@ const validateUserProfile = (req, res, next) => {
   if (
     interestedCategories !== undefined &&
     (!Array.isArray(interestedCategories) ||
-      !interestedCategories.every((category) => typeof category === "string"))
+      interestedCategories.length > 30 ||
+      !interestedCategories.every(
+        (category) => typeof category === "string" && category.length <= 100
+      ))
   ) {
     return res.status(400).json({
       success: false,
-      message: "Interested categories must be an array of strings",
+      message: "Interested categories must be an array of up to 30 short strings",
     });
   }
 
