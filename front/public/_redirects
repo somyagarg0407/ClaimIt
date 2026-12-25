@@ -1,0 +1,5 @@
+# ClaimIt SPA fallback rule for Netlify / Cloudflare Pages static hosting
+# Ensures direct navigation and browser reloads on client-side routes
+# (/discover, /verify-email, /reset-password, /schemes/:slug, etc.)
+# resolve to index.html while existing static assets continue serving directly.
+/*  /index.html  200

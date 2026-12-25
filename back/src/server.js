@@ -36,6 +36,9 @@ async function shutdownServer({
     }
 
     if (activeServer) {
+      if (typeof activeServer.closeIdleConnections === "function") {
+        activeServer.closeIdleConnections();
+      }
       await new Promise((resolve) => {
         activeServer.close(() => resolve());
       });
@@ -81,6 +84,15 @@ async function startServer({
     const srv = app.listen(listenPort, listenHost, () => resolve(srv));
     srv.once("error", reject);
   });
+
+  // Reverse-proxy safety: keepAliveTimeout above common 60s load-balancer idle
+  // timeouts prevents spurious upstream 502s when proxies reuse pooled sockets.
+  if (typeof server.keepAliveTimeout === "number") {
+    server.keepAliveTimeout = 65000;
+  }
+  if (typeof server.headersTimeout === "number") {
+    server.headersTimeout = 66000;
+  }
 
   activeServer = server;
   console.log(

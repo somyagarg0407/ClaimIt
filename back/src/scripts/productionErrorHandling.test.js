@@ -9,7 +9,9 @@
 
 const assert = require("assert");
 const EventEmitter = require("events");
+const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const express = require("express");
@@ -126,6 +128,39 @@ async function run() {
   const originalConsoleError = console.error;
   const originalConsoleWarn = console.warn;
   const originalConsoleLog = console.log;
+
+  // Isolate SEC-07 assertions from any keys loaded into process.env from back/.env via server.js's dotenv.config()
+  const ENV_KEYS_TO_ISOLATE = [
+    "CSP_REPORT_ONLY",
+    "CSP_CONNECT_SOURCES",
+    "PORT",
+    "HOST",
+    "ALLOWED_ORIGINS",
+    "TRUST_PROXY",
+    "MONGO_URI",
+    "MONGO_MAX_POOL_SIZE",
+    "MONGO_MIN_POOL_SIZE",
+    "GOOGLE_CLIENT_ID",
+    "EMAIL_PROVIDER",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "SMTP_TIMEOUT_MS",
+    "EMAIL_FROM",
+    "EMAIL_FROM_NAME",
+    "CONTACT_TO_EMAIL",
+    "GEMINI_API_KEY",
+    "ADMIN_API_KEY",
+    "REQUIRE_TRANSACTION_FOR_ACCOUNT_DELETE",
+  ];
+  const savedIsolatedEnv = new Map();
+  for (const key of ENV_KEYS_TO_ISOLATE) {
+    if (Object.prototype.hasOwnProperty.call(process.env, key)) {
+      savedIsolatedEnv.set(key, process.env[key]);
+      delete process.env[key];
+    }
+  }
 
   // Build isolated Express harness mirroring app.js middleware + test-only error routes
   const harness = express();
@@ -627,59 +662,71 @@ async function run() {
 
       // startServer fails fast before listening if config invalid
       let dbConnectAttempted = false;
-      await assert.rejects(
-        () =>
-          startServer({
-            env: { NODE_ENV: "production", MONGO_URI: "", JWT_SECRET: "" },
-            dbConnector: async () => {
-              dbConnectAttempted = true;
-            },
-          }),
-        (err) => err.code === "INVALID_STARTUP_CONFIG"
-      );
-      assert.strictEqual(dbConnectAttempted, false);
-
-      // startServer + shutdownServer lifecycle works cleanly on ephemeral port
       console.log = () => {};
       console.warn = () => {};
-      let schedulerStarted = false;
-      const srv = await startServer({
-        env: buildValidProdEnv({
-          MONGO_URI: TEST_MONGO_URI,
-        }),
-        listenPort: 0,
-        listenHost: "127.0.0.1",
-        schedulerStarter: () => {
-          schedulerStarted = true;
-        },
-      });
-      assert.strictEqual(schedulerStarted, true);
-      assert.ok(srv.address().port > 0);
+      try {
+        await assert.rejects(
+          () =>
+            startServer({
+              env: { NODE_ENV: "production", MONGO_URI: "", JWT_SECRET: "" },
+              dbConnector: async () => {
+                dbConnectAttempted = true;
+              },
+            }),
+          (err) => err.code === "INVALID_STARTUP_CONFIG"
+        );
+        assert.strictEqual(dbConnectAttempted, false);
 
-      const liveReady = await requestHttp(srv.address().port, "/api/ready");
-      assert.strictEqual(liveReady.status, 200);
+        // startServer + shutdownServer lifecycle works cleanly on ephemeral port
+        let schedulerStarted = false;
+        const srv = await startServer({
+          env: buildValidProdEnv({
+            MONGO_URI: TEST_MONGO_URI,
+          }),
+          listenPort: 0,
+          listenHost: "127.0.0.1",
+          schedulerStarter: () => {
+            schedulerStarted = true;
+          },
+        });
+        assert.strictEqual(schedulerStarted, true);
+        assert.ok(srv.address().port > 0);
 
-      let exitCodeSeen = null;
-      await shutdownServer({
-        signal: "TEST_SHUTDOWN",
-        exitCode: 0,
-        exitFn: (code) => {
-          exitCodeSeen = code;
-        },
-      });
-      assert.strictEqual(exitCodeSeen, 0);
-      assert.strictEqual(mongoose.connection.readyState, 0);
+        const liveReady = await requestHttp(srv.address().port, "/api/ready");
+        assert.strictEqual(liveReady.status, 200);
+
+        let exitCodeSeen = null;
+        await shutdownServer({
+          signal: "TEST_SHUTDOWN",
+          exitCode: 0,
+          exitFn: (code) => {
+            exitCodeSeen = code;
+          },
+        });
+        assert.strictEqual(exitCodeSeen, 0);
+        assert.strictEqual(mongoose.connection.readyState, 0);
+      } finally {
+        console.log = originalConsoleLog;
+        console.warn = originalConsoleWarn;
+      }
     });
 
     await test("21. Process handlers: unhandledRejection triggers single graceful shutdown with non-zero exit code and preserves SIGINT/SIGTERM/uncaughtException", async () => {
       // A. Real shutdownServer wired through registerProcessHandlers on an isolated EventEmitter
-      await startServer({
-        env: buildValidProdEnv({ MONGO_URI: TEST_MONGO_URI }),
-        listenPort: 0,
-        listenHost: "127.0.0.1",
-        dbConnector: connectDB,
-        schedulerStarter: () => {},
-      });
+      console.log = () => {};
+      console.warn = () => {};
+      try {
+        await startServer({
+          env: buildValidProdEnv({ MONGO_URI: TEST_MONGO_URI }),
+          listenPort: 0,
+          listenHost: "127.0.0.1",
+          dbConnector: connectDB,
+          schedulerStarter: () => {},
+        });
+      } finally {
+        console.log = originalConsoleLog;
+        console.warn = originalConsoleWarn;
+      }
       assert.strictEqual(mongoose.connection.readyState, 1);
 
       const mockProcess = new EventEmitter();
@@ -882,50 +929,62 @@ async function run() {
     await test("23. Startup validation runs BEFORE app/proxy loading and aborts child server cleanly on invalid TRUST_PROXY/config", async () => {
       let appLoaded = false;
       let dbAttempted = false;
-      await assert.rejects(
-        () =>
-          startServer({
-            env: buildValidProdEnv({ TRUST_PROXY: "true", MONGO_URI: "" }),
-            appLoader: () => {
-              appLoaded = true;
-              return app;
-            },
-            dbConnector: async () => {
-              dbAttempted = true;
-            },
-          }),
-        (err) =>
-          err.code === "INVALID_STARTUP_CONFIG" &&
-          Array.isArray(err.validationErrors) &&
-          err.validationErrors.some((msg) => /MONGO_URI/i.test(msg)) &&
-          err.validationErrors.some((msg) => /TRUST_PROXY/i.test(msg))
-      );
+      console.warn = () => {};
+      try {
+        await assert.rejects(
+          () =>
+            startServer({
+              env: buildValidProdEnv({ TRUST_PROXY: "true", MONGO_URI: "" }),
+              appLoader: () => {
+                appLoaded = true;
+                return app;
+              },
+              dbConnector: async () => {
+                dbAttempted = true;
+              },
+            }),
+          (err) =>
+            err.code === "INVALID_STARTUP_CONFIG" &&
+            Array.isArray(err.validationErrors) &&
+            err.validationErrors.some((msg) => /MONGO_URI/i.test(msg)) &&
+            err.validationErrors.some((msg) => /TRUST_PROXY/i.test(msg))
+        );
+      } finally {
+        console.warn = originalConsoleWarn;
+      }
       assert.strictEqual(appLoaded, false, "app.js must not load before startup config validation");
       assert.strictEqual(dbAttempted, false, "DB must not connect before startup config validation");
 
-      // Spawn real `node src/server.js` subprocess with invalid TRUST_PROXY & weak JWT_SECRET
+      // Spawn real `node src/server.js` subprocess inside an empty temp dir so real back/.env on disk cannot leak into this test
       const serverPath = path.resolve(__dirname, "../server.js");
-      const procRes = spawnSync(process.execPath, [serverPath], {
-        cwd: path.resolve(__dirname, "../.."),
-        env: {
-          PATH: process.env.PATH,
-          SystemRoot: process.env.SystemRoot,
-          NODE_ENV: "production",
-          TRUST_PROXY: "true",
-          MONGO_URI: "",
-          JWT_SECRET: "super_secret_leaked_value_test",
-          OTP_HASH_SECRET: "prod_super_strong_otp_hmac_secret_over_32_characters_02",
-          CLIENT_URL: "https://claimit.example",
-        },
-        encoding: "utf8",
-        timeout: 10000,
-      });
-      assert.notStrictEqual(procRes.status, 0);
-      const output = `${procRes.stdout || ""}\n${procRes.stderr || ""}`;
-      assert.ok(output.includes("[Server] Startup aborted:"));
-      assert.ok(output.includes("MONGO_URI"));
-      assert.ok(output.includes("TRUST_PROXY"));
-      assert.ok(!output.includes("super_secret_leaked_value_test"));
+      const isolatedSpawnDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "claimit-sec07-spawn-")
+      );
+      try {
+        const procRes = spawnSync(process.execPath, [serverPath], {
+          cwd: isolatedSpawnDir,
+          env: {
+            PATH: process.env.PATH,
+            SystemRoot: process.env.SystemRoot,
+            NODE_ENV: "production",
+            TRUST_PROXY: "true",
+            MONGO_URI: "",
+            JWT_SECRET: "super_secret_leaked_value_test",
+            OTP_HASH_SECRET: "prod_super_strong_otp_hmac_secret_over_32_characters_02",
+            CLIENT_URL: "https://claimit.example",
+          },
+          encoding: "utf8",
+          timeout: 10000,
+        });
+        assert.notStrictEqual(procRes.status, 0);
+        const output = `${procRes.stdout || ""}\n${procRes.stderr || ""}`;
+        assert.ok(output.includes("[Server] Startup aborted:"));
+        assert.ok(output.includes("MONGO_URI"));
+        assert.ok(output.includes("TRUST_PROXY"));
+        assert.ok(!output.includes("super_secret_leaked_value_test"));
+      } finally {
+        fs.rmSync(isolatedSpawnDir, { recursive: true, force: true });
+      }
     });
 
     await test("24. Centralized production logging enforces single-line truncated redacted logs while preserving dev stack traces", () => {
@@ -1044,12 +1103,94 @@ async function run() {
         else process.env.SMTP_PASS = prevSmtpPass;
       }
     });
+
+    await test("25. dotenv loads reorganized .env variables (Google/SMTP/Gemini/tx/pool/timeouts/CSP) with zero warnings when configured", () => {
+      const dotenvDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "claimit-sec07-dotenv-")
+      );
+      const envConfigPath = path.resolve(__dirname, "../config/env.config.js");
+      const dotenvPath = require.resolve("dotenv");
+
+      try {
+        fs.writeFileSync(
+          path.join(dotenvDir, ".env"),
+          [
+            "NODE_ENV=production",
+            "HOST=0.0.0.0",
+            "PORT=5000",
+            "MONGO_URI=mongodb+srv://dummyuser:dummypass@cluster0.example.mongodb.net/claimit_prod",
+            "MONGO_MAX_POOL_SIZE=20",
+            "MONGO_MIN_POOL_SIZE=2",
+            "REQUIRE_TRANSACTION_FOR_ACCOUNT_DELETE=true",
+            "JWT_SECRET=dummy_sec07_dotenv_jwt_secret_over_32_characters_01",
+            "OTP_HASH_SECRET=dummy_sec07_dotenv_otp_secret_over_32_characters_02",
+            "TRUST_PROXY=loopback,uniquelocal",
+            "CLIENT_URL=https://app.claimit.example",
+            "ALLOWED_ORIGINS=https://www.claimit.example",
+            "CSP_REPORT_ONLY=false",
+            "CSP_CONNECT_SOURCES=https://api.claimit.example",
+            "GOOGLE_CLIENT_ID=1234567890-dummyclient.apps.googleusercontent.com",
+            "EMAIL_PROVIDER=brevo",
+            "SMTP_HOST=smtp-relay.brevo.com",
+            "SMTP_PORT=587",
+            "SMTP_USER=dummy_smtp_user",
+            "SMTP_PASS=dummy_smtp_pass_value",
+            "SMTP_TIMEOUT_MS=10000",
+            "EMAIL_FROM=no-reply@claimit.example",
+            "EMAIL_FROM_NAME=ClaimIt",
+            "CONTACT_TO_EMAIL=support@claimit.example",
+            "AI_ENABLED=true",
+            "AI_PROVIDER=gemini",
+            "GEMINI_API_KEY=dummy_gemini_test_key_sec07",
+            "GEMINI_MODEL=gemini-2.5-flash",
+            "AI_REQUEST_TIMEOUT_MS=15000",
+            "AI_RATE_LIMIT_MAX=12",
+            "AI_RATE_LIMIT_WINDOW_MS=60000",
+            "AI_DAILY_RATE_LIMIT_MAX=100",
+            "AI_DAILY_RATE_LIMIT_WINDOW_MS=86400000",
+            "SCHEDULER_TIMEZONE=Asia/Kolkata",
+          ].join("\n"),
+          "utf8"
+        );
+
+        const script = [
+          `require(${JSON.stringify(dotenvPath)}).config({ quiet: true });`,
+          `const { assertValidStartupConfig } = require(${JSON.stringify(envConfigPath)});`,
+          "const warnings = [];",
+          "const res = assertValidStartupConfig({ logger: { warn: (m) => warnings.push(m) } });",
+          "console.log(JSON.stringify({ valid: res.valid, warnings, summary: res.summary }));",
+        ].join(" ");
+
+        const child = spawnSync(process.execPath, ["-e", script], {
+          cwd: dotenvDir,
+          env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot },
+          encoding: "utf8",
+          timeout: 10000,
+        });
+        assert.strictEqual(child.status, 0, child.stderr || child.stdout);
+        const parsed = JSON.parse(child.stdout.trim().split(/\r?\n/).pop());
+        assert.strictEqual(parsed.valid, true);
+        assert.deepStrictEqual(parsed.warnings, []);
+        assert.strictEqual(parsed.summary.googleOAuthConfigured, true);
+        assert.strictEqual(parsed.summary.smtpConfigured, true);
+        assert.strictEqual(parsed.summary.aiConfigured, true);
+      } finally {
+        fs.rmSync(dotenvDir, { recursive: true, force: true });
+      }
+    });
   } finally {
     console.error = originalConsoleError;
     console.warn = originalConsoleWarn;
     console.log = originalConsoleLog;
     if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = prevNodeEnv;
+    for (const key of ENV_KEYS_TO_ISOLATE) {
+      if (savedIsolatedEnv.has(key)) {
+        process.env[key] = savedIsolatedEnv.get(key);
+      } else {
+        delete process.env[key];
+      }
+    }
 
     await new Promise((r) => harnessServer.close(r));
     await new Promise((r) => appServer.close(r));

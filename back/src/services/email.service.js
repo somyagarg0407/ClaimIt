@@ -4,6 +4,13 @@ const { sanitizeHeaderText } = require("../templates/emailTemplates");
 let cachedTransporter = null;
 let customTestTransporter = null;
 
+const DEFAULT_SMTP_TIMEOUT_MS = 10000;
+
+function parsePositiveInt(rawValue, fallback) {
+  const parsed = Number(rawValue);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 function resolveSmtpConfig() {
   const provider = (process.env.EMAIL_PROVIDER || "brevo").toLowerCase();
 
@@ -63,10 +70,17 @@ function getTransporter() {
     return null;
   }
 
+  const timeoutMs = parsePositiveInt(
+    process.env.SMTP_TIMEOUT_MS,
+    DEFAULT_SMTP_TIMEOUT_MS
+  );
   cachedTransporter = nodemailer.createTransport({
     host: cfg.host,
     port: cfg.port,
     secure: cfg.secure,
+    connectionTimeout: timeoutMs,
+    greetingTimeout: timeoutMs,
+    socketTimeout: timeoutMs * 2,
     auth: {
       user: cfg.user,
       pass: cfg.pass,

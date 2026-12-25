@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { AppErrorBoundary } from "@/components/shared/AppErrorBoundary";
 
 import Home from "@/pages/Home";
 
@@ -63,7 +64,8 @@ function App() {
         <Navbar />
 
         <main className="flex-1">
-          <Suspense fallback={<RouteFallback />}>
+          <AppErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
             <Routes>
               {/* ==================== PUBLIC ROUTES ==================== */}
 
@@ -129,6 +131,7 @@ function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          </AppErrorBoundary>
         </main>
 
         <Footer />

@@ -33,10 +33,10 @@ function getFallbackNotice(reason, mode = "explanation") {
     return `Free-tier AI quota is temporarily exhausted. ${suffix}`;
   }
   if (reason === "auth_failed") {
-    return `AI provider authentication failed (check GEMINI_API_KEY configuration). ${suffix}`;
+    return `AI provider authentication is currently unavailable. ${suffix}`;
   }
   if (reason === "not_configured") {
-    return `AI service is not configured yet (missing GEMINI_API_KEY). ${suffix}`;
+    return `AI guidance service is not configured right now. ${suffix}`;
   }
   if (reason === "ai_disabled") {
     return `AI features are currently disabled. ${suffix}`;

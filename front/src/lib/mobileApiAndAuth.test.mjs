@@ -6,6 +6,7 @@ import {
   resolveApiBaseUrl,
 } from "./api.js";
 import { getGoogleOriginContextWarning } from "./googleAuth.js";
+import { getFallbackNotice } from "./ai.js";
 
 let passed = 0;
 let failed = 0;
@@ -382,6 +383,13 @@ async function run() {
       userAgent: "Mozilla/5.0 Chrome/120.0 Mobile Safari/537.36",
     });
     assert.ok(oauthWarn && /HTTPS/i.test(oauthWarn));
+  });
+
+  await test("13. Frontend AI fallback messages never expose internal backend secret names", () => {
+    const notConfigured = getFallbackNotice("not_configured");
+    const authFailed = getFallbackNotice("auth_failed");
+    assert.ok(notConfigured && !/GEMINI_API_KEY/i.test(notConfigured));
+    assert.ok(authFailed && !/GEMINI_API_KEY/i.test(authFailed));
   });
 
   console.log(`\nMobile API/Auth tests complete: ${passed} passed, ${failed} failed\n`);
