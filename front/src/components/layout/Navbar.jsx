@@ -64,8 +64,8 @@ function Navbar() {
         <Container className="px-0">
           <div
             className={cn(
-              "pointer-events-auto liquid-glass-bar flex h-[62px] items-center justify-between gap-1.5 rounded-full px-2 transition-shadow duration-300 sm:px-3 xl:gap-2 xl:px-3.5",
-              scrolled && "shadow-lift dark:shadow-lift-dark"
+              "pointer-events-auto liquid-glass-bar flex h-[62px] items-center justify-between gap-1.5 rounded-full px-2 transition-[background-color,border-color,box-shadow] duration-300 sm:px-3 xl:gap-2 xl:px-3.5",
+              scrolled && "liquid-glass-bar-scrolled"
             )}
           >
           {/* Left: Drawer Trigger + Logo */}
