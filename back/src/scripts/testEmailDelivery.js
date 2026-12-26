@@ -40,7 +40,7 @@ async function main() {
 
   if (!diag.configured) {
     console.error(
-      "Gmail API is not configured in .env (missing GMAIL_SENDER_EMAIL, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, or GMAIL_REFRESH_TOKEN)."
+      "Gmail API is not configured in .env (missing or placeholder GMAIL_SENDER_EMAIL, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, or GMAIL_REFRESH_TOKEN)."
     );
     process.exit(1);
   }

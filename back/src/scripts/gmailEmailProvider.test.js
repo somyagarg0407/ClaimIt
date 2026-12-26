@@ -43,6 +43,7 @@ const authRoutes = require("../routes/auth.routes");
 const emailService = require("../services/email.service");
 const gmailEmailProvider = require("../services/providers/gmailEmail.provider");
 const notificationService = require("../services/notification.service");
+const { validateStartupConfig } = require("../config/env.config");
 const {
   redactSensitiveText,
   sanitizeErrorForLog,
@@ -631,6 +632,171 @@ async function run() {
       const diagJson = JSON.stringify(diag);
       assert.ok(!diagJson.includes(process.env.GMAIL_CLIENT_SECRET));
       assert.ok(!diagJson.includes(process.env.GMAIL_REFRESH_TOKEN));
+    });
+
+    await test("11. Contact email delivery (/api/contact) routes through Gmail API and preserves visitor Reply-To", async () => {
+      emailService.resetTransporter();
+      setDummyGmailEnv();
+      const prevContactTo = process.env.CONTACT_TO_EMAIL;
+      process.env.CONTACT_TO_EMAIL = "claimit.india@gmail.com";
+
+      const deliveredMimes = [];
+      emailService.setFetchForTesting(async (url, opts) => {
+        if (url === gmailEmailProvider.GMAIL_TOKEN_URL) {
+          return makeMockJsonResponse(200, {
+            access_token: "ya29.contact_token",
+            expires_in: 3600,
+          });
+        }
+        if (url === gmailEmailProvider.GMAIL_SEND_URL) {
+          deliveredMimes.push(decodeBase64UrlMime(JSON.parse(opts.body).raw));
+          return makeMockJsonResponse(200, { id: "gmail-contact-1" });
+        }
+        throw new Error(`Unexpected URL: ${url}`);
+      });
+
+      try {
+        const res = await requestJson(port, "/api/contact", {
+          method: "POST",
+          body: {
+            name: "Neha Citizen",
+            email: "neha.visitor@example.com",
+            topic: "Bug report",
+            message: "Checking Gmail API HTTPS delivery for contact inquiries.",
+          },
+        });
+
+        assert.strictEqual(res.status, 200);
+        assert.strictEqual(res.json?.success, true);
+        assert.strictEqual(deliveredMimes.length, 1);
+        assert.ok(deliveredMimes[0].includes('From: "ClaimIt" <claimit.india@gmail.com>'));
+        assert.ok(deliveredMimes[0].includes("To: claimit.india@gmail.com"));
+        assert.ok(deliveredMimes[0].includes("Reply-To: neha.visitor@example.com"));
+      } finally {
+        if (prevContactTo === undefined) delete process.env.CONTACT_TO_EMAIL;
+        else process.env.CONTACT_TO_EMAIL = prevContactTo;
+      }
+    });
+
+    await test("12. Startup env validation handles missing, incomplete, invalid, and Google-Sign-In-independent Gmail credentials safely", () => {
+      const baseProdEnv = {
+        NODE_ENV: "production",
+        MONGO_URI: "mongodb+srv://u:p@cluster0.example.mongodb.net/claimit_prod",
+        JWT_SECRET: "prod_jwt_secret_over_32_characters_long_0001",
+        OTP_HASH_SECRET: "prod_otp_secret_over_32_characters_long_0002",
+        CLIENT_URL: "https://claimit.example",
+        TRUST_PROXY: "loopback",
+        REQUIRE_TRANSACTION_FOR_ACCOUNT_DELETE: "true",
+        GOOGLE_CLIENT_ID: "1111111111-signinclient.apps.googleusercontent.com",
+      };
+
+      // A. Missing Gmail credentials -> valid startup (non-blocking warning), emailConfigured=false
+      const missingRes = validateStartupConfig({ env: { ...baseProdEnv } });
+      assert.strictEqual(missingRes.valid, true);
+      assert.strictEqual(missingRes.summary.emailConfigured, false);
+      assert.strictEqual(missingRes.summary.googleOAuthConfigured, true);
+      assert.ok(missingRes.warnings.some((w) => /Gmail API email credentials/i.test(w)));
+
+      // B. Partial Gmail credentials -> valid startup (non-blocking warning), emailConfigured=false
+      const partialRes = validateStartupConfig({
+        env: {
+          ...baseProdEnv,
+          GMAIL_SENDER_EMAIL: "claimit.india@gmail.com",
+          GMAIL_CLIENT_ID: "2222222222-gmailclient.apps.googleusercontent.com",
+        },
+      });
+      assert.strictEqual(partialRes.valid, true);
+      assert.strictEqual(partialRes.summary.emailConfigured, false);
+      assert.ok(partialRes.warnings.some((w) => /incomplete/i.test(w)));
+
+      // C. Invalid/placeholder/whitespace credentials -> fail startup cleanly (valid=false)
+      const invalidCases = [
+        { GMAIL_SENDER_EMAIL: "not-an-email" },
+        { GMAIL_CLIENT_ID: "your_gmail_client_id" },
+        { GMAIL_CLIENT_SECRET: "bad secret with space" },
+        { GMAIL_REFRESH_TOKEN: "1//token\nnewline" },
+        { EMAIL_TIMEOUT_MS: "-5" },
+      ];
+      for (const badOverride of invalidCases) {
+        const badRes = validateStartupConfig({
+          env: {
+            ...baseProdEnv,
+            GMAIL_SENDER_EMAIL: "claimit.india@gmail.com",
+            GMAIL_CLIENT_ID: "2222222222-gmailclient.apps.googleusercontent.com",
+            GMAIL_CLIENT_SECRET: "valid_client_secret_value",
+            GMAIL_REFRESH_TOKEN: "1//valid_refresh_token_value",
+            ...badOverride,
+          },
+        });
+        assert.strictEqual(badRes.valid, false, `Expected failure for ${JSON.stringify(badOverride)}`);
+      }
+
+      // D. Matching GOOGLE_CLIENT_ID emits independence warning
+      const sharedClientRes = validateStartupConfig({
+        env: {
+          ...baseProdEnv,
+          GMAIL_SENDER_EMAIL: "claimit.india@gmail.com",
+          GMAIL_CLIENT_ID: baseProdEnv.GOOGLE_CLIENT_ID,
+          GMAIL_CLIENT_SECRET: "valid_client_secret_value",
+          GMAIL_REFRESH_TOKEN: "1//valid_refresh_token_value",
+        },
+      });
+      assert.strictEqual(sharedClientRes.valid, true);
+      assert.ok(sharedClientRes.warnings.some((w) => /matches GOOGLE_CLIENT_ID/i.test(w)));
+
+      // E. Local development (.env.example placeholders or missing credentials) never crashes startup,
+      //    sets emailConfigured=false, and sendMail fails cleanly with 503 EMAIL_NOT_CONFIGURED.
+      const devPlaceholderEnv = {
+        NODE_ENV: "development",
+        MONGO_URI: "mongodb://127.0.0.1:27017/claimit_local",
+        JWT_SECRET: "local_dev_jwt_secret_12345",
+        OTP_HASH_SECRET: "local_dev_otp_secret_12345",
+        CLIENT_URL: "http://localhost:5173",
+        GMAIL_SENDER_EMAIL: "claimit.india@gmail.com",
+        GMAIL_CLIENT_ID: "your_gmail_client_id",
+        GMAIL_CLIENT_SECRET: "your_gmail_client_secret",
+        GMAIL_REFRESH_TOKEN: "your_gmail_refresh_token",
+      };
+      const devPlaceholderRes = validateStartupConfig({ env: devPlaceholderEnv });
+      assert.strictEqual(devPlaceholderRes.valid, true);
+      assert.strictEqual(devPlaceholderRes.summary.emailConfigured, false);
+      assert.ok(devPlaceholderRes.warnings.some((w) => /placeholder/i.test(w)));
+
+      const prevSendEnv = {
+        GMAIL_SENDER_EMAIL: process.env.GMAIL_SENDER_EMAIL,
+        GMAIL_CLIENT_ID: process.env.GMAIL_CLIENT_ID,
+        GMAIL_CLIENT_SECRET: process.env.GMAIL_CLIENT_SECRET,
+        GMAIL_REFRESH_TOKEN: process.env.GMAIL_REFRESH_TOKEN,
+      };
+      try {
+        emailService.resetTransporter();
+        process.env.GMAIL_SENDER_EMAIL = "claimit.india@gmail.com";
+        process.env.GMAIL_CLIENT_ID = "your_gmail_client_id";
+        process.env.GMAIL_CLIENT_SECRET = "your_gmail_client_secret";
+        process.env.GMAIL_REFRESH_TOKEN = "your_gmail_refresh_token";
+        assert.strictEqual(emailService.isEmailConfigured(), false);
+      } finally {
+        for (const [k, v] of Object.entries(prevSendEnv)) {
+          if (v === undefined) delete process.env[k];
+          else process.env[k] = v;
+        }
+      }
+
+      // F. Same Gmail API config works identically in local dev with zero warnings
+      const devValidRes = validateStartupConfig({
+        env: {
+          ...devPlaceholderEnv,
+          JWT_SECRET: "local_dev_jwt_secret_at_least_32_characters_ok",
+          GOOGLE_CLIENT_ID: "1111111111-signinclient.apps.googleusercontent.com",
+          GEMINI_API_KEY: "dummy_local_gemini_key_placeholder",
+          GMAIL_CLIENT_ID: "2222222222-gmailclient.apps.googleusercontent.com",
+          GMAIL_CLIENT_SECRET: "valid_client_secret_value",
+          GMAIL_REFRESH_TOKEN: "1//valid_refresh_token_value",
+        },
+      });
+      assert.strictEqual(devValidRes.valid, true);
+      assert.strictEqual(devValidRes.summary.emailConfigured, true);
+      assert.deepStrictEqual(devValidRes.warnings, []);
     });
   } finally {
     console.error = origConsoleError;

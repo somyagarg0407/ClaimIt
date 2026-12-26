@@ -128,11 +128,14 @@ Before deploying, confirm `claimit.india@gmail.com` is the account linked:
 
 ---
 
-## 7. Local Testing (`ClaimIt Test`)
+## 7. Local Development Setup (`ClaimIt Test` / `localhost`)
 
-In your local testing folder (`ClaimIt Test/back/.env`), replace the old `SMTP_*` variables with:
+ClaimIt uses the **exact same Gmail API provider** (`back/src/services/providers/gmailEmail.provider.js`) in both local development and Render production—no code changes are required when switching environments, only environment variables differ.
+
+1. In your local backend folder (e.g., `ClaimIt Test/back/.env` — never committed to GitHub or overwritten by updates), keep `CLIENT_URL=http://localhost:5173` and replace any legacy `SMTP_*` variables with:
 
 ```env
+CLIENT_URL=http://localhost:5173
 GMAIL_SENDER_EMAIL=claimit.india@gmail.com
 GMAIL_CLIENT_ID=<your_gmail_oauth_web_client_id>
 GMAIL_CLIENT_SECRET=<your_gmail_oauth_client_secret>
@@ -143,22 +146,25 @@ EMAIL_FROM_NAME=ClaimIt
 CONTACT_TO_EMAIL=claimit.india@gmail.com
 ```
 
-Keep `GOOGLE_CLIENT_ID` (for Google Sign-In) untouched.
-
-To send a controlled real test email locally from `ClaimIt Test/back/`:
-
-```bash
-node src/scripts/testEmailDelivery.js --to your-test-recipient@example.com
-```
+2. Keep `GOOGLE_CLIENT_ID` (for local Google Sign-In) separate and unchanged.
+3. If Gmail API variables are missing or still placeholders in local development, the backend starts with a safe warning and email endpoints fail closed with `503 EMAIL_NOT_CONFIGURED` instead of crashing the server.
+4. Start the local backend (`npm run dev` or `npm start`) and frontend (`npm run dev`), then verify:
+   - Controlled real-recipient test from `ClaimIt Test/back/`:
+     ```bash
+     node src/scripts/testEmailDelivery.js --to your-test-recipient@example.com
+     ```
+   - End-to-end local flows on `http://localhost:5173`: manual registration OTP, forgot-password email (links resolve to `http://localhost:5173/reset-password?...`), notification emails, and contact form submission.
 
 ---
 
-## 8. Configure Render Environment Variables (Production)
+## 8. Production Deployment Setup (Render Free)
+
+The exact same implementation runs on Render without SMTP or Render-specific code:
 
 1. Open your **Render Dashboard** → select your **ClaimIt Backend Web Service**.
 2. Go to **Environment**.
 3. Remove (or leave unused) the old SMTP variables (`EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_TIMEOUT_MS`).
-4. Add or update these **Environment Variables**:
+4. Add or update these **Environment Variables** (keep `CLIENT_URL` and `ALLOWED_ORIGINS` set to your Cloudflare Pages `https://` origin):
 
    | Key | Value |
    | :--- | :--- |
@@ -172,5 +178,6 @@ node src/scripts/testEmailDelivery.js --to your-test-recipient@example.com
    | `CONTACT_TO_EMAIL` | `claimit.india@gmail.com` |
 
 5. Verify `GOOGLE_CLIENT_ID` (for user Google Sign-In) is still present and unchanged.
-6. Click **Save Changes** and let Render redeploy the service.
-7. Check Render logs on startup—ensure there are no `Gmail API email credentials are not configured` or `Legacy SMTP_*` warnings—and test registration OTP delivery on the deployed site.
+6. Confirm the Render Build Command (`npm ci` or `npm install`) and Start Command (`npm start`).
+7. Click **Save Changes** and let Render redeploy the service.
+8. Check Render logs on startup—ensure there are no `Gmail API email credentials are not configured` or `Legacy SMTP_*` warnings—and test manual registration OTP, forgot-password, contact form, and Google Sign-In on the deployed site.

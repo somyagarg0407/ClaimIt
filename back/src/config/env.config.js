@@ -245,10 +245,14 @@ function validateStartupConfig({ env = process.env } = {}) {
   ];
 
   let hasInvalidGmailField = false;
+  let hasPlaceholderGmailField = false;
   for (const [key, val] of gmailFields) {
     if (val && isPlaceholderValue(val)) {
-      errors.push(`${key} is set to a placeholder value.`);
-      hasInvalidGmailField = true;
+      hasPlaceholderGmailField = true;
+      if (isProduction) {
+        errors.push(`${key} is set to a placeholder value.`);
+        hasInvalidGmailField = true;
+      }
     }
   }
 
@@ -266,6 +270,20 @@ function validateStartupConfig({ env = process.env } = {}) {
     }
   }
 
+  if (gmailClientSecret && !isPlaceholderValue(gmailClientSecret)) {
+    if (/\s/.test(gmailClientSecret) || gmailClientSecret.length < 8) {
+      errors.push("GMAIL_CLIENT_SECRET format is invalid.");
+      hasInvalidGmailField = true;
+    }
+  }
+
+  if (gmailRefreshToken && !isPlaceholderValue(gmailRefreshToken)) {
+    if (/\s/.test(gmailRefreshToken) || gmailRefreshToken.length < 10) {
+      errors.push("GMAIL_REFRESH_TOKEN format is invalid.");
+      hasInvalidGmailField = true;
+    }
+  }
+
   if (gmailClientId && googleClientId && gmailClientId === googleClientId) {
     warnings.push(
       "GMAIL_CLIENT_ID matches GOOGLE_CLIENT_ID; keep Gmail API OAuth credentials independent from Google Sign-In credentials."
@@ -274,9 +292,14 @@ function validateStartupConfig({ env = process.env } = {}) {
 
   const anyGmailSet = gmailFields.some(([, val]) => Boolean(val));
   const allGmailSet = gmailFields.every(([, val]) => Boolean(val));
-  const emailConfigured = allGmailSet && !hasInvalidGmailField;
+  const emailConfigured =
+    allGmailSet && !hasInvalidGmailField && !hasPlaceholderGmailField;
 
-  if (anyGmailSet && !allGmailSet) {
+  if (hasPlaceholderGmailField && !isProduction) {
+    warnings.push(
+      "Gmail API credentials are set to placeholder values in development; email endpoints will return 503 EMAIL_NOT_CONFIGURED until configured in .env."
+    );
+  } else if (anyGmailSet && !allGmailSet) {
     warnings.push(
       "Gmail API configuration is incomplete (GMAIL_SENDER_EMAIL, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN must all be set); email delivery will remain disabled."
     );
