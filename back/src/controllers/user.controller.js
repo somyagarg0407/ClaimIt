@@ -344,7 +344,7 @@ const updateMyProfile = async (req, res, next) => {
           success: false,
           code: "EMAIL_NOT_CONFIGURED",
           message:
-            "Email verification delivery is not configured on the server yet. Please configure SMTP settings before changing your email.",
+            "Email verification delivery is not configured on the server yet. Please configure email delivery settings before changing your email.",
         });
       }
 

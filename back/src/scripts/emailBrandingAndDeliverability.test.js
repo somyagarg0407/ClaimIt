@@ -6,7 +6,7 @@
  *    Deep Teal (#17645F) palette and ZERO legacy blue colors.
  * 2. HTML structure (inline CSS, responsive max-width:600px table, preheader),
  *    symmetric plain-text fallbacks, OTP/reset/CTA destinations, and XSS/CRLF safety.
- * 3. Email service sender alignment for Gmail SMTP, default Reply-To, and
+ * 3. Email service sender alignment for Gmail API, default Reply-To, and
  *    secret-free delivery diagnostics.
  *
  * Run: node src/scripts/emailBrandingAndDeliverability.test.js (from back/)
@@ -146,12 +146,12 @@ function assertBranded(mail, label) {
       );
     });
 
-    await test("7. Gmail SMTP config aligns placeholder EMAIL_FROM to authenticated SMTP_USER and sets clean Reply-To", async () => {
+    await test("7. Gmail API config aligns placeholder EMAIL_FROM to GMAIL_SENDER_EMAIL and sets clean Reply-To", async () => {
       const prevEnv = {
-        EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
-        SMTP_HOST: process.env.SMTP_HOST,
-        SMTP_USER: process.env.SMTP_USER,
-        SMTP_PASS: process.env.SMTP_PASS,
+        GMAIL_SENDER_EMAIL: process.env.GMAIL_SENDER_EMAIL,
+        GMAIL_CLIENT_ID: process.env.GMAIL_CLIENT_ID,
+        GMAIL_CLIENT_SECRET: process.env.GMAIL_CLIENT_SECRET,
+        GMAIL_REFRESH_TOKEN: process.env.GMAIL_REFRESH_TOKEN,
         EMAIL_FROM: process.env.EMAIL_FROM,
         EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME,
       };
@@ -165,21 +165,25 @@ function assertBranded(mail, label) {
       });
 
       try {
-        process.env.EMAIL_PROVIDER = "gmail";
-        process.env.SMTP_HOST = "smtp.gmail.com";
-        process.env.SMTP_USER = "claimit.india@gmail.com";
-        process.env.SMTP_PASS = "dummy-test-pass";
+        process.env.GMAIL_SENDER_EMAIL = "claimit.india@gmail.com";
+        process.env.GMAIL_CLIENT_ID = "1234567890-dummy-gmail-client.apps.googleusercontent.com";
+        process.env.GMAIL_CLIENT_SECRET = "dummy-gmail-client-secret";
+        process.env.GMAIL_REFRESH_TOKEN = "1//dummy-gmail-refresh-token";
         process.env.EMAIL_FROM = "no-reply@yourdomain.com";
         process.env.EMAIL_FROM_NAME = "ClaimIt";
 
-        const cfg = emailService.resolveSmtpConfig();
-        assert.strictEqual(cfg.isGmailSmtp, true);
+        const cfg = emailService.resolveEmailConfig();
+        assert.strictEqual(cfg.provider, "gmail-api");
         assert.strictEqual(cfg.fromEmail, "claimit.india@gmail.com");
 
         const diag = emailService.getDeliveryDiagnostics();
+        assert.strictEqual(diag.provider, "gmail-api");
+        assert.strictEqual(diag.scope, "https://www.googleapis.com/auth/gmail.send");
         assert.strictEqual(diag.gmailSenderAligned, true);
         assert.strictEqual(diag.clientIsHttps, true);
-        assert.strictEqual(JSON.stringify(diag).includes("dummy-test-pass"), false);
+        const diagJson = JSON.stringify(diag);
+        assert.strictEqual(diagJson.includes("dummy-gmail-client-secret"), false);
+        assert.strictEqual(diagJson.includes("dummy-gmail-refresh-token"), false);
 
         await emailService.sendMail({
           to: "citizen@example.com",

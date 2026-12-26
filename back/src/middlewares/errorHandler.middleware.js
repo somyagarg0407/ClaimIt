@@ -8,6 +8,8 @@ const SECRET_ENV_KEYS = [
   "OTP_HASH_SECRET",
   "MONGO_URI",
   "SMTP_PASS",
+  "GMAIL_CLIENT_SECRET",
+  "GMAIL_REFRESH_TOKEN",
   "GEMINI_API_KEY",
   "ADMIN_API_KEY",
 ];
@@ -20,7 +22,7 @@ const UNSAFE_MESSAGE_PATTERNS = [
   /\bE11000\b/i,
   /Cast to ObjectId failed/i,
   /MongooseServerSelectionError/i,
-  /\b(?:JWT_SECRET|OTP_HASH_SECRET|MONGO_URI|SMTP_PASS|GEMINI_API_KEY|ADMIN_API_KEY)\b/,
+  /\b(?:JWT_SECRET|OTP_HASH_SECRET|MONGO_URI|SMTP_PASS|GMAIL_CLIENT_SECRET|GMAIL_REFRESH_TOKEN|GEMINI_API_KEY|ADMIN_API_KEY)\b/,
   /\bat\s+[^\n]+\([^)]+:\d+:\d+\)/,
 ];
 
@@ -30,11 +32,15 @@ function redactSensitiveText(rawText, env = process.env) {
 
   text = text
     .replace(/((?:mongodb(?:\+srv)?|smtps?):\/\/)([^/\s@]+)@/gi, "$1[REDACTED]@")
-    .replace(/([?&](?:key|token|otp|password|secret)=)[^&\s"']+/gi, "$1[REDACTED]")
+    .replace(/([?&](?:key|token|otp|password|secret|refresh_token|client_secret|access_token)=)[^&\s"']+/gi, "$1[REDACTED]")
     .replace(/(Bearer\s+)[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+/gi, "$1[REDACTED_JWT]")
+    .replace(/(Bearer\s+)[A-Za-z0-9\-_.~+/=]{12,}/gi, "$1[REDACTED_TOKEN]")
     .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_JWT]")
+    .replace(/\bya29\.[0-9A-Za-z_-]{12,}\b/g, "[REDACTED_OAUTH_TOKEN]")
+    .replace(/\b1\/\/[0-9A-Za-z_-]{12,}\b/g, "[REDACTED_REFRESH_TOKEN]")
+    .replace(/("(?:access_token|refresh_token|client_secret|id_token)"\s*:\s*")[^"]+(")/gi, "$1[REDACTED]$2")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_KEY]")
-    .replace(/\b(pass(?:word)?|secret|token)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]");
+    .replace(/\b(pass(?:word)?|secret|token|refresh_token|client_secret|access_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]");
 
   for (const envKey of SECRET_ENV_KEYS) {
     const secretVal = typeof env?.[envKey] === "string" ? env[envKey].trim() : "";

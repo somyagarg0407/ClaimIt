@@ -6,7 +6,7 @@
  * - Missing/unsafe production config rejection (no localhost/insecure leaks)
  * - /api/health (liveness) & /api/ready (MongoDB readiness 200 vs 503)
  * - Reverse-proxy safe HTTP server timeouts & graceful closeIdleConnections shutdown
- * - Bounded Nodemailer SMTP timeouts (SMTP_TIMEOUT_MS)
+ * - Bounded Gmail API HTTPS timeouts (EMAIL_TIMEOUT_MS)
  * - Frontend SPA fallback manifests (vercel.json rewrites & public/_redirects)
  * - Frontend source / build bundle zero-secret & zero-backend-env-leakage check
  * - Sanitized .env.production.example template verification (no real secrets)
@@ -78,11 +78,11 @@ async function run() {
         ALLOWED_ORIGINS: "https://www.claimit.example",
         TRUST_PROXY: "loopback,uniquelocal",
         GOOGLE_CLIENT_ID: "1234567890-dummyclientid.apps.googleusercontent.com",
-        EMAIL_PROVIDER: "brevo",
-        SMTP_HOST: "smtp-relay.brevo.com",
-        SMTP_PORT: "587",
-        SMTP_USER: "dummy_smtp_user",
-        SMTP_PASS: "dummy_smtp_pass_value",
+        GMAIL_SENDER_EMAIL: "claimit.india@gmail.com",
+        GMAIL_CLIENT_ID: "9876543210-dummygmailclient.apps.googleusercontent.com",
+        GMAIL_CLIENT_SECRET: "dummy_gmail_client_secret_09",
+        GMAIL_REFRESH_TOKEN: "1//dummy_gmail_refresh_token_09",
+        EMAIL_TIMEOUT_MS: "10000",
         GEMINI_API_KEY: "dummy_gemini_test_placeholder_09",
         AI_ENABLED: "true",
         REQUIRE_TRANSACTION_FOR_ACCOUNT_DELETE: "true",
@@ -95,7 +95,7 @@ async function run() {
     assert.deepStrictEqual(res.warnings, []);
     assert.strictEqual(res.summary.nodeEnv, "production");
     assert.strictEqual(res.summary.googleOAuthConfigured, true);
-    assert.strictEqual(res.summary.smtpConfigured, true);
+    assert.strictEqual(res.summary.emailConfigured, true);
     assert.strictEqual(res.summary.aiConfigured, true);
   });
 
@@ -184,68 +184,58 @@ async function run() {
     assert.strictEqual(exitCodeSeen, 0);
   });
 
-  await test("5. Nodemailer transport enforces bounded SMTP timeouts (default 10s / custom SMTP_TIMEOUT_MS)", () => {
-    const prevHost = process.env.SMTP_HOST;
-    const prevUser = process.env.SMTP_USER;
-    const prevPass = process.env.SMTP_PASS;
-    const prevTimeout = process.env.SMTP_TIMEOUT_MS;
+  await test("5. Gmail API HTTPS transport enforces bounded timeouts (default 10s / custom EMAIL_TIMEOUT_MS)", async () => {
+    const prevEnv = {
+      GMAIL_SENDER_EMAIL: process.env.GMAIL_SENDER_EMAIL,
+      GMAIL_CLIENT_ID: process.env.GMAIL_CLIENT_ID,
+      GMAIL_CLIENT_SECRET: process.env.GMAIL_CLIENT_SECRET,
+      GMAIL_REFRESH_TOKEN: process.env.GMAIL_REFRESH_TOKEN,
+      EMAIL_TIMEOUT_MS: process.env.EMAIL_TIMEOUT_MS,
+    };
 
     emailService.resetTransporter();
-    process.env.SMTP_HOST = "smtp-relay.brevo.com";
-    process.env.SMTP_USER = "dummy_user";
-    process.env.SMTP_PASS = "dummy_pass";
-    delete process.env.SMTP_TIMEOUT_MS;
+    process.env.GMAIL_SENDER_EMAIL = "claimit.india@gmail.com";
+    process.env.GMAIL_CLIENT_ID = "9876543210-dummygmailclient.apps.googleusercontent.com";
+    process.env.GMAIL_CLIENT_SECRET = "dummy_gmail_client_secret";
+    process.env.GMAIL_REFRESH_TOKEN = "1//dummy_gmail_refresh_token";
+    delete process.env.EMAIL_TIMEOUT_MS;
 
     try {
-      // Trigger transporter creation indirectly by verifying config & inspect nodemailer default timeout behavior
-      const diag = emailService.getDeliveryDiagnostics();
-      assert.strictEqual(diag.configured, true);
+      const diagDefault = emailService.getDeliveryDiagnostics();
+      assert.strictEqual(diagDefault.configured, true);
+      assert.strictEqual(diagDefault.provider, "gmail-api");
+      assert.strictEqual(diagDefault.timeoutMs, 10000);
 
-      // Re-require nodemailer createTransport spy cleanly via Module._load? Simpler: check email.service source/resolved config behavior
-      const nodemailer = require("nodemailer");
-      const origCreate = nodemailer.createTransport;
-      const capturedOpts = [];
-      nodemailer.createTransport = (opts) => {
-        capturedOpts.push(opts);
-        return { sendMail: async () => ({ messageId: "ok", accepted: [] }) };
-      };
-      try {
-        emailService.resetTransporter();
-        emailService.sendMail({
-          to: "citizen@example.com",
-          subject: "Timeout check",
-          html: "<p>Hi</p>",
-          text: "Hi",
-        }).catch(() => {});
+      process.env.EMAIL_TIMEOUT_MS = "40";
+      const diagCustom = emailService.getDeliveryDiagnostics();
+      assert.strictEqual(diagCustom.timeoutMs, 40);
 
-        process.env.SMTP_TIMEOUT_MS = "12000";
-        emailService.resetTransporter();
-        emailService.sendMail({
-          to: "citizen@example.com",
-          subject: "Timeout check 2",
-          html: "<p>Hi</p>",
-          text: "Hi",
-        }).catch(() => {});
-      } finally {
-        nodemailer.createTransport = origCreate;
-      }
+      emailService.setFetchForTesting((_url, options) => {
+        return new Promise((_resolve, reject) => {
+          options.signal.addEventListener("abort", () => {
+            const abortErr = new Error("The operation was aborted.");
+            abortErr.name = "AbortError";
+            reject(abortErr);
+          });
+        });
+      });
 
-      assert.strictEqual(capturedOpts[0].connectionTimeout, 10000);
-      assert.strictEqual(capturedOpts[0].greetingTimeout, 10000);
-      assert.strictEqual(capturedOpts[0].socketTimeout, 20000);
-      assert.strictEqual(capturedOpts[1].connectionTimeout, 12000);
-      assert.strictEqual(capturedOpts[1].greetingTimeout, 12000);
-      assert.strictEqual(capturedOpts[1].socketTimeout, 24000);
+      await assert.rejects(
+        () =>
+          emailService.sendMail({
+            to: "citizen@example.com",
+            subject: "Timeout check",
+            html: "<p>Hi</p>",
+            text: "Hi",
+          }),
+        (err) => err && err.code === "ETIMEDOUT" && /40ms/.test(err.message)
+      );
     } finally {
       emailService.resetTransporter();
-      if (prevHost === undefined) delete process.env.SMTP_HOST;
-      else process.env.SMTP_HOST = prevHost;
-      if (prevUser === undefined) delete process.env.SMTP_USER;
-      else process.env.SMTP_USER = prevUser;
-      if (prevPass === undefined) delete process.env.SMTP_PASS;
-      else process.env.SMTP_PASS = prevPass;
-      if (prevTimeout === undefined) delete process.env.SMTP_TIMEOUT_MS;
-      else process.env.SMTP_TIMEOUT_MS = prevTimeout;
+      for (const [key, val] of Object.entries(prevEnv)) {
+        if (val === undefined) delete process.env[key];
+        else process.env[key] = val;
+      }
     }
   });
 
@@ -278,6 +268,8 @@ async function run() {
       "JWT_SECRET",
       "OTP_HASH_SECRET",
       "SMTP_PASS",
+      "GMAIL_CLIENT_SECRET",
+      "GMAIL_REFRESH_TOKEN",
       "MONGO_URI",
       "GOOGLE_CLIENT_SECRET",
       "GEMINI_API_KEY",

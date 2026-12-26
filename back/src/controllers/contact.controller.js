@@ -59,9 +59,9 @@ const submitContactForm = async (req, res, next) => {
       });
     }
 
-    const cfg = emailService.resolveSmtpConfig();
+    const cfg = emailService.resolveEmailConfig();
     const supportRecipient =
-      process.env.CONTACT_TO_EMAIL || cfg.fromEmail || cfg.user;
+      process.env.CONTACT_TO_EMAIL || cfg.fromEmail || cfg.senderEmail;
 
     if (!supportRecipient || !EMAIL_PATTERN.test(supportRecipient)) {
       return res.status(503).json({

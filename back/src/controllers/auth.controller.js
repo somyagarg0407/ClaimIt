@@ -245,7 +245,7 @@ const registerUser = async (req, res, next) => {
       success: false,
       code: "EMAIL_NOT_CONFIGURED",
       message:
-        "Email verification delivery is not configured on the server yet. Please configure SMTP settings to enable registration.",
+        "Email verification delivery is not configured on the server yet. Please configure email delivery settings to enable registration.",
     });
   }
 
@@ -602,7 +602,7 @@ const resendRegistrationOtp = async (req, res, next) => {
         success: false,
         code: "EMAIL_NOT_CONFIGURED",
         message:
-          "Email verification delivery is not configured on the server yet. Please configure SMTP settings.",
+          "Email verification delivery is not configured on the server yet.",
       });
     }
 
@@ -1332,7 +1332,7 @@ const resendVerificationEmail = async (req, res, next) => {
       return res.status(503).json({
         success: false,
         message:
-          "Email service is not configured yet. Please configure SMTP settings on the server.",
+          "Email service is not configured yet. Please configure email delivery settings on the server.",
       });
     }
 
@@ -1381,7 +1381,7 @@ const forgotPassword = async (req, res, next) => {
         success: false,
         code: "EMAIL_NOT_CONFIGURED",
         message:
-          "Password reset email delivery is not configured on the server yet. Please contact support or configure SMTP settings.",
+          "Password reset email delivery is not configured on the server yet. Please contact support or configure email delivery settings.",
       });
     }
 

@@ -141,6 +141,11 @@ async function run() {
     "MONGO_MAX_POOL_SIZE",
     "MONGO_MIN_POOL_SIZE",
     "GOOGLE_CLIENT_ID",
+    "GMAIL_SENDER_EMAIL",
+    "GMAIL_CLIENT_ID",
+    "GMAIL_CLIENT_SECRET",
+    "GMAIL_REFRESH_TOKEN",
+    "EMAIL_TIMEOUT_MS",
     "EMAIL_PROVIDER",
     "SMTP_HOST",
     "SMTP_PORT",
@@ -415,17 +420,17 @@ async function run() {
       );
     });
 
-    await test("14, 15, 16, 17 & 18. Valid config passes; optional Gemini/SMTP work cleanly; Google OAuth, CORS & SEC-03 proxy validated", () => {
+    await test("14, 15, 16, 17 & 18. Valid config passes; optional Gemini/Gmail API work cleanly; Google OAuth, CORS & SEC-03 proxy validated", () => {
       const valid = validateStartupConfig({ env: buildValidProdEnv() });
       assert.strictEqual(valid.valid, true);
       assert.strictEqual(valid.summary.aiConfigured, false);
-      assert.strictEqual(valid.summary.smtpConfigured, false);
+      assert.strictEqual(valid.summary.emailConfigured, false);
       assert.strictEqual(valid.summary.googleOAuthConfigured, false);
 
-      const badSmtpPort = validateStartupConfig({
-        env: buildValidProdEnv({ SMTP_PORT: "99999" }),
+      const badEmailTimeout = validateStartupConfig({
+        env: buildValidProdEnv({ EMAIL_TIMEOUT_MS: "999999" }),
       });
-      assert.strictEqual(badSmtpPort.valid, false);
+      assert.strictEqual(badEmailTimeout.valid, false);
 
       const badGoogle = validateStartupConfig({
         env: buildValidProdEnv({ GOOGLE_CLIENT_ID: "your_google_client_id" }),
@@ -1130,15 +1135,14 @@ async function run() {
             "CSP_REPORT_ONLY=false",
             "CSP_CONNECT_SOURCES=https://api.claimit.example",
             "GOOGLE_CLIENT_ID=1234567890-dummyclient.apps.googleusercontent.com",
-            "EMAIL_PROVIDER=brevo",
-            "SMTP_HOST=smtp-relay.brevo.com",
-            "SMTP_PORT=587",
-            "SMTP_USER=dummy_smtp_user",
-            "SMTP_PASS=dummy_smtp_pass_value",
-            "SMTP_TIMEOUT_MS=10000",
-            "EMAIL_FROM=no-reply@claimit.example",
+            "GMAIL_SENDER_EMAIL=claimit.india@gmail.com",
+            "GMAIL_CLIENT_ID=9876543210-dummygmail.apps.googleusercontent.com",
+            "GMAIL_CLIENT_SECRET=dummy_gmail_secret_value",
+            "GMAIL_REFRESH_TOKEN=1//dummy_gmail_refresh_token_value",
+            "EMAIL_TIMEOUT_MS=10000",
+            "EMAIL_FROM=claimit.india@gmail.com",
             "EMAIL_FROM_NAME=ClaimIt",
-            "CONTACT_TO_EMAIL=support@claimit.example",
+            "CONTACT_TO_EMAIL=claimit.india@gmail.com",
             "AI_ENABLED=true",
             "AI_PROVIDER=gemini",
             "GEMINI_API_KEY=dummy_gemini_test_key_sec07",
@@ -1172,7 +1176,7 @@ async function run() {
         assert.strictEqual(parsed.valid, true);
         assert.deepStrictEqual(parsed.warnings, []);
         assert.strictEqual(parsed.summary.googleOAuthConfigured, true);
-        assert.strictEqual(parsed.summary.smtpConfigured, true);
+        assert.strictEqual(parsed.summary.emailConfigured, true);
         assert.strictEqual(parsed.summary.aiConfigured, true);
       } finally {
         fs.rmSync(dotenvDir, { recursive: true, force: true });

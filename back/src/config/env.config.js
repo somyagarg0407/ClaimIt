@@ -20,6 +20,10 @@ const PLACEHOLDER_SECRET_VALUES = new Set([
   "your_google_client_id",
   "your_smtp_username",
   "your_smtp_password_or_api_key",
+  "your_gmail_sender_email",
+  "your_gmail_client_id",
+  "your_gmail_client_secret",
+  "your_gmail_refresh_token",
 ]);
 
 function isPlaceholderValue(value) {
@@ -216,26 +220,81 @@ function validateStartupConfig({ env = process.env } = {}) {
     );
   }
 
-  // 8. SMTP / Email (optional integration; graceful 503 when unconfigured)
-  if (env.SMTP_PORT !== undefined && String(env.SMTP_PORT).trim() !== "") {
-    const smtpPort = Number(env.SMTP_PORT);
-    if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535) {
-      errors.push("SMTP_PORT must be an integer between 1 and 65535.");
+  // 8. Gmail API Email Delivery (optional integration; graceful 503 when unconfigured)
+  if (env.EMAIL_TIMEOUT_MS !== undefined && String(env.EMAIL_TIMEOUT_MS).trim() !== "") {
+    const emailTimeout = Number(env.EMAIL_TIMEOUT_MS);
+    if (!Number.isInteger(emailTimeout) || emailTimeout < 1 || emailTimeout > 120000) {
+      errors.push("EMAIL_TIMEOUT_MS must be an integer between 1 and 120000.");
     }
   }
-  const smtpUser = typeof env.SMTP_USER === "string" ? env.SMTP_USER.trim() : "";
-  const smtpPass = typeof env.SMTP_PASS === "string" ? env.SMTP_PASS.trim() : "";
-  const smtpConfigured = Boolean(
-    smtpUser && smtpPass && !isPlaceholderValue(smtpUser) && !isPlaceholderValue(smtpPass)
-  );
-  if ((smtpUser && !smtpPass) || (!smtpUser && smtpPass)) {
+
+  const gmailSenderEmail =
+    typeof env.GMAIL_SENDER_EMAIL === "string" ? env.GMAIL_SENDER_EMAIL.trim() : "";
+  const gmailClientId =
+    typeof env.GMAIL_CLIENT_ID === "string" ? env.GMAIL_CLIENT_ID.trim() : "";
+  const gmailClientSecret =
+    typeof env.GMAIL_CLIENT_SECRET === "string" ? env.GMAIL_CLIENT_SECRET.trim() : "";
+  const gmailRefreshToken =
+    typeof env.GMAIL_REFRESH_TOKEN === "string" ? env.GMAIL_REFRESH_TOKEN.trim() : "";
+
+  const gmailFields = [
+    ["GMAIL_SENDER_EMAIL", gmailSenderEmail],
+    ["GMAIL_CLIENT_ID", gmailClientId],
+    ["GMAIL_CLIENT_SECRET", gmailClientSecret],
+    ["GMAIL_REFRESH_TOKEN", gmailRefreshToken],
+  ];
+
+  let hasInvalidGmailField = false;
+  for (const [key, val] of gmailFields) {
+    if (val && isPlaceholderValue(val)) {
+      errors.push(`${key} is set to a placeholder value.`);
+      hasInvalidGmailField = true;
+    }
+  }
+
+  if (gmailSenderEmail && !isPlaceholderValue(gmailSenderEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmailSenderEmail)) {
+      errors.push("GMAIL_SENDER_EMAIL must be a valid email address.");
+      hasInvalidGmailField = true;
+    }
+  }
+
+  if (gmailClientId && !isPlaceholderValue(gmailClientId)) {
+    if (/\s/.test(gmailClientId) || gmailClientId.length < 10) {
+      errors.push("GMAIL_CLIENT_ID format is invalid.");
+      hasInvalidGmailField = true;
+    }
+  }
+
+  if (gmailClientId && googleClientId && gmailClientId === googleClientId) {
     warnings.push(
-      "SMTP configuration is incomplete (SMTP_USER and SMTP_PASS must both be set); email delivery will remain disabled."
+      "GMAIL_CLIENT_ID matches GOOGLE_CLIENT_ID; keep Gmail API OAuth credentials independent from Google Sign-In credentials."
     );
-  } else if (!smtpConfigured) {
+  }
+
+  const anyGmailSet = gmailFields.some(([, val]) => Boolean(val));
+  const allGmailSet = gmailFields.every(([, val]) => Boolean(val));
+  const emailConfigured = allGmailSet && !hasInvalidGmailField;
+
+  if (anyGmailSet && !allGmailSet) {
     warnings.push(
-      "SMTP credentials are not configured; email verification and contact delivery will return 503 until configured."
+      "Gmail API configuration is incomplete (GMAIL_SENDER_EMAIL, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN must all be set); email delivery will remain disabled."
     );
+  } else if (!anyGmailSet) {
+    const hasLegacySmtp = Boolean(
+      String(env.SMTP_USER || "").trim() ||
+        String(env.SMTP_PASS || "").trim() ||
+        String(env.SMTP_HOST || "").trim()
+    );
+    if (hasLegacySmtp) {
+      warnings.push(
+        "Legacy SMTP_* variables are set without Gmail API credentials; SMTP delivery has been replaced by Gmail API and email endpoints will return 503 until Gmail API credentials are configured."
+      );
+    } else {
+      warnings.push(
+        "Gmail API email credentials are not configured; email verification and contact delivery will return 503 until configured."
+      );
+    }
   }
 
   // 9. Gemini AI (optional integration; deterministic fallback remains active)
@@ -278,7 +337,8 @@ function validateStartupConfig({ env = process.env } = {}) {
     summary: {
       nodeEnv: env.NODE_ENV || "development",
       googleOAuthConfigured,
-      smtpConfigured,
+      emailConfigured,
+      emailProvider: "gmail-api",
       aiEnabled,
       aiConfigured,
     },
