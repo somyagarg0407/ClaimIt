@@ -1,0 +1,21 @@
+{
+  "name": "ClaimIt — Find. Understand. Claim What's Yours.",
+  "short_name": "ClaimIt",
+  "description": "ClaimIt is an AI-powered platform that helps Indian citizens discover the government schemes, scholarships, subsidies and pensions they're eligible for.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3EEE8",
+  "theme_color": "#17645F",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
